@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý người dùng - Rental Cars</title>
+    <link rel="stylesheet" href="./css/style.css?v=12">
+</head>
+<body>
+    <div class="container container--wide page-shell">
+        <section class="page-header">
+            <div class="page-header__content">
+                <p class="page-kicker">Quản trị người dùng</p>
+                <h1>Danh sách tài khoản hệ thống</h1>
+                <p class="page-lead">
+                    Theo dõi nhanh thông tin tài khoản, vai trò và hồ sơ cơ bản của người dùng trong hệ thống.
+                </p>
+            </div>
+            <span class="page-badge">Admin only</span>
+        </section>
+
+        <div class="links" id="mainMenu"></div>
+        <p id="message"></p>
+
+        <section class="section-heading">
+            <div>
+                <p class="section-heading__eyebrow">Người dùng</p>
+                <h2>Danh sách hiện có</h2>
+            </div>
+            <p class="section-heading__meta" id="userCount">Đang tải dữ liệu...</p>
+        </section>
+
+        <div id="adminUserList" class="user-grid"></div>
+    </div>
+
+    <script src="./js/config.js"></script>
+    <script src="./js/common.js?v=12"></script>
+    <script src="./js/admin-users.js?v=12"></script>
+    <script>
+        renderMenu();
+    </script>
+</body>
+</html>

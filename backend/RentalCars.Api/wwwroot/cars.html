@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Danh sách xe - Rental Cars</title>
+    <link rel="stylesheet" href="./css/style.css?v=18">
+</head>
+<body>
+    <div class="container container--wide cars-page">
+        <section class="hero hero--cars">
+            <div class="hero__content">
+                <p class="eyebrow">Rental Cars</p>
+                <h1>Chọn chiếc xe phù hợp cho chuyến đi của bạn</h1>
+                <p class="hero__text">
+                    So sánh giá thuê theo ngày, địa điểm nhận xe và các dòng xe nổi bật ngay trên một màn hình.
+                    Khi cần thêm thông tin, bạn có thể mở trang chi tiết để xem mô tả, tiện nghi và chính sách đầy đủ.
+                </p>
+                <div class="links links--hero" id="mainMenu"></div>
+            </div>
+
+            <div class="hero__panel">
+                <div class="hero-stat">
+                    <span class="hero-stat__label">Đặt xe nhanh</span>
+                    <strong class="hero-stat__value">Xem xe, xem giá và chọn lịch thuê chỉ trong vài phút</strong>
+                </div>
+
+                <div class="hero-stat">
+                    <span class="hero-stat__label">Linh hoạt</span>
+                    <strong class="hero-stat__value">Từ xe đô thị nhỏ gọn đến SUV cho gia đình</strong>
+                </div>
+
+                <div class="hero-stat">
+                    <span class="hero-stat__label">Minh bạch</span>
+                    <strong class="hero-stat__value">Thấy giá thuê mỗi ngày và điểm nhận xe ngay từ đầu</strong>
+                </div>
+            </div>
+        </section>
+
+        <section class="filter-bar">
+            <div class="filter-chip">Sẵn sàng đặt</div>
+            <div class="filter-chip">Giá tốt</div>
+            <div class="filter-chip">5 - 7 chỗ</div>
+            <div class="filter-chip">Số tự động</div>
+            <div class="filter-chip">Nhận xe linh hoạt</div>
+        </section>
+
+        <section class="section-heading">
+            <div>
+                <p class="section-heading__eyebrow">Danh sách nổi bật</p>
+                <h2>Những chiếc xe đáng xem hôm nay</h2>
+            </div>
+            <p class="section-heading__meta" id="carCount">Đang tải dữ liệu...</p>
+        </section>
+
+        <div id="carList" class="car-grid"></div>
+    </div>
+
+    <script src="./js/config.js"></script>
+    <script src="./js/common.js?v=18"></script>
+    <script src="./js/cars.js?v=18"></script>
+    <script>
+        renderMenu();
+    </script>
+</body>
+</html>

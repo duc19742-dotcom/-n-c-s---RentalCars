@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý xe - Rental Cars</title>
+    <link rel="stylesheet" href="./css/style.css?v=7">
+</head>
+<body>
+    <div class="container container--wide page-shell">
+        <section class="page-header">
+            <div class="page-header__content">
+                <p class="page-kicker">Trang quản trị</p>
+                <h1>Quản lý đội xe và nội dung hiển thị</h1>
+                <p class="page-lead">
+                    Thêm xe mới, cập nhật ảnh bìa và tối ưu phần nội dung chi tiết để giao diện phía người dùng luôn đẹp và rõ ràng.
+                </p>
+            </div>
+            <span class="page-badge">Quản lý đội xe</span>
+        </section>
+
+        <div class="links" id="mainMenu"></div>
+
+        <div class="admin-layout">
+            <section class="surface surface--soft admin-form-shell">
+                <div>
+                    <h2 class="section-title">Biên tập xe</h2>
+                    <p class="section-subtitle">Dùng một form để tạo xe mới hoặc cập nhật xe hiện có.</p>
+                </div>
+
+                <form id="createCarForm">
+                    <input id="carId" type="hidden">
+
+                    <div class="form-group">
+                        <label for="brand">Hãng xe</label>
+                        <input id="brand" type="text" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="model">Dòng xe</label>
+                        <input id="model" type="text" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="pricePerDay">Giá thuê mỗi ngày</label>
+                        <input id="pricePerDay" type="number" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="status">Trạng thái</label>
+                        <input id="status" type="text" value="Available" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="imageFile">Ảnh xe</label>
+                        <input id="imageFile" type="file" accept="image/*">
+                    </div>
+
+                    <input id="imageUrl" type="hidden">
+
+                    <div class="form-group">
+                        <label for="characteristics">Đặc điểm nổi bật</label>
+                        <textarea id="characteristics" rows="4" placeholder="Mỗi dòng là một đặc điểm&#10;Số tự động&#10;7 chỗ&#10;Xăng&#10;7L/100km"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description">Mô tả</label>
+                        <textarea id="description" rows="5" placeholder="Viết mô tả rõ ràng, thân thiện cho trang chi tiết xe..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="amenities">Tiện nghi</label>
+                        <textarea id="amenities" rows="4" placeholder="Mỗi dòng là một tiện nghi&#10;Bluetooth&#10;GPS&#10;Cổng USB"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="policies">Chính sách</label>
+                        <textarea id="policies" rows="5" placeholder="Mỗi dòng là một chính sách&#10;Hoàn tiền xăng dư&#10;Không hút thuốc trong xe"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="rentalLocation">Địa điểm thuê xe</label>
+                        <textarea id="rentalLocation" rows="3" placeholder="Nhập khu vực nhận xe hoặc giao xe"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <img id="imagePreview" src="" alt="Car preview" width="200" style="display: none;">
+                    </div>
+
+                    <div class="form-actions">
+                        <button id="removeImageButton" type="button">Xóa ảnh hiện tại</button>
+                        <button id="submitButton">Tạo xe</button>
+                        <button id="cancelEditButton" type="button">Hủy chỉnh sửa</button>
+                    </div>
+                </form>
+
+                <p id="message"></p>
+            </section>
+
+            <section class="surface admin-list-shell">
+                <div>
+                    <h2 class="section-title">Danh sách xe hiện có</h2>
+                    <p class="section-subtitle">Xem nhanh đội xe hiện tại và mở từng xe để chỉnh sửa khi cần.</p>
+                </div>
+                <div id="adminCarList"></div>
+            </section>
+        </div>
+    </div>
+
+    <script src="./js/config.js"></script>
+    <script src="./js/common.js?v=7"></script>
+    <script src="./js/admin.js?v=7"></script>
+    <script>
+        renderMenu();
+    </script>
+</body>
+</html>

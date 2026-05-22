@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý hợp đồng - Rental Cars</title>
+    <link rel="stylesheet" href="./css/style.css?v=13">
+</head>
+<body>
+    <div class="container container--wide page-shell">
+        <section class="page-header">
+            <div class="page-header__content">
+                <p class="page-kicker">Quản trị hợp đồng</p>
+                <h1>Danh sách hợp đồng thuê xe</h1>
+                <p class="page-lead">
+                    Tạo và theo dõi các hợp đồng gắn với booking trong hệ thống.
+                </p>
+            </div>
+            <span class="page-badge">Admin only</span>
+        </section>
+
+        <div class="links" id="mainMenu"></div>
+        <p id="message"></p>
+
+        <section class="admin-contract-layout">
+            <div class="card contract-form-card">
+                <p class="page-kicker">Tạo hợp đồng</p>
+                <h2 class="section-title">Thêm hợp đồng mới</h2>
+
+                <form id="createContractForm" class="profile-form">
+                    <div class="form-group">
+                        <label for="bookingId">Booking ID</label>
+                        <input id="bookingId" type="number" min="1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="terms">Điều khoản</label>
+                        <textarea id="terms" rows="6" placeholder="Nhập điều khoản hợp đồng" required></textarea>
+                    </div>
+
+                    <button type="submit">Tạo hợp đồng</button>
+                </form>
+            </div>
+
+            <div>
+                <section class="section-heading">
+                    <div>
+                        <p class="section-heading__eyebrow">Hợp đồng</p>
+                        <h2>Danh sách hiện có</h2>
+                    </div>
+                    <p class="section-heading__meta" id="contractCount">Đang tải dữ liệu...</p>
+                </section>
+
+                <div id="contractList" class="contract-grid"></div>
+            </div>
+        </section>
+    </div>
+
+    <script src="./js/config.js"></script>
+    <script src="./js/common.js?v=13"></script>
+    <script src="./js/admin-contracts.js?v=13"></script>
+    <script>
+        renderMenu();
+    </script>
+</body>
+</html>

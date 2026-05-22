@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tai khoan cua toi - Rental Cars</title>
+    <link rel="stylesheet" href="./css/style.css?v=18">
+</head>
+<body>
+    <div class="container container--wide account-page">
+        <div class="links" id="mainMenu"></div>
+
+        <section class="account-header page-header">
+            <div class="page-header__content">
+                <p class="eyebrow">Tai khoan</p>
+                <h1>Thong tin ca nhan</h1>
+                <p class="account-header__text">
+                    Cap nhat ho so, quan ly thong tin lien he va giu tai khoan cua ban luon san sang cho moi chuyen di.
+                </p>
+            </div>
+            <span class="page-badge">Khong gian rieng cua ban</span>
+        </section>
+
+        <section class="account-layout">
+            <aside class="account-sidebar">
+                <div class="account-sidebar__card">
+                    <h3>Tai khoan</h3>
+
+                    <nav class="account-menu">
+                        <a href="./account.html" class="account-menu__item account-menu__item--active">Thong tin ca nhan</a>
+                        <a href="./my-bookings.html" class="account-menu__item">Chuyen cua toi</a>
+                        <a href="./change-password.html" class="account-menu__item">Doi mat khau</a>
+                        <a href="#" class="account-menu__item account-menu__item--danger" onclick="logout()">Dang xuat</a>
+                    </nav>
+                </div>
+            </aside>
+
+            <main class="account-content">
+                <div class="profile-card">
+                    <div class="profile-card__top">
+                        <div>
+                            <p class="eyebrow">Ho so</p>
+                            <h2>Thong tin tai khoan</h2>
+                        </div>
+                    </div>
+
+                    <form id="accountForm" class="profile-form">
+                        <div class="profile-grid">
+                            <div class="form-group">
+                                <label for="fullName">Ho ten</label>
+                                <input id="fullName" type="text" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="email">Email</label>
+                                <input id="email" type="email" readonly>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="phoneNumber">So dien thoai</label>
+                                <input id="phoneNumber" type="text">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="dateOfBirth">Ngay sinh</label>
+                                <input id="dateOfBirth" type="date">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="gender">Gioi tinh</label>
+                                <select id="gender">
+                                    <option value="">Chon gioi tinh</option>
+                                    <option value="Nam">Nam</option>
+                                    <option value="Nu">Nu</option>
+                                    <option value="Khac">Khac</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="avatarUrl">Link anh dai dien</label>
+                                <input id="avatarUrl" type="text" placeholder="https://example.com/avatar.jpg">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="address">Dia chi</label>
+                            <textarea id="address" rows="4" placeholder="Nhap dia chi cua ban"></textarea>
+                        </div>
+
+                        <div class="profile-preview">
+                            <img id="avatarPreview" src="" alt="Avatar Preview">
+                            <div class="profile-preview__meta">
+                                <h3 id="previewName">Nguoi dung</h3>
+                                <p id="previewEmail">email@example.com</p>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit">Luu thay doi</button>
+                            <button type="button" id="resetButton">Dat lai</button>
+                        </div>
+
+                        <p id="message"></p>
+                    </form>
+                </div>
+            </main>
+        </section>
+    </div>
+
+    <script src="./js/config.js"></script>
+    <script src="./js/common.js?v=18"></script>
+    <script src="./js/account.js?v=18"></script>
+    <script>
+        renderMenu();
+    </script>
+</body>
+</html>

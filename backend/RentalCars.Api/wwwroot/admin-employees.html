@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý nhân viên - Rental Cars</title>
+    <link rel="stylesheet" href="./css/style.css?v=18">
+</head>
+<body>
+    <div class="container container--wide page-shell">
+        <section class="page-header">
+            <div class="page-header__content">
+                <p class="page-kicker">Quản trị nhân viên</p>
+                <h1>Danh sách nhân viên hệ thống</h1>
+                <p class="page-lead">
+                    Tạo tài khoản nhân viên, theo dõi thông tin cơ bản và quản lý đội ngũ vận hành.
+                </p>
+            </div>
+            <span class="page-badge">Admin only</span>
+        </section>
+
+        <div class="links" id="mainMenu"></div>
+        <p id="message"></p>
+
+        <section class="admin-employee-layout">
+            <div class="card employee-form-card">
+                <p class="page-kicker">Tạo nhân viên</p>
+                <h2 class="section-title">Thêm tài khoản mới</h2>
+
+                <form id="createEmployeeForm" class="profile-form">
+                    <div class="form-group">
+                        <label for="fullName">Họ tên</label>
+                        <input id="fullName" type="text" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input id="email" type="email" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Mật khẩu</label>
+                        <input id="password" type="password" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phoneNumber">Số điện thoại</label>
+                        <input id="phoneNumber" type="text">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="gender">Giới tính</label>
+                        <select id="gender">
+                            <option value="">Chọn giới tính</option>
+                            <option value="Nam">Nam</option>
+                            <option value="Nữ">Nữ</option>
+                            <option value="Khác">Khác</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="address">Địa chỉ</label>
+                        <textarea id="address" rows="4" placeholder="Nhập địa chỉ"></textarea>
+                    </div>
+
+                    <button type="submit">Tạo nhân viên</button>
+                </form>
+            </div>
+
+            <div>
+                <section class="section-heading">
+                    <div>
+                        <p class="section-heading__eyebrow">Nhân viên</p>
+                        <h2>Danh sách hiện có</h2>
+                    </div>
+                    <p class="section-heading__meta" id="employeeCount">Đang tải dữ liệu...</p>
+                </section>
+
+                <div id="employeeList" class="employee-grid"></div>
+            </div>
+        </section>
+    </div>
+
+    <script src="./js/config.js"></script>
+    <script src="./js/common.js?v=18"></script>
+    <script src="./js/admin-employees.js?v=18"></script>
+    <script>
+        renderMenu();
+    </script>
+</body>
+</html>

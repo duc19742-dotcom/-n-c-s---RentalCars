@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý thanh toán - Rental Cars</title>
+    <link rel="stylesheet" href="./css/style.css?v=18">
+</head>
+<body>
+    <div class="container container--wide page-shell">
+        <section class="page-header">
+            <div class="page-header__content">
+                <p class="page-kicker">Thanh toán</p>
+                <h1>Danh sách thanh toán</h1>
+                <p class="page-lead">
+                    Theo dõi các giao dịch chuyển khoản và xác nhận các khoản đã thanh toán.
+                </p>
+            </div>
+            <span class="page-badge">Admin / Employee</span>
+        </section>
+
+        <div class="links" id="mainMenu"></div>
+        <p id="message"></p>
+
+        <section class="section-heading">
+            <div>
+                <p class="section-heading__eyebrow">Giao dịch</p>
+                <h2>Danh sách hiện có</h2>
+            </div>
+            <p class="section-heading__meta" id="paymentCount">Đang tải dữ liệu...</p>
+        </section>
+
+        <div id="paymentList" class="payment-admin-grid"></div>
+    </div>
+
+    <script src="./js/config.js"></script>
+    <script src="./js/common.js?v=18"></script>
+    <script src="./js/admin-payments.js?v=18"></script>
+    <script>
+        renderMenu();
+    </script>
+</body>
+</html>

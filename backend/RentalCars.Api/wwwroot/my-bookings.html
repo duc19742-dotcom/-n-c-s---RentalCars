@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chuyến của tôi - Rental Cars</title>
+    <link rel="stylesheet" href="./css/style.css?v=18">
+</head>
+<body>
+    <div class="container container--wide page-shell">
+        <section class="page-header">
+            <div class="page-header__content">
+                <p class="page-kicker">Chuyến của tôi</p>
+                <h1>Quản lý các booking của bạn</h1>
+                <p class="page-lead">
+                    Xem lại những chuyến đang chờ, đã xác nhận hoặc đã hủy. Khi kế hoạch thay đổi, bạn cũng có thể hủy booking ngay tại đây.
+                </p>
+            </div>
+            <span class="page-badge">Bảng điều khiển cá nhân</span>
+        </section>
+
+        <div class="links" id="mainMenu"></div>
+
+        <section class="surface list-shell">
+            <div>
+                <h2 class="section-title">Danh sách booking</h2>
+                <p class="section-subtitle">Toàn bộ booking gắn với tài khoản của bạn sẽ hiện ở đây.</p>
+            </div>
+            <div id="bookingList"></div>
+        </section>
+    </div>
+
+    <script src="./js/config.js"></script>
+    <script src="./js/common.js?v=18"></script>
+    <script src="./js/my-bookings.js?v=18"></script>
+    <script>
+        renderMenu();
+    </script>
+</body>
+</html>

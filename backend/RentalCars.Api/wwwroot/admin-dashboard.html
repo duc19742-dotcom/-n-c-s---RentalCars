@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bảng điều khiển quản trị - Rental Cars</title>
+    <link rel="stylesheet" href="./css/style.css?v=18">
+</head>
+<body>
+    <div class="container container--wide page-shell">
+        <section class="page-header">
+            <div class="page-header__content">
+                <p class="page-kicker">Bảng điều khiển quản trị</p>
+                <h1>Tổng quan hệ thống</h1>
+                <p class="page-lead">
+                    Theo dõi nhanh số lượng xe, người dùng, booking và hoạt động vận hành trước khi đi sâu vào từng trang quản lý.
+                </p>
+            </div>
+            <span class="page-badge">Số liệu đang hoạt động</span>
+        </section>
+
+        <div class="links" id="mainMenu"></div>
+        <div id="message"></div>
+
+        <div class="dashboard-grid">
+            <div class="card">
+                <h3>Tổng số xe</h3>
+                <p id="totalCars">0</p>
+            </div>
+
+            <div class="card">
+                <h3>Tổng số người dùng</h3>
+                <p id="totalUsers">0</p>
+            </div>
+
+            <div class="card">
+                <h3>Tổng số booking</h3>
+                <p id="totalBookings">0</p>
+            </div>
+
+            <div class="card">
+                <h3>Booking chờ duyệt</h3>
+                <p id="pendingBookings">0</p>
+            </div>
+
+            <div class="card">
+                <h3>Booking đã xác nhận</h3>
+                <p id="confirmedBookings">0</p>
+            </div>
+
+            <div class="card">
+                <h3>Booking đã hủy</h3>
+                <p id="cancelledBookings">0</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="./js/config.js"></script>
+    <script src="./js/common.js?v=18"></script>
+    <script src="./js/admin-dashboard.js?v=18"></script>
+    <script>
+        renderMenu();
+    </script>
+</body>
+</html>
