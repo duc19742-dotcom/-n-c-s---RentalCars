@@ -4,91 +4,68 @@ function formatMoney(value) {
     return Number(value).toLocaleString("vi-VN");
 }
 
+function getStatusInfo(status) {
+    if (status === "Confirmed") return ["Đã xác nhận", "status-badge--success"];
+    if (status === "Cancelled") return ["Đã hủy", "status-badge--danger"];
+    return ["Đang chờ duyệt", "status-badge--warning"];
+}
+
 async function loadMyBookings() {
     const token = localStorage.getItem("token");
-
     if (!token) {
-        bookingList.innerHTML = "<p>Bạn cần đăng nhập trước.</p>";
+        bookingList.innerHTML = '<div class="empty-state"><h3>Bạn chưa đăng nhập</h3><p>Vui lòng đăng nhập để xem chuyến của bạn.</p></div>';
         return;
     }
 
     try {
         const response = await fetch(`${API_BASE_URL}/bookings/my`, {
-            method: "GET",
-            headers: {
-                "Authorization": `Bearer ${token}`
-            }
+            headers: { "Authorization": `Bearer ${token}` }
         });
-
-        let bookings = [];
-        const text = await response.text();
-
-        if (text) {
-            bookings = JSON.parse(text);
-        }
-
-        if (bookings.length === 0) {
-            bookingList.innerHTML = "<p>Chưa có booking nào.</p>";
+        const bookings = await response.json().catch(() => []);
+        if (!response.ok) throw new Error();
+        if (!bookings.length) {
+            bookingList.innerHTML = '<div class="empty-state"><h3>Chưa có booking nào</h3><p>Hãy chọn một chiếc xe cho chuyến đi đầu tiên.</p></div>';
             return;
         }
 
-        bookingList.innerHTML = bookings.map(booking => `
-            <div class="card">
-                <h3>Booking #${booking.id}</h3>
-                <p><strong>Xe:</strong> ${booking.car ? `${booking.car.brand} ${booking.car.model}` : booking.carId}</p>
-                <p><strong>Ngày nhận:</strong> ${new Date(booking.startDate).toLocaleDateString()}</p>
-                <p><strong>Ngày trả:</strong> ${new Date(booking.endDate).toLocaleDateString()}</p>
-                <p><strong>Tổng tiền:</strong> ${formatMoney(booking.totalPrice)} VND</p>
-                <p><strong>Trạng thái:</strong> ${booking.status}</p>
-                ${booking.status !== "Cancelled" ? `
-                    <button type="button" class="action-button action-button--danger" onclick="cancelBooking(${booking.id})">Hủy booking</button>
-                ` : ""}
-            </div>
-        `).join("");
+        bookingList.innerHTML = bookings.map(booking => {
+            const [statusLabel, statusClass] = getStatusInfo(booking.status);
+            return `
+                <article class="card booking-admin-card">
+                    <div class="booking-admin-card__top">
+                        <div><p class="car-card__eyebrow">Booking #${booking.id}</p><h3>${booking.car ? `${booking.car.brand} ${booking.car.model}` : `Xe #${booking.carId}`}</h3></div>
+                        <span class="status-badge ${statusClass}">${statusLabel}</span>
+                    </div>
+                    <div class="booking-admin-card__grid">
+                        <p><strong>Ngày nhận:</strong> ${new Date(booking.startDate).toLocaleDateString("vi-VN")}</p>
+                        <p><strong>Ngày trả:</strong> ${new Date(booking.endDate).toLocaleDateString("vi-VN")}</p>
+                        <p><strong>Tổng tiền:</strong> ${formatMoney(booking.totalPrice)} VND</p>
+                    </div>
+                    ${booking.status !== "Cancelled" ? `<div class="car-card__actions"><button type="button" class="action-button action-button--danger" onclick="cancelBooking(${booking.id})">Hủy booking</button></div>` : ""}
+                </article>`;
+        }).join("");
     } catch (error) {
-        bookingList.innerHTML = "<p>Lỗi máy chủ</p>";
+        bookingList.innerHTML = '<div class="empty-state"><h3>Không thể tải booking</h3><p>Vui lòng thử lại sau.</p></div>';
         console.error(error);
     }
 }
 
-window.cancelBooking = async function (id) {
+window.cancelBooking = async id => {
     const token = localStorage.getItem("token");
-
-    if (!token) {
-        alert("Bạn cần đăng nhập trước");
-        return;
-    }
-
-    const confirmed = confirm(`Bạn có muốn hủy booking #${id} không?`);
-
-    if (!confirmed) {
-        return;
-    }
-
+    if (!token || !confirm(`Bạn có muốn hủy booking #${id} không?`)) return;
     try {
         const response = await fetch(`${API_BASE_URL}/bookings/${id}/cancel`, {
             method: "PUT",
-            headers: {
-                "Authorization": `Bearer ${token}`
-            }
+            headers: { "Authorization": `Bearer ${token}` }
         });
-
-        let result = {};
-        const text = await response.text();
-
-        if (text) {
-            result = JSON.parse(text);
-        }
-
+        const result = await response.json().catch(() => ({}));
         if (!response.ok) {
-            alert(result.message || `Hủy booking thất bại: ${response.status}`);
+            alert(result.message || "Hủy booking thất bại.");
             return;
         }
-
-        alert("Hủy booking thành công");
         loadMyBookings();
     } catch (error) {
-        alert("Lỗi máy chủ");
+        alert("Không thể kết nối đến máy chủ.");
         console.error(error);
     }
 };

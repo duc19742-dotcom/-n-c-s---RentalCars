@@ -29,6 +29,8 @@ namespace RentalCars.Api.Repositories
         {
             return await _context.Bookings // Truy vấn
                 .Include(b => b.Car) // lấy thông tin xe
+                .Include(b => b.User) // lấy thông tin user
+                .OrderByDescending(b => b.Id)
                 .ToListAsync(); // chuyển kq thành dsach
         }
 
@@ -87,6 +89,22 @@ namespace RentalCars.Api.Repositories
                 .Include(b => b.User)
                 .Include(b => b.Car)
                 .FirstOrDefaultAsync(b => b.Id == id);
+        }
+
+        public async Task<bool> DeleteCancelledAsync(int id)
+        {
+            var booking = await _context.Bookings
+                .FirstOrDefaultAsync(b => b.Id == id);
+
+            if (booking == null || booking.Status != "Cancelled")
+            {
+                return false;
+            }
+
+            _context.Bookings.Remove(booking);
+            await _context.SaveChangesAsync();
+
+            return true;
         }
         
     }

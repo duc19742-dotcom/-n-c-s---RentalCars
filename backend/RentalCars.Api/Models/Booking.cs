@@ -16,5 +16,8 @@ namespace RentalCars.Api.Models
         public HandoverReport? HandoverReport { get; set; }
         public ReturnReport? ReturnReport { get; set; }
         public Payment? Payment { get; set; }
+        public string PickupMethod { get; set; } = "AtLocation";
+        public string? DeliveryAddress { get; set; }
+        public decimal DeliveryFee { get; set; }
     }
 }

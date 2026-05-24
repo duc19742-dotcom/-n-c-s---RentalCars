@@ -3,115 +3,151 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tai khoan cua toi - Rental Cars</title>
-    <link rel="stylesheet" href="./css/style.css?v=18">
+    <title>Tài khoản của tôi - Rental Cars</title>
+    <link rel="stylesheet" href="./css/style.css?v=25">
 </head>
-<body>
-    <div class="container container--wide account-page">
+<body class="app-body">
+    <div class="page-shell account-page">
         <div class="links" id="mainMenu"></div>
 
-        <section class="account-header page-header">
-            <div class="page-header__content">
-                <p class="eyebrow">Tai khoan</p>
-                <h1>Thong tin ca nhan</h1>
-                <p class="account-header__text">
-                    Cap nhat ho so, quan ly thong tin lien he va giu tai khoan cua ban luon san sang cho moi chuyen di.
-                </p>
+        <header class="page-header account-hero">
+            <div>
+                <p class="eyebrow">Hồ sơ cá nhân</p>
+                <h1>Tài khoản của tôi</h1>
+                <p>Quản lý thông tin liên hệ và xác minh giấy phép lái xe để sẵn sàng đặt chuyến.</p>
             </div>
-            <span class="page-badge">Khong gian rieng cua ban</span>
-        </section>
+        </header>
 
-        <section class="account-layout">
+        <div class="account-layout">
             <aside class="account-sidebar">
-                <div class="account-sidebar__card">
-                    <h3>Tai khoan</h3>
-
-                    <nav class="account-menu">
-                        <a href="./account.html" class="account-menu__item account-menu__item--active">Thong tin ca nhan</a>
-                        <a href="./my-bookings.html" class="account-menu__item">Chuyen cua toi</a>
-                        <a href="./change-password.html" class="account-menu__item">Doi mat khau</a>
-                        <a href="#" class="account-menu__item account-menu__item--danger" onclick="logout()">Dang xuat</a>
-                    </nav>
-                </div>
+                <p class="eyebrow">Tài khoản</p>
+                <nav class="account-side-nav" aria-label="Quản lý tài khoản">
+                    <a class="is-active" href="#profile-section">Thông tin cá nhân</a>
+                    <a href="#driver-license-section">Giấy phép lái xe</a>
+                    <a href="./my-bookings.html">Chuyến của tôi</a>
+                    <a href="./change-password.html">Đổi mật khẩu</a>
+                    <button type="button" onclick="logout()">Đăng xuất</button>
+                </nav>
             </aside>
 
-            <main class="account-content">
-                <div class="profile-card">
-                    <div class="profile-card__top">
+            <main class="account-content account-content--stack">
+                <section class="profile-card" id="profile-section">
+                    <div class="section-heading">
                         <div>
-                            <p class="eyebrow">Ho so</p>
-                            <h2>Thong tin tai khoan</h2>
+                            <p class="eyebrow">Thông tin chung</p>
+                            <h2>Hồ sơ tài khoản</h2>
                         </div>
                     </div>
 
-                    <form id="accountForm" class="profile-form">
-                        <div class="profile-grid">
-                            <div class="form-group">
-                                <label for="fullName">Ho ten</label>
-                                <input id="fullName" type="text" required>
+                    <div class="profile-grid">
+                        <form id="accountForm" class="form-card profile-form">
+                            <div class="form-row">
+                                <div>
+                                    <label for="fullName">Họ và tên</label>
+                                    <input id="fullName" required>
+                                </div>
+                                <div>
+                                    <label for="email">Email</label>
+                                    <input id="email" type="email" disabled>
+                                </div>
                             </div>
-
-                            <div class="form-group">
-                                <label for="email">Email</label>
-                                <input id="email" type="email" readonly>
+                            <div class="form-row">
+                                <div>
+                                    <label for="phoneNumber">Số điện thoại</label>
+                                    <input id="phoneNumber">
+                                </div>
+                                <div>
+                                    <label for="dateOfBirth">Ngày sinh</label>
+                                    <input id="dateOfBirth" type="date">
+                                </div>
                             </div>
-
-                            <div class="form-group">
-                                <label for="phoneNumber">So dien thoai</label>
-                                <input id="phoneNumber" type="text">
+                            <div class="form-row">
+                                <div>
+                                    <label for="gender">Giới tính</label>
+                                    <select id="gender">
+                                        <option value="">Chưa chọn</option>
+                                        <option value="Nam">Nam</option>
+                                        <option value="Nữ">Nữ</option>
+                                        <option value="Khác">Khác</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="address">Địa chỉ</label>
+                                    <input id="address">
+                                </div>
                             </div>
-
-                            <div class="form-group">
-                                <label for="dateOfBirth">Ngay sinh</label>
-                                <input id="dateOfBirth" type="date">
+                            <label for="avatarUrl">Ảnh đại diện</label>
+                            <input id="avatarUrl" type="file" accept="image/*">
+                            <div class="button-row">
+                                <button type="submit">Lưu thay đổi</button>
+                                <button type="button" class="secondary" id="resetButton">Đặt lại</button>
                             </div>
+                            <p id="message" class="form-message"></p>
+                        </form>
 
-                            <div class="form-group">
-                                <label for="gender">Gioi tinh</label>
-                                <select id="gender">
-                                    <option value="">Chon gioi tinh</option>
-                                    <option value="Nam">Nam</option>
-                                    <option value="Nu">Nu</option>
-                                    <option value="Khac">Khac</option>
-                                </select>
+                        <aside class="profile-preview">
+                            <img id="avatarPreview" alt="Ảnh đại diện">
+                            <h3 id="previewName">Khách hàng</h3>
+                            <p id="previewEmail">Thông tin tài khoản</p>
+                            <span class="trust-chip">Tài khoản Rental Cars</span>
+                        </aside>
+                    </div>
+                </section>
+
+                <section class="profile-card license-card" id="driver-license-section">
+                    <div class="section-heading">
+                        <div>
+                            <p class="eyebrow">Điều kiện thuê xe</p>
+                            <h2>Giấy phép lái xe</h2>
+                        </div>
+                        <span id="driverLicenseStatusBadge" class="status-badge status-badge--neutral">Chưa gửi xác minh</span>
+                    </div>
+                    <p class="license-intro">Bạn cần giấy phép lái xe được nhân viên hoặc quản trị viên duyệt trước khi đặt xe.</p>
+                    <p id="driverLicenseReviewNote" class="review-note"></p>
+
+                    <form id="driverLicenseForm" class="license-form">
+                        <div class="form-row">
+                            <div>
+                                <label for="licenseNumber">Số giấy phép lái xe</label>
+                                <input id="licenseNumber" required placeholder="Nhập số GPLX đã cấp">
                             </div>
-
-                            <div class="form-group">
-                                <label for="avatarUrl">Link anh dai dien</label>
-                                <input id="avatarUrl" type="text" placeholder="https://example.com/avatar.jpg">
+                            <div>
+                                <label for="licenseFullName">Họ và tên trên GPLX</label>
+                                <input id="licenseFullName" required placeholder="Nhập đúng họ và tên">
+                            </div>
+                            <div>
+                                <label for="licenseDateOfBirth">Ngày sinh</label>
+                                <input id="licenseDateOfBirth" type="date" required>
                             </div>
                         </div>
 
-                        <div class="form-group">
-                            <label for="address">Dia chi</label>
-                            <textarea id="address" rows="4" placeholder="Nhap dia chi cua ban"></textarea>
+                        <div class="license-upload-grid">
+                            <label class="upload-card" for="frontLicenseImage">
+                                <span>Ảnh mặt trước GPLX</span>
+                                <small>JPG hoặc PNG, ảnh rõ nét</small>
+                                <input id="frontLicenseImage" type="file" accept="image/*" required>
+                                <img id="frontLicensePreview" class="license-image-preview" alt="Xem trước mặt trước GPLX">
+                            </label>
+                            <label class="upload-card" for="backLicenseImage">
+                                <span>Ảnh mặt sau GPLX</span>
+                                <small>Chụp đủ bốn góc thẻ</small>
+                                <input id="backLicenseImage" type="file" accept="image/*" required>
+                                <img id="backLicensePreview" class="license-image-preview" alt="Xem trước mặt sau GPLX">
+                            </label>
                         </div>
 
-                        <div class="profile-preview">
-                            <img id="avatarPreview" src="" alt="Avatar Preview">
-                            <div class="profile-preview__meta">
-                                <h3 id="previewName">Nguoi dung</h3>
-                                <p id="previewEmail">email@example.com</p>
-                            </div>
+                        <div class="button-row">
+                            <button id="submitDriverLicenseButton" type="submit">Gửi yêu cầu xác minh</button>
                         </div>
-
-                        <div class="form-actions">
-                            <button type="submit">Luu thay doi</button>
-                            <button type="button" id="resetButton">Dat lai</button>
-                        </div>
-
-                        <p id="message"></p>
+                        <p id="driverLicenseMessage" class="form-message"></p>
                     </form>
-                </div>
+                </section>
             </main>
-        </section>
+        </div>
     </div>
-
-    <script src="./js/config.js"></script>
-    <script src="./js/common.js?v=18"></script>
-    <script src="./js/account.js?v=18"></script>
-    <script>
-        renderMenu();
-    </script>
+    <script src="./js/config.js?v=24"></script>
+    <script src="./js/common.js?v=24"></script>
+    <script src="./js/account.js?v=24"></script>
+    <script>renderMenu();</script>
 </body>
 </html>

@@ -98,12 +98,13 @@ async function loadAdminCars() {
                     <p><strong>Tiện nghi:</strong> ${car.amenities || "Chưa có tiện nghi"}</p>
                     <p><strong>Chính sách:</strong> ${car.policies || "Chưa có chính sách"}</p>
                     <p><strong>Địa điểm thuê:</strong> ${car.rentalLocation || "Chưa có địa điểm thuê"}</p>
+                    <p><strong>Biển số:</strong> ${car.licensePlate || "Chưa cập nhật"}</p>
 
                     <div class="car-card__actions">
                         <button
                             type="button"
                             class="action-button action-button--primary"
-                            onclick="editCar(${car.id}, '${encodeValue(car.brand)}', '${encodeValue(car.model)}', ${car.pricePerDay}, '${encodeValue(car.status)}', '${encodeValue(car.imageUrl)}', '${encodeValue(car.characteristics)}', '${encodeValue(car.description)}', '${encodeValue(car.amenities)}', '${encodeValue(car.policies)}', '${encodeValue(car.rentalLocation)}')">
+                            onclick="editCar(${car.id}, '${encodeValue(car.brand)}', '${encodeValue(car.model)}', ${car.pricePerDay}, '${encodeValue(car.status)}', '${encodeValue(car.imageUrl)}', '${encodeValue(car.licensePlate)}', '${encodeValue(car.characteristics)}', '${encodeValue(car.description)}', '${encodeValue(car.amenities)}', '${encodeValue(car.policies)}', '${encodeValue(car.rentalLocation)}')">
                             Sửa
                         </button>
 
@@ -123,13 +124,14 @@ async function loadAdminCars() {
     }
 }
 
-window.editCar = function (id, brand, model, pricePerDay, status, imageUrl, characteristics, description, amenities, policies, rentalLocation) {
+window.editCar = function (id, brand, model, pricePerDay, licensePlate, status, imageUrl, characteristics, description, amenities, policies, rentalLocation) {
     const decodedImageUrl = decodeValue(imageUrl);
 
     carIdInput.value = id;
     document.getElementById("brand").value = decodeValue(brand);
     document.getElementById("model").value = decodeValue(model);
     document.getElementById("pricePerDay").value = pricePerDay;
+    document.getElementById("licensePlate").value = decodeValue(licensePlate);
     document.getElementById("status").value = decodeValue(status);
     document.getElementById("imageUrl").value = decodedImageUrl;
     document.getElementById("characteristics").value = decodeValue(characteristics);
@@ -232,6 +234,7 @@ createCarForm.addEventListener("submit", async function (event) {
             brand: document.getElementById("brand").value.trim(),
             model: document.getElementById("model").value.trim(),
             pricePerDay: Number(document.getElementById("pricePerDay").value),
+            licensePlate: document.getElementById("licensePlate").value.trim(),
             status: document.getElementById("status").value.trim(),
             imageUrl: imageUrl,
             characteristics: document.getElementById("characteristics").value.trim(),

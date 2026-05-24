@@ -1,56 +1,19 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Thanh toán - Rental Cars</title>
-    <link rel="stylesheet" href="./css/style.css?v=18">
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thanh toán - Rental Cars</title><link rel="stylesheet" href="./css/style.css?v=25">
 </head>
-<body>
+<body class="app-body">
     <div class="container container--wide page-shell">
-        <section class="page-header">
-            <div class="page-header__content">
-                <p class="page-kicker">Thanh toán</p>
-                <h1>Chuyển khoản để xác nhận booking</h1>
-                <p class="page-lead">
-                    Vui lòng chuyển đúng số tiền và đúng nội dung để hệ thống xác nhận nhanh hơn.
-                </p>
-            </div>
-            <span class="page-badge">Chuyển khoản thủ công</span>
-        </section>
-
         <div class="links" id="mainMenu"></div>
-        <p id="message"></p>
-
+        <section class="page-header"><div class="page-header__content"><p class="page-kicker">Thanh toán</p><h1>Chuyển khoản để xác nhận booking</h1><p class="page-lead">Vui lòng chuyển đúng số tiền và nội dung để nhân viên đối soát nhanh chóng.</p></div><span class="page-badge">Chuyển khoản an toàn</span></section>
+        <p id="message" class="form-message"></p>
         <div class="payment-layout">
-            <section class="card payment-summary-card">
-                <p class="page-kicker">Thông tin booking</p>
-                <h2 class="section-title">Chi tiết thanh toán</h2>
-
-                <div id="paymentSummary" class="payment-summary"></div>
-            </section>
-
-            <aside class="card payment-bank-card">
-                <p class="page-kicker">Thông tin chuyển khoản</p>
-                <h2 class="section-title">Ngân hàng nhận tiền</h2>
-
-                <div id="bankInfo" class="bank-info"></div>
-
-                <div class="form-group">
-                    <label for="transferNote">Ghi chú thêm</label>
-                    <textarea id="transferNote" rows="4" placeholder="Ví dụ: Đã chuyển khoản lúc 10h30"></textarea>
-                </div>
-
-                <button id="markTransferredButton" type="button">Tôi đã chuyển khoản</button>
-            </aside>
+            <section class="card payment-summary-card"><p class="page-kicker">Booking</p><h2 class="section-title">Chi tiết thanh toán</h2><div id="paymentSummary" class="payment-summary"></div></section>
+            <aside class="card payment-bank-card"><p class="page-kicker">Chuyển khoản</p><h2 class="section-title">Ngân hàng nhận tiền</h2><div id="bankInfo" class="bank-info"></div><div class="form-group"><label for="transferNote">Ghi chú thêm</label><textarea id="transferNote" rows="4" placeholder="Ví dụ: Đã chuyển khoản lúc 10:30"></textarea></div><button id="markTransferredButton" type="button">Tôi đã chuyển khoản</button></aside>
         </div>
     </div>
-
-    <script src="./js/config.js"></script>
-    <script src="./js/common.js?v=18"></script>
-    <script src="./js/payment.js?v=18"></script>
-    <script>
-        renderMenu();
-    </script>
+    <script src="./js/config.js?v=24"></script><script src="./js/common.js?v=24"></script><script src="./js/payment.js?v=24"></script><script>renderMenu();</script>
 </body>
 </html>

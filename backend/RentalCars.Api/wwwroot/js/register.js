@@ -1,47 +1,33 @@
 const registerForm = document.getElementById("registerForm");
 const message = document.getElementById("message");
 
-registerForm.addEventListener("submit", async function (event) {
+function showMessage(text, type) {
+    message.textContent = text;
+    message.className = `form-message form-message--${type}`;
+}
+
+registerForm.addEventListener("submit", async event => {
     event.preventDefault();
-
-    const fullName = document.getElementById("fullname").value.trim();
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value.trim();
-
-    const registerData = {
-        fullName: fullName,
-        email: email,
-        password: password
-    };
-
     try {
         const response = await fetch(`${API_BASE_URL}/auth/register`, {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(registerData)
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                fullName: document.getElementById("fullname").value.trim(),
+                email: document.getElementById("email").value.trim(),
+                password: document.getElementById("password").value.trim()
+            })
         });
-
-        const result = await response.json();
-
+        const result = await response.json().catch(() => ({}));
         if (!response.ok) {
-            message.textContent = result.message || "Đăng ký thất bại";
-            message.style.color = "red";
+            showMessage(result.message || "Đăng ký thất bại.", "error");
             return;
         }
-
-        message.textContent = "Đăng ký thành công";
-        message.style.color = "green";
-
+        showMessage("Đăng ký thành công. Đang chuyển tới trang đăng nhập...", "success");
         registerForm.reset();
-
-        setTimeout(function () {
-            window.location.href = "./index.html";
-        }, 1500);
+        setTimeout(() => { window.location.href = "./index.html"; }, 1200);
     } catch (error) {
-        message.textContent = "Lỗi máy chủ";
-        message.style.color = "red";
+        showMessage("Không thể kết nối đến máy chủ.", "error");
         console.error(error);
     }
 });

@@ -4,47 +4,34 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Danh sách xe - Rental Cars</title>
-    <link rel="stylesheet" href="./css/style.css?v=18">
+    <link rel="stylesheet" href="./css/style.css?v=25">
 </head>
-<body>
+<body class="app-body">
     <div class="container container--wide cars-page">
+        <div class="links" id="mainMenu"></div>
         <section class="hero hero--cars">
             <div class="hero__content">
-                <p class="eyebrow">Rental Cars</p>
+                <p class="eyebrow">Đội xe Rental Cars</p>
                 <h1>Chọn chiếc xe phù hợp cho chuyến đi của bạn</h1>
-                <p class="hero__text">
-                    So sánh giá thuê theo ngày, địa điểm nhận xe và các dòng xe nổi bật ngay trên một màn hình.
-                    Khi cần thêm thông tin, bạn có thể mở trang chi tiết để xem mô tả, tiện nghi và chính sách đầy đủ.
-                </p>
-                <div class="links links--hero" id="mainMenu"></div>
+                <p class="hero__text">So sánh giá thuê theo ngày, địa điểm nhận xe và các dòng xe nổi bật. Mỗi lựa chọn đều có thông tin rõ ràng trước khi bạn quyết định.</p>
+                <div class="home-hero__actions">
+                    <a href="#carList" class="action-link action-link--primary">Xem xe đang có</a>
+                    <a href="./my-bookings.html" class="action-link">Chuyến của tôi</a>
+                </div>
             </div>
-
             <div class="hero__panel">
-                <div class="hero-stat">
-                    <span class="hero-stat__label">Đặt xe nhanh</span>
-                    <strong class="hero-stat__value">Xem xe, xem giá và chọn lịch thuê chỉ trong vài phút</strong>
-                </div>
-
-                <div class="hero-stat">
-                    <span class="hero-stat__label">Linh hoạt</span>
-                    <strong class="hero-stat__value">Từ xe đô thị nhỏ gọn đến SUV cho gia đình</strong>
-                </div>
-
-                <div class="hero-stat">
-                    <span class="hero-stat__label">Minh bạch</span>
-                    <strong class="hero-stat__value">Thấy giá thuê mỗi ngày và điểm nhận xe ngay từ đầu</strong>
-                </div>
+                <div class="hero-stat"><span class="hero-stat__label">Đặt xe nhanh</span><strong class="hero-stat__value">Chọn lịch thuê chỉ trong vài phút</strong></div>
+                <div class="hero-stat"><span class="hero-stat__label">Linh hoạt</span><strong class="hero-stat__value">Xe đô thị nhỏ gọn đến SUV gia đình</strong></div>
+                <div class="hero-stat"><span class="hero-stat__label">Minh bạch</span><strong class="hero-stat__value">Biết giá và nơi nhận xe ngay từ đầu</strong></div>
             </div>
         </section>
-
-        <section class="filter-bar">
+        <section class="filter-bar" aria-label="Ưu điểm">
             <div class="filter-chip">Sẵn sàng đặt</div>
             <div class="filter-chip">Giá tốt</div>
             <div class="filter-chip">5 - 7 chỗ</div>
             <div class="filter-chip">Số tự động</div>
             <div class="filter-chip">Nhận xe linh hoạt</div>
         </section>
-
         <section class="section-heading">
             <div>
                 <p class="section-heading__eyebrow">Danh sách nổi bật</p>
@@ -52,15 +39,11 @@
             </div>
             <p class="section-heading__meta" id="carCount">Đang tải dữ liệu...</p>
         </section>
-
         <div id="carList" class="car-grid"></div>
     </div>
-
-    <script src="./js/config.js"></script>
-    <script src="./js/common.js?v=18"></script>
-    <script src="./js/cars.js?v=18"></script>
-    <script>
-        renderMenu();
-    </script>
+    <script src="./js/config.js?v=24"></script>
+    <script src="./js/common.js?v=24"></script>
+    <script src="./js/cars.js?v=24"></script>
+    <script>renderMenu();</script>
 </body>
 </html>

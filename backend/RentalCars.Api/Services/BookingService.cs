@@ -40,5 +40,10 @@ namespace RentalCars.Api.Services
         {
             return await _bookingRepository.HasOverlappingBookingAsync(carId, startDate, endDate);
         }
+
+        public async Task<bool> DeleteCancelledBookingAsync(int id)
+        {
+            return await _bookingRepository.DeleteCancelledAsync(id);
+        }
     }
 }

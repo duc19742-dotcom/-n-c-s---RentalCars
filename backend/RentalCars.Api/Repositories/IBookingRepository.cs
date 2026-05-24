@@ -11,6 +11,7 @@ namespace RentalCars.Api.Repositories
         Task<Booking?> CancelByUserAsync(int bookingId, int userId); //booking cần hủy, người đang login
         Task<bool> HasOverlappingBookingAsync(int carId, DateTime startDate, DateTime endDate);
         Task<Booking?> GetByIdAsync(int id);
+        Task<bool> DeleteCancelledAsync(int id);
         
     }
 }

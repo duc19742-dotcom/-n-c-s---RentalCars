@@ -3,88 +3,67 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dat xe - Rental Cars</title>
-    <link rel="stylesheet" href="./css/style.css?v=18">
+    <title>Đặt xe - Rental Cars</title>
+    <link rel="stylesheet" href="./css/style.css?v=25">
 </head>
-<body>
+<body class="app-body">
     <div class="container container--wide page-shell">
-        <section class="page-header">
+        <div class="links" id="mainMenu"></div>
+        <section class="page-header page-header--split">
             <div class="page-header__content">
-                <p class="page-kicker">Dat xe</p>
-                <h1>Gui yeu cau thue xe</h1>
-                <p class="page-lead">
-                    Chon ngay nhan va ngay tra xe de gui yeu cau booking. Chung toi se giu lai luong dat xe gon gang va de theo doi.
-                </p>
+                <p class="page-kicker">Đặt xe trực tuyến</p>
+                <h1>Lên lịch cho chuyến đi của bạn</h1>
+                <p class="page-lead">Chọn ngày nhận và trả xe, hệ thống sẽ kiểm tra lịch xe trước khi ghi nhận booking.</p>
             </div>
-            <span class="page-badge">Quy trinh an toan</span>
+            <span class="page-badge">Quy trình an toàn</span>
         </section>
 
-        <div class="links" id="mainMenu"></div>
-
         <div class="booking-layout">
-            <section class="surface surface--soft">
-                <p class="page-kicker">Bieu mau dat xe</p>
-                <h2 class="section-title">Thong tin chuyen di</h2>
-                <p class="section-subtitle">Chon xe va thoi gian thue phu hop voi lich trinh cua ban.</p>
-
+            <section class="surface surface--soft booking-form-card">
+                <p class="page-kicker">Thông tin thuê xe</p>
+                <h2 class="section-title">Gửi yêu cầu đặt xe</h2>
+                <p class="section-subtitle">Bạn cần xác minh giấy phép lái xe thành công trước khi đặt xe.</p>
                 <form id="bookingForm">
                     <div class="form-group">
-                        <label for="carId">Ma xe</label>
+                        <label for="carId">Mã xe</label>
                         <input id="carId" type="number" required>
                     </div>
-
                     <div class="form-group">
-                        <label for="startDate">Ngay nhan xe</label>
+                        <label for="startDate">Ngày nhận xe</label>
                         <input id="startDate" type="date" required>
                     </div>
-
                     <div class="form-group">
-                        <label for="endDate">Ngay tra xe</label>
+                        <label for="endDate">Ngày trả xe</label>
                         <input id="endDate" type="date" required>
                     </div>
-
-                    <button type="submit">Gui booking</button>
+                    <button type="submit">Gửi booking</button>
                 </form>
-
-                <p id="message"></p>
+                <p id="message" class="form-message"></p>
+                <div id="bookingAction" class="booking-action"></div>
             </section>
 
             <aside class="booking-summary">
                 <section class="summary-card">
-                    <p class="page-kicker">Quy trinh</p>
-                    <h3>3 buoc don gian</h3>
+                    <p class="page-kicker">Quy trình</p>
+                    <h3>3 bước đơn giản</h3>
                     <div class="summary-list">
-                        <div>
-                            <span>Buoc 1</span>
-                            <strong>Chon xe va ngay thue</strong>
-                        </div>
-                        <div>
-                            <span>Buoc 2</span>
-                            <strong>Kiem tra lich va gia</strong>
-                        </div>
-                        <div>
-                            <span>Buoc 3</span>
-                            <strong>Gui yeu cau dat xe</strong>
-                        </div>
+                        <div><span>Bước 1</span><strong>Chọn xe và lịch thuê</strong></div>
+                        <div><span>Bước 2</span><strong>Xác minh GPLX</strong></div>
+                        <div><span>Bước 3</span><strong>Gửi yêu cầu đặt xe</strong></div>
                     </div>
                 </section>
-
-                <section class="summary-card">
-                    <p class="page-kicker">Goi y</p>
-                    <h3>Di tu trang chi tiet</h3>
-                    <p class="section-subtitle">
-                        Neu ban di toi day tu trang chi tiet xe, ma xe da duoc dien san de tiet kiem thoi gian.
-                    </p>
+                <section class="summary-card summary-card--accent">
+                    <p class="page-kicker">Lưu ý</p>
+                    <h3>Giấy phép lái xe</h3>
+                    <p class="section-subtitle">Nếu chưa xác minh, bạn có thể gửi ảnh GPLX ngay trong trang tài khoản và theo dõi trạng thái duyệt.</p>
+                    <a class="action-link" href="./account.html#driver-license-section">Tới trang xác minh</a>
                 </section>
             </aside>
         </div>
     </div>
-
-    <script src="./js/config.js"></script>
-    <script src="./js/common.js?v=18"></script>
-    <script src="./js/booking.js?v=18"></script>
-    <script>
-        renderMenu();
-    </script>
+    <script src="./js/config.js?v=24"></script>
+    <script src="./js/common.js?v=24"></script>
+    <script src="./js/booking.js?v=24"></script>
+    <script>renderMenu();</script>
 </body>
 </html>

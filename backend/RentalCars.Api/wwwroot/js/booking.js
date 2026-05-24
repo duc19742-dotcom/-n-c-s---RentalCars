@@ -1,6 +1,6 @@
 const bookingForm = document.getElementById("bookingForm");
 const message = document.getElementById("message");
-
+const bookingAction = document.getElementById("bookingAction");
 const params = new URLSearchParams(window.location.search);
 const carIdFromUrl = params.get("carId");
 
@@ -8,14 +8,36 @@ if (carIdFromUrl) {
     document.getElementById("carId").value = carIdFromUrl;
 }
 
-bookingForm.addEventListener("submit", async function (event) {
+function showBookingMessage(text, type) {
+    message.textContent = text;
+    message.className = `form-message form-message--${type}`;
+}
+
+function clearBookingAction() {
+    bookingAction.innerHTML = "";
+}
+
+function renderDriverLicenseAction() {
+    bookingAction.innerHTML = `
+        <div class="notice-card">
+            <strong>Bạn chưa đủ điều kiện đặt xe.</strong>
+            <p>Hãy gửi giấy phép lái xe và chờ nhân viên duyệt để tiếp tục.</p>
+            <a href="./account.html#driver-license-section" class="action-link action-link--primary">Xác minh giấy phép lái xe</a>
+        </div>`;
+}
+
+function requiresDriverLicense(messageText) {
+    const value = String(messageText || "").toLowerCase();
+    return value.includes("giấy phép lái xe") || value.includes("giay phep lai xe") || value.includes("gplx");
+}
+
+bookingForm.addEventListener("submit", async event => {
     event.preventDefault();
+    clearBookingAction();
 
     const token = localStorage.getItem("token");
-
     if (!token) {
-        message.textContent = "Ban can dang nhap truoc";
-        message.style.color = "red";
+        showBookingMessage("Bạn cần đăng nhập trước khi đặt xe.", "error");
         return;
     }
 
@@ -25,34 +47,21 @@ bookingForm.addEventListener("submit", async function (event) {
     const today = new Date().toISOString().split("T")[0];
 
     if (carId <= 0) {
-        message.textContent = "Ma xe phai lon hon 0";
-        message.style.color = "red";
+        showBookingMessage("Mã xe không hợp lệ.", "error");
         return;
     }
-
     if (!startDate || !endDate) {
-        message.textContent = "Vui long chon ngay nhan va ngay tra xe";
-        message.style.color = "red";
+        showBookingMessage("Vui lòng chọn ngày nhận và ngày trả xe.", "error");
         return;
     }
-
     if (startDate < today) {
-        message.textContent = "Ngay nhan xe phai tu hom nay tro di";
-        message.style.color = "red";
+        showBookingMessage("Ngày nhận xe phải từ hôm nay trở đi.", "error");
         return;
     }
-
     if (endDate <= startDate) {
-        message.textContent = "Ngay tra xe phai lon hon ngay nhan xe";
-        message.style.color = "red";
+        showBookingMessage("Ngày trả xe phải sau ngày nhận xe.", "error");
         return;
     }
-
-    const bookingData = {
-        carId,
-        startDate,
-        endDate
-    };
 
     try {
         const response = await fetch(`${API_BASE_URL}/bookings`, {
@@ -61,31 +70,23 @@ bookingForm.addEventListener("submit", async function (event) {
                 "Content-Type": "application/json",
                 "Authorization": `Bearer ${token}`
             },
-            body: JSON.stringify(bookingData)
+            body: JSON.stringify({ carId, startDate, endDate })
         });
-
-        const text = await response.text();
-        let result = {};
-
-        if (text) {
-            result = JSON.parse(text);
-        }
+        const result = await response.json().catch(() => ({}));
+        const responseMessage = result.message || "";
 
         if (!response.ok) {
-            message.textContent = result.message || `Dat xe that bai: ${response.status}`;
-            message.style.color = "red";
+            showBookingMessage(responseMessage || `Đặt xe thất bại (${response.status}).`, "error");
+            if (requiresDriverLicense(responseMessage)) renderDriverLicenseAction();
             return;
         }
 
-        message.textContent = "Tao booking thanh cong, dang chuyen den trang thanh toan";
-        message.style.color = "green";
-
+        showBookingMessage("Tạo booking thành công. Đang chuyển đến trang thanh toán...", "success");
         setTimeout(() => {
             window.location.href = `./payment.html?bookingId=${result.id}`;
         }, 800);
     } catch (error) {
-        message.textContent = "Loi may chu";
-        message.style.color = "red";
+        showBookingMessage("Không thể kết nối đến máy chủ.", "error");
         console.error(error);
     }
 });

@@ -63,6 +63,43 @@ namespace RentalCars.Api.Services
             return contract == null ? null : MapToDto(contract);
         }
 
+        public async Task<Contract?> GetOrCreateContractForPaidBookingAsync(int bookingId)
+        {
+            var booking = await _bookingRepository.GetByIdAsync(bookingId);
+
+            if (booking == null)
+            {
+                return null;
+            }
+
+            var existingContract = await _contractRepository.GetByBookingIdAsync(bookingId);
+
+            if (existingContract != null)
+            {
+                return existingContract;
+            }
+
+            var defaultTerms = """
+                1. Khách hàng sử dụng xe đúng mục đích và tuân thủ quy định pháp luật.
+                2. Khách hàng phải có giấy phép lái xe hợp lệ đã được xác minh.
+                3. Khách hàng không được cho thuê lại, cầm cố hoặc sử dụng xe vào mục đích trái pháp luật.
+                4. Khách hàng có trách nhiệm bảo quản xe trong thời gian thuê.
+                5. Khách hàng chịu trách nhiệm đối với vi phạm giao thông và hư hỏng phát sinh trong thời gian thuê.
+                6. Việc giao xe và trả xe được xác nhận bằng biên bản riêng.
+                """;
+
+            var contract = new Contract
+            {
+                BookingId = bookingId,
+                ContractNumber = $"HD-RC-{DateTime.UtcNow:yyyyMMdd}-{bookingId}",
+                CreatedAt = DateTime.UtcNow,
+                Terms = defaultTerms,
+                Status = "Active"
+            };
+
+            return await _contractRepository.AddAsync(contract);
+        }
+
         private static ContractDto MapToDto(Contract contract)
         {
             return new ContractDto

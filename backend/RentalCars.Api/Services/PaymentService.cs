@@ -9,15 +9,21 @@ namespace RentalCars.Api.Services
         private readonly IPaymentRepository _paymentRepository;
         private readonly IBookingRepository _bookingRepository;
         private readonly IConfiguration _configuration;
+        private readonly IContractService _contractService;
+        private readonly IEmailService _emailService;
 
         public PaymentService(
             IPaymentRepository paymentRepository,
             IBookingRepository bookingRepository,
-            IConfiguration configuration)
+            IConfiguration configuration,
+            IContractService contractService,
+            IEmailService emailService)
         {
             _paymentRepository = paymentRepository;
             _bookingRepository = bookingRepository;
             _configuration = configuration;
+            _contractService = contractService;
+            _emailService = emailService;
         }
 
         public async Task<(bool Success, string Message, PaymentDto? Payment)> CreateFromBookingAsync(CreatePaymentFromBookingDto dto)
@@ -116,7 +122,34 @@ namespace RentalCars.Api.Services
             }
 
             await _paymentRepository.UpdateAsync(payment);
-            return (true, "Xác nhận thanh toán thành công");
+
+            if (payment.Booking == null)
+            {
+                return (true, "Đã xác nhận thanh toán nhưng không tìm thấy dữ liệu booking để gửi hợp đồng");
+            }
+
+            try
+            {
+                var contract = await _contractService
+                    .GetOrCreateContractForPaidBookingAsync(payment.BookingId);
+
+                if (contract == null)
+                {
+                    return (true, "Đã xác nhận thanh toán nhưng chưa thể tạo hợp đồng");
+                }
+
+                await _emailService.SendContractEmailAsync(
+                    payment.Booking.User.Email,
+                    contract,
+                    payment.Booking,
+                    payment);
+
+                return (true, "Xác nhận thanh toán thành công. Hợp đồng đã được gửi qua email khách hàng.");
+            }
+            catch (Exception)
+            {
+                return (true, "Đã xác nhận thanh toán và tạo hợp đồng, nhưng gửi email chưa thành công.");
+            }
         }
 
         private static PaymentDto MapToDto(Payment payment, IConfiguration configuration)

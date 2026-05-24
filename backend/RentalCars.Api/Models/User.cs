@@ -12,5 +12,7 @@ namespace RentalCars.Api.Models
         public string Gender { get; set; } = string.Empty;
         public string AvatarUrl { get; set; } = string.Empty;
         public string Address { get; set; } = string.Empty;
+        public bool IsDriverLicenseVerified { get; set; } = false;
+        public string DriverLicenseStatus { get; set; } = "Chưa nộp";
     }
 }

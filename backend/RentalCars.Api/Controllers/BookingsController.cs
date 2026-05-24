@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using RentalCars.Api.Dtos;
 using RentalCars.Api.Models;
 using RentalCars.Api.Services;
+using RentalCars.Api.Repositories;
 
 namespace RentalCars.Api.Controllers
 {
@@ -14,11 +15,16 @@ namespace RentalCars.Api.Controllers
     {
         private readonly IBookingService _bookingService;
         private readonly ICarService _carService;
+        private readonly IUserRepository _userRepository;
 
-        public BookingsController(IBookingService bookingService, ICarService carService)
+        public BookingsController(
+            IBookingService bookingService,
+            ICarService carService,
+            IUserRepository userRepository)
         {
             _bookingService = bookingService;
             _carService = carService;
+            _userRepository = userRepository;
         }
 
         [HttpPost]
@@ -31,34 +37,53 @@ namespace RentalCars.Api.Controllers
                 return Unauthorized(new { message = "User not found in token"});
             }
             var userId = int.Parse(userIdClaim.Value);
+            var user = await _userRepository.GetByIdAsync(userId);
 
-            // Kiá»ƒm tra ngÃ y báº¯t Ä‘áº§u vÃ  káº¿t thÃºc
+                if (user == null)
+                {
+                    return Unauthorized(new { message = "Khong tim thay nguoi dung" });
+                }
+
+                if (!user.IsDriverLicenseVerified || user.DriverLicenseStatus != "Approved")
+                {
+                    return BadRequest(new
+                    {
+                        message = "Bạn cần xác minh giấy phép lái xe trước khi đặt xe"
+                    });
+                }
+
             var startDate = createBookingDto.StartDate.Date;
             var endDate = createBookingDto.EndDate.Date;
             var today = DateTime.Today;
 
             if (startDate < today)
             {
-                return BadRequest(new { message = "NgÃ y báº¯t Ä‘áº§u pháº£i lá»›n hÆ¡n ngÃ y hiá»‡n táº¡i"});
+                return BadRequest(new { message = "Ngày bắt đầu phải lớn hơn ngày hiện tại"});
             }
 
-            if (endDate < startDate)
+            if (endDate <= startDate)
             {
-                return BadRequest(new { message = "NgÃ y káº¿t thÃºc pháº£i lá»›n hÆ¡n ngÃ y báº¯t Ä‘áº§u "});
+                return BadRequest(new { message = "Ngày trả xe phải sau ngày nhận xe "});
             }
 
             var totalDay = (endDate - startDate).Days;
 
-            if (totalDay > 30)
+            var pickupMethod = createBookingDto.PickupMethod == "Delivery"
+                ? "Delivery"
+                : "AtLocation";
+
+            if (pickupMethod == "Delivery" && string.IsNullOrWhiteSpace(createBookingDto.DeliveryAddress))
             {
-                return BadRequest(new { message = "KhÃ´ng Ä‘Æ°á»£c Ä‘áº·t quÃ¡ 30 ngÃ y"});
+                return BadRequest(new { message = "Vui lòng nhập địa chỉ giao xe." });
             }
+
+            var deliveryFee = pickupMethod == "Delivery" ? 100000m : 0m;
 
             var car = await _carService.GetCarByIdAsync(createBookingDto.CarId);
 
             if (car == null)
             {
-                return NotFound(new { message = "KhÃ´ng tÃ¬m tháº¥y xe"});
+                return NotFound(new { message = "Không tìm thấy xe"});
             }
 
 
@@ -69,10 +94,10 @@ namespace RentalCars.Api.Controllers
             );
             if (hasOverlap)
             {
-                return BadRequest(new { message = "Xe Ä‘Ã£ Ä‘Æ°á»£c Ä‘áº·t trong khoáº£ng thá»i gian nÃ y"});
+                return BadRequest(new { message = "Xe không khả dụng trong khoản thời gian này"});
             }
 
-            var totalPrice = totalDay * car.PricePerDay;
+            var totalPrice = totalDay * car.PricePerDay + deliveryFee;
 
             var booking = new Booking
             {
@@ -81,6 +106,9 @@ namespace RentalCars.Api.Controllers
                 StartDate = createBookingDto.StartDate,
                 EndDate = createBookingDto.EndDate,
                 TotalPrice = totalPrice,
+                PickupMethod = pickupMethod,
+                DeliveryAddress = pickupMethod == "Delivery" ? createBookingDto.DeliveryAddress : null,
+                DeliveryFee = deliveryFee,
                 Status = "Pending"
             };
             var createdBooking = await _bookingService.AddBookingAsync(booking);
@@ -92,18 +120,16 @@ namespace RentalCars.Api.Controllers
         [HttpGet("my")]
         public async Task<IActionResult> GetMyBookings()
         {
-            // Láº¥y UserId tá»« ngÆ°á»i dÃ¹ng
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
 
             if (userIdClaim == null)
             {
-                return Unauthorized(new { message = " KhÃ´ng tÃ¬m tháº¥y ngÆ°á»i dÃ¹ng"});
+                return Unauthorized(new { message = " Không tìm thấy người dùng"});
             }
             
             var userId = int.Parse(userIdClaim.Value);
-            //Chá»‰ láº¥y Booking cá»§a User hiá»‡n táº¡i
             var bookings = await _bookingService.GetBookingsByUserIdAsync(userId);
-            return Ok(bookings); // Tráº£ booking vá» frontend
+            return Ok(bookings); 
         }
 
         //Admin booking
@@ -111,21 +137,41 @@ namespace RentalCars.Api.Controllers
         [HttpGet]
         public async Task<IActionResult> GetAllBookings()
         {
-            var bookings = await _bookingService.GetAllBookingsAsync(); //gá»i server láº¥y toÃ n bá»™ booking
-            return Ok(bookings); // tráº£ ds booking vá» frontend
+            var bookings = await _bookingService.GetAllBookingsAsync(); 
+            return Ok(bookings); 
         }
 
         [Authorize(Roles = "Admin")]
         [HttpPut("{id}/status")]
         public async Task<IActionResult> UpdateBookingStatus(int id, UpdateBookingStatusDto updateBookingStatusDto)
         {
-            var result = await _bookingService.UpdateStatusAsync(id, updateBookingStatusDto.Status);// gá»i sv update status
+            var result = await _bookingService.UpdateStatusAsync(id, updateBookingStatusDto.Status);
 
-            if (result == null) // khÃ´ng tháº¥y book thÃ¬ error
+            if (result == null) 
             {
                 return NotFound(new { message = "Khong tim thay booking"});
             }
-            return Ok(result); // ok thÃ¬ tráº£ update
+            return Ok(result); 
+        }
+
+        [Authorize(Roles = "Admin,Employee")]
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteBooking(int id)
+        {
+            var deleted = await _bookingService.DeleteCancelledBookingAsync(id);
+
+            if (!deleted)
+            {
+                return BadRequest(new
+                {
+                    message = "Chỉ có thể xóa booking đã hủy."
+                });
+            }
+
+            return Ok(new
+            {
+                message = "Xóa booking thành công."
+            });
         }
 
 
@@ -135,17 +181,17 @@ namespace RentalCars.Api.Controllers
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
             if (userIdClaim == null)
             {
-                return Unauthorized(new { message = "KhÃ´ng tÃ¬m tháº¥y ngÆ°á»i dÃ¹ng"});
+                return Unauthorized(new { message = "Không tìm thấy người dùng"});
             }
             var userId = int.Parse(userIdClaim.Value);
             var cancelledBooking = await _bookingService.CancelByUserAsync(id, userId);
             if (cancelledBooking == null)
             {
-                return NotFound(new { message = "KhÃ´ng tÃ¬m tháº¥y booking"});
+                return NotFound(new { message = "Không tìm thấy booking"});
             }
             return Ok(new
             {
-                message = "Há»§y booking thÃ nh cÃ´ng",
+                message = "Hủy booking thành công",
                 booking = cancelledBooking
             });
             }

@@ -1,42 +1,9 @@
 <!DOCTYPE html>
 <html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quản lý booking - Rental Cars</title>
-    <link rel="stylesheet" href="./css/style.css?v=18">
-</head>
-<body>
-    <div class="container container--wide page-shell">
-        <section class="page-header">
-            <div class="page-header__content">
-                <p class="page-kicker">Booking quản trị</p>
-                <h1>Xem và cập nhật trạng thái đặt xe</h1>
-                <p class="page-lead">
-                    Xác nhận hoặc từ chối booking để luồng đặt xe luôn rõ ràng, có tổ chức và dễ theo dõi.
-                </p>
-            </div>
-            <span class="page-badge">Điều phối booking</span>
-        </section>
-
-        <div class="links" id="mainMenu"></div>
-
-        <section class="surface list-shell">
-            <div>
-                <h2 class="section-title">Hàng chờ booking</h2>
-                <p class="section-subtitle">Danh sách này bao gồm toàn bộ booking trên hệ thống.</p>
-            </div>
-
-            <p id="message"></p>
-            <div id="adminBookingList"></div>
-        </section>
-    </div>
-
-    <script src="./js/config.js"></script>
-    <script src="./js/common.js?v=18"></script>
-    <script src="./js/admin-bookings.js?v=18"></script>
-    <script>
-        renderMenu();
-    </script>
-</body>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Quản lý booking - Rental Cars</title><link rel="stylesheet" href="./css/style.css?v=25"></head>
+<body class="app-body"><div class="container container--wide page-shell admin-page">
+    <div class="links" id="mainMenu"></div>
+    <section class="page-header"><div class="page-header__content"><p class="page-kicker">Booking</p><h1>Xử lý yêu cầu đặt xe</h1><p class="page-lead">Xác nhận hoặc từ chối booking để lịch xe luôn rõ ràng và chính xác.</p></div><span class="page-badge">Điều phối chuyến đi</span></section>
+    <section class="surface list-shell"><div><h2 class="section-title">Danh sách booking</h2><p class="section-subtitle">Toàn bộ yêu cầu đặt xe trên hệ thống.</p></div><p id="message" class="form-message"></p><div id="adminBookingList" class="admin-card-list"></div></section>
+</div><script src="./js/config.js?v=24"></script><script src="./js/common.js?v=24"></script><script src="./js/admin-bookings.js?v=24"></script><script>renderMenu();</script></body>
 </html>

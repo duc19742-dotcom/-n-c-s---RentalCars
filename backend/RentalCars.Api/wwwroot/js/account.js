@@ -1,7 +1,6 @@
 const accountForm = document.getElementById("accountForm");
 const message = document.getElementById("message");
 const resetButton = document.getElementById("resetButton");
-
 const fullNameInput = document.getElementById("fullName");
 const emailInput = document.getElementById("email");
 const phoneNumberInput = document.getElementById("phoneNumber");
@@ -9,23 +8,45 @@ const dateOfBirthInput = document.getElementById("dateOfBirth");
 const genderInput = document.getElementById("gender");
 const avatarUrlInput = document.getElementById("avatarUrl");
 const addressInput = document.getElementById("address");
-
 const avatarPreview = document.getElementById("avatarPreview");
 const previewName = document.getElementById("previewName");
 const previewEmail = document.getElementById("previewEmail");
+const driverLicenseForm = document.getElementById("driverLicenseForm");
+const driverLicenseMessage = document.getElementById("driverLicenseMessage");
+const driverLicenseStatusBadge = document.getElementById("driverLicenseStatusBadge");
+const driverLicenseReviewNote = document.getElementById("driverLicenseReviewNote");
+const submitDriverLicenseButton = document.getElementById("submitDriverLicenseButton");
+const licenseNumberInput = document.getElementById("licenseNumber");
+const licenseFullNameInput = document.getElementById("licenseFullName");
+const licenseDateOfBirthInput = document.getElementById("licenseDateOfBirth");
+const frontLicenseImageInput = document.getElementById("frontLicenseImage");
+const backLicenseImageInput = document.getElementById("backLicenseImage");
+const frontLicensePreview = document.getElementById("frontLicensePreview");
+const backLicensePreview = document.getElementById("backLicensePreview");
 
 let originalProfile = null;
+let avatarImageUrl = "";
+let frontImageUrl = "";
+let backImageUrl = "";
 
 function getToken() {
     return localStorage.getItem("token");
 }
 
-function updatePreview() {
-    previewName.textContent = fullNameInput.value.trim() || "Nguoi dung";
-    previewEmail.textContent = emailInput.value.trim() || "email@example.com";
+function setMessage(element, text, type = "") {
+    element.textContent = text;
+    element.className = `form-message ${type ? `form-message--${type}` : ""}`.trim();
+}
 
-    const avatarUrl = avatarUrlInput.value.trim();
-    avatarPreview.src = avatarUrl || "https://placehold.co/160x160/eef3f8/1f2937?text=Avatar";
+function showImage(preview, source) {
+    preview.src = source || "";
+    preview.classList.toggle("is-visible", Boolean(source));
+}
+
+function updatePreview(source = avatarImageUrl) {
+    previewName.textContent = fullNameInput.value.trim() || "Khách hàng";
+    previewEmail.textContent = emailInput.value.trim() || "Thông tin tài khoản";
+    avatarPreview.src = source || "https://placehold.co/200x200/e9f1f6/103c68?text=RC";
 }
 
 function fillProfileForm(profile) {
@@ -34,123 +55,241 @@ function fillProfileForm(profile) {
     phoneNumberInput.value = profile.phoneNumber || "";
     dateOfBirthInput.value = profile.dateOfBirth ? profile.dateOfBirth.split("T")[0] : "";
     genderInput.value = profile.gender || "";
-    avatarUrlInput.value = profile.avatarUrl || "";
     addressInput.value = profile.address || "";
+    avatarImageUrl = profile.avatarUrl || "";
+    avatarUrlInput.value = "";
     updatePreview();
 }
 
-async function loadProfile() {
-    const token = getToken();
+async function uploadImage(file) {
+    const formData = new FormData();
+    formData.append("file", file);
 
-    if (!token) {
-        message.textContent = "Ban can dang nhap truoc";
-        message.style.color = "red";
+    const response = await fetch(`${API_BASE_URL}/uploads`, {
+        method: "POST",
+        headers: { "Authorization": `Bearer ${getToken()}` },
+        body: formData
+    });
+    const result = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        throw new Error(result.message || "Tải ảnh lên thất bại.");
+    }
+
+    return result.imageUrl;
+}
+
+function renderDriverLicenseStatus(verification) {
+    const status = verification?.status || "NotSubmitted";
+    driverLicenseStatusBadge.className = "status-badge status-badge--neutral";
+    driverLicenseReviewNote.textContent = "";
+    submitDriverLicenseButton.disabled = false;
+
+    if (status === "Approved") {
+        driverLicenseStatusBadge.textContent = "Đã xác minh";
+        driverLicenseStatusBadge.className = "status-badge status-badge--success";
+        submitDriverLicenseButton.disabled = true;
+        submitDriverLicenseButton.textContent = "Đã được duyệt";
+    } else if (status === "Pending") {
+        driverLicenseStatusBadge.textContent = "Chờ duyệt";
+        driverLicenseStatusBadge.className = "status-badge status-badge--warning";
+        submitDriverLicenseButton.disabled = true;
+        submitDriverLicenseButton.textContent = "Đang chờ duyệt";
+        driverLicenseReviewNote.textContent = "Hồ sơ của bạn đang được nhân viên kiểm tra.";
+    } else if (status === "Rejected") {
+        driverLicenseStatusBadge.textContent = "Bị từ chối";
+        driverLicenseStatusBadge.className = "status-badge status-badge--danger";
+        submitDriverLicenseButton.textContent = "Gửi lại hồ sơ";
+        driverLicenseReviewNote.textContent = verification.rejectionReason || "Hồ sơ chưa đạt yêu cầu. Vui lòng gửi lại ảnh rõ hơn.";
+    } else {
+        driverLicenseStatusBadge.textContent = "Chưa xác minh";
+        submitDriverLicenseButton.textContent = "Gửi yêu cầu xác minh";
+    }
+}
+
+function fillDriverLicenseForm(verification) {
+    licenseNumberInput.value = verification?.licenseNumber || "";
+    licenseFullNameInput.value = verification?.fullName || "";
+    licenseDateOfBirthInput.value = verification?.dateOfBirth ? verification.dateOfBirth.split("T")[0] : "";
+    frontImageUrl = verification?.frontImageUrl || "";
+    backImageUrl = verification?.backImageUrl || "";
+    showImage(frontLicensePreview, frontImageUrl);
+    showImage(backLicensePreview, backImageUrl);
+    renderDriverLicenseStatus(verification);
+}
+
+async function loadDriverLicenseVerification() {
+    if (!getToken()) return;
+
+    try {
+        const response = await fetch(`${API_BASE_URL}/driver-license/me`, {
+            headers: { "Authorization": `Bearer ${getToken()}` }
+        });
+        const result = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            setMessage(driverLicenseMessage, result.message || "Không thể tải thông tin GPLX.", "error");
+            return;
+        }
+
+        fillDriverLicenseForm(result);
+    } catch (error) {
+        setMessage(driverLicenseMessage, "Không thể kết nối đến máy chủ.", "error");
+        console.error(error);
+    }
+}
+
+frontLicenseImageInput?.addEventListener("change", () => {
+    const file = frontLicenseImageInput.files?.[0];
+    if (file) showImage(frontLicensePreview, URL.createObjectURL(file));
+});
+
+backLicenseImageInput?.addEventListener("change", () => {
+    const file = backLicenseImageInput.files?.[0];
+    if (file) showImage(backLicensePreview, URL.createObjectURL(file));
+});
+
+avatarUrlInput?.addEventListener("change", () => {
+    const file = avatarUrlInput.files?.[0];
+    if (file) updatePreview(URL.createObjectURL(file));
+});
+
+driverLicenseForm?.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!getToken()) {
+        setMessage(driverLicenseMessage, "Bạn cần đăng nhập trước.", "error");
+        return;
+    }
+
+    const frontFile = frontLicenseImageInput.files?.[0];
+    const backFile = backLicenseImageInput.files?.[0];
+    if (!frontImageUrl && !frontFile) {
+        setMessage(driverLicenseMessage, "Vui lòng chọn ảnh mặt trước GPLX.", "error");
+        return;
+    }
+    if (!backImageUrl && !backFile) {
+        setMessage(driverLicenseMessage, "Vui lòng chọn ảnh mặt sau GPLX.", "error");
+        return;
+    }
+
+    try {
+        submitDriverLicenseButton.disabled = true;
+        submitDriverLicenseButton.textContent = "Đang gửi...";
+        if (frontFile) frontImageUrl = await uploadImage(frontFile);
+        if (backFile) backImageUrl = await uploadImage(backFile);
+
+        const response = await fetch(`${API_BASE_URL}/driver-license/submit`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${getToken()}`
+            },
+            body: JSON.stringify({
+                licenseNumber: licenseNumberInput.value.trim(),
+                fullName: licenseFullNameInput.value.trim(),
+                dateOfBirth: licenseDateOfBirthInput.value,
+                frontImageUrl,
+                backImageUrl
+            })
+        });
+        const result = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            setMessage(driverLicenseMessage, result.message || "Gửi xác minh thất bại.", "error");
+            submitDriverLicenseButton.disabled = false;
+            renderDriverLicenseStatus({ status: "Rejected" });
+            return;
+        }
+
+        setMessage(driverLicenseMessage, result.message || "Hồ sơ đã được gửi để xét duyệt.", "success");
+        fillDriverLicenseForm(result.verification);
+    } catch (error) {
+        setMessage(driverLicenseMessage, error.message || "Không thể kết nối đến máy chủ.", "error");
+        submitDriverLicenseButton.disabled = false;
+        renderDriverLicenseStatus({ status: "NotSubmitted" });
+        console.error(error);
+    }
+});
+
+async function loadProfile() {
+    if (!getToken()) {
+        setMessage(message, "Bạn cần đăng nhập trước.", "error");
         return;
     }
 
     try {
         const response = await fetch(`${API_BASE_URL}/user/me`, {
-            method: "GET",
-            headers: {
-                "Authorization": `Bearer ${token}`
-            }
+            headers: { "Authorization": `Bearer ${getToken()}` }
         });
-
-        const text = await response.text();
-        let result = {};
-
-        if (text) {
-            result = JSON.parse(text);
-        }
+        const result = await response.json().catch(() => ({}));
 
         if (!response.ok) {
-            message.textContent = result.message || "Khong the tai ho so";
-            message.style.color = "red";
+            setMessage(message, result.message || "Không thể tải hồ sơ.", "error");
             return;
         }
 
         originalProfile = result;
         fillProfileForm(result);
     } catch (error) {
-        message.textContent = "Loi may chu";
-        message.style.color = "red";
+        setMessage(message, "Không thể kết nối đến máy chủ.", "error");
         console.error(error);
     }
 }
 
-fullNameInput.addEventListener("input", updatePreview);
-avatarUrlInput.addEventListener("input", updatePreview);
+fullNameInput.addEventListener("input", () => updatePreview());
 
-resetButton.addEventListener("click", function () {
+resetButton.addEventListener("click", () => {
     if (originalProfile) {
         fillProfileForm(originalProfile);
-        message.textContent = "Da dat lai theo du lieu ban dau";
-        message.style.color = "#6b7280";
+        setMessage(message, "Đã đặt lại theo dữ liệu ban đầu.", "info");
     }
 });
 
-accountForm.addEventListener("submit", async function (event) {
+accountForm.addEventListener("submit", async event => {
     event.preventDefault();
-
-    const token = getToken();
-
-    if (!token) {
-        message.textContent = "Ban can dang nhap truoc";
-        message.style.color = "red";
+    if (!getToken()) {
+        setMessage(message, "Bạn cần đăng nhập trước.", "error");
         return;
     }
 
-    const profileData = {
-        fullName: fullNameInput.value.trim(),
-        phoneNumber: phoneNumberInput.value.trim(),
-        dateOfBirth: dateOfBirthInput.value || null,
-        gender: genderInput.value,
-        avatarUrl: avatarUrlInput.value.trim(),
-        address: addressInput.value.trim()
-    };
-
     try {
+        const avatarFile = avatarUrlInput.files?.[0];
+        if (avatarFile) avatarImageUrl = await uploadImage(avatarFile);
+
+        const profileData = {
+            fullName: fullNameInput.value.trim(),
+            phoneNumber: phoneNumberInput.value.trim(),
+            dateOfBirth: dateOfBirthInput.value || null,
+            gender: genderInput.value,
+            avatarUrl: avatarImageUrl,
+            address: addressInput.value.trim()
+        };
         const response = await fetch(`${API_BASE_URL}/user/me`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json",
-                "Authorization": `Bearer ${token}`
+                "Authorization": `Bearer ${getToken()}`
             },
             body: JSON.stringify(profileData)
         });
-
-        const text = await response.text();
-        let result = {};
-
-        if (text) {
-            result = JSON.parse(text);
-        }
+        const result = await response.json().catch(() => ({}));
 
         if (!response.ok) {
-            message.textContent = result.message || "Cap nhat ho so that bai";
-            message.style.color = "red";
+            setMessage(message, result.message || "Cập nhật hồ sơ thất bại.", "error");
             return;
         }
 
-        message.textContent = result.message || "Cap nhat ho so thanh cong";
-        message.style.color = "green";
-
+        setMessage(message, result.message || "Cập nhật hồ sơ thành công.", "success");
         const currentUser = JSON.parse(localStorage.getItem("user") || "{}");
         currentUser.fullName = profileData.fullName;
         localStorage.setItem("user", JSON.stringify(currentUser));
-
-        originalProfile = {
-            ...originalProfile,
-            ...profileData,
-            email: emailInput.value
-        };
-
+        originalProfile = { ...originalProfile, ...profileData, email: emailInput.value };
         fillProfileForm(originalProfile);
     } catch (error) {
-        message.textContent = "Loi may chu";
-        message.style.color = "red";
+        setMessage(message, error.message || "Không thể kết nối đến máy chủ.", "error");
         console.error(error);
     }
 });
 
 loadProfile();
+loadDriverLicenseVerification();

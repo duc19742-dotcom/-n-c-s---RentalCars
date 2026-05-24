@@ -6,114 +6,86 @@ function logout() {
 
 function getCurrentUser() {
     const userJson = localStorage.getItem("user");
+    if (!userJson) return null;
 
-    if (!userJson) {
+    try {
+        return JSON.parse(userJson);
+    } catch {
         return null;
     }
-
-    return JSON.parse(userJson);
 }
 
 function getRoleLabel(role) {
-    if (role === "Admin") {
-        return "Quan tri";
-    }
-
-    if (role === "Employee") {
-        return "Nhan vien";
-    }
-
-    return "Khach hang";
+    if (role === "Admin") return "Quản trị";
+    if (role === "Employee") return "Nhân viên";
+    return "Khách hàng";
 }
 
 function createNavLink(href, label, pathname) {
-    const currentFile = pathname.split("/").pop() || "home.html";
-    const targetFile = href.replace("./", "");
-    const isActive = currentFile === targetFile;
-
-    return `
-        <a href="${href}" class="site-nav__link${isActive ? " site-nav__link--active" : ""}">
-            ${label}
-        </a>
-    `;
+    const isActive = pathname.endsWith(href.replace("./", ""));
+    return `<a class="site-nav__link ${isActive ? "is-active" : ""}" href="${href}">${label}</a>`;
 }
 
 function renderMenu() {
     const menu = document.getElementById("mainMenu");
-
-    if (!menu) {
-        return;
-    }
+    if (!menu) return;
 
     const user = getCurrentUser();
     const pathname = window.location.pathname;
     const guestLinks = [
-        ["./home.html", "Trang chu"],
-        ["./cars.html", "Danh sach xe"],
-        ["./index.html", "Dang nhap"],
-        ["./register.html", "Tao tai khoan"]
+        ["./home.html", "Trang chủ"],
+        ["./cars.html", "Danh sách xe"],
+        ["./index.html", "Đăng nhập"],
+        ["./register.html", "Đăng ký"]
     ];
     const customerLinks = [
-        ["./home.html", "Trang chu"],
-        ["./cars.html", "Xe cho thue"],
-        ["./account.html", "Tai khoan"],
-        ["./my-bookings.html", "Chuyen cua toi"]
+        ["./home.html", "Trang chủ"],
+        ["./cars.html", "Xe cho thuê"],
+        ["./account.html", "Tài khoản"],
+        ["./my-bookings.html", "Chuyến của tôi"]
     ];
     const adminLinks = [
-        ["./admin-dashboard.html", "Dashboard"],
-        ["./admin-cars.html", "Quan ly xe"],
+        ["./admin-dashboard.html", "Tổng quan"],
+        ["./admin-cars.html", "Xe"],
         ["./admin-bookings.html", "Booking"],
-        ["./admin-payments.html", "Thanh toan"],
-        ["./admin-contracts.html", "Hop dong"],
-        ["./admin-handover.html", "Ban giao"],
-        ["./admin-return.html", "Tra xe"],
-        ["./admin-users.html", "Nguoi dung"],
-        ["./admin-employees.html", "Nhan vien"]
+        ["./admin-payments.html", "Thanh toán"],
+        ["./admin-contracts.html", "Hợp đồng"],
+        ["./admin-handover.html", "Bàn giao"],
+        ["./admin-return.html", "Trả xe"],
+        ["./admin-users.html", "Khách hàng"],
+        ["./admin-employees.html", "Nhân viên"],
+        ["./admin-driver-license.html", "Duyệt GPLX"]
     ];
     const employeeLinks = [
-        ["./admin-payments.html", "Thanh toan"],
-        ["./admin-contracts.html", "Hop dong"],
-        ["./admin-handover.html", "Ban giao"],
-        ["./admin-return.html", "Tra xe"]
+        ["./admin-payments.html", "Thanh toán"],
+        ["./admin-contracts.html", "Hợp đồng"],
+        ["./admin-handover.html", "Bàn giao"],
+        ["./admin-return.html", "Trả xe"],
+        ["./admin-driver-license.html", "Duyệt GPLX"]
     ];
 
     let links = guestLinks;
-
-    if (user && user.role === "Admin") {
-        links = adminLinks;
-    } else if (user && user.role === "Employee") {
-        links = employeeLinks;
-    } else if (user) {
-        links = customerLinks;
-    }
+    if (user?.role === "Admin") links = adminLinks;
+    else if (user?.role === "Employee") links = employeeLinks;
+    else if (user) links = customerLinks;
 
     const navLinks = links.map(([href, label]) => createNavLink(href, label, pathname)).join("");
-    const roleChip = user
-        ? `<span class="site-nav__role">${getRoleLabel(user.role)}</span>`
-        : `<span class="site-nav__role site-nav__role--guest">Khach ghe tham</span>`;
+    const roleChip = user ? `<span class="site-nav__role">${getRoleLabel(user.role)}</span>` : "";
     const authAction = user
-        ? `<button type="button" class="site-nav__logout" onclick="logout()">Dang xuat</button>`
-        : createNavLink("./index.html", "Dang nhap", pathname);
+        ? '<button class="site-nav__logout" type="button" onclick="logout()">Đăng xuất</button>'
+        : "";
 
-    menu.classList.add("site-nav-host");
+    menu.dataset.role = user?.role || "Guest";
     menu.innerHTML = `
-        <nav class="site-nav" aria-label="Dieu huong chinh">
-            <a href="./home.html" class="site-nav__brand">
-                <span class="site-nav__brand-mark">RC</span>
-                <span class="site-nav__brand-text">
+        <nav class="site-nav" aria-label="Điều hướng chính">
+            <a href="./home.html" class="site-nav__brand" aria-label="Rental Cars - Trang chủ">
+                <span class="site-nav__logo">RC</span>
+                <span class="site-nav__identity">
                     <strong>Rental Cars</strong>
-                    <small>Thue xe ro rang, nhanh gon</small>
+                    <small>Thuê xe rõ ràng, an tâm</small>
                 </span>
             </a>
-
-            <div class="site-nav__links">
-                ${navLinks}
-            </div>
-
-            <div class="site-nav__meta">
-                ${roleChip}
-                ${authAction}
-            </div>
-        </nav>
-    `;
+            <div class="site-nav__links">${navLinks}</div>
+            <div class="site-nav__meta">${roleChip}${authAction}</div>
+        </nav>`;
 }

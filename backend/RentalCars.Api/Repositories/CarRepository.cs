@@ -39,6 +39,7 @@ namespace RentalCars.Api.Repositories
             existingCar.Brand = updatedCar.Brand;
             existingCar.Model = updatedCar.Model;
             existingCar.PricePerDay = updatedCar.PricePerDay;
+            existingCar.LicensePlate = updatedCar.LicensePlate;
             existingCar.Status = updatedCar.Status;
             existingCar.ImageUrl = updatedCar.ImageUrl;
             existingCar.Characteristics = updatedCar.Characteristics;

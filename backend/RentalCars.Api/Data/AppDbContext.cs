@@ -17,6 +17,7 @@ namespace RentalCars.Api.Data
         public DbSet<HandoverReport> HandoverReports { get; set; }
         public DbSet<ReturnReport> ReturnReports { get; set; }
         public DbSet<Payment> Payments { get; set; }
+        public DbSet<DriverLicenseVerification> DriverLicenseVerifications { get; set; }
 
     }
 }

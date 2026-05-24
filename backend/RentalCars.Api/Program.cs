@@ -51,6 +51,8 @@ builder.Services.AddScoped<IReturnReportService, ReturnReportService>();
 builder.Services.AddScoped<IEmployeeService, EmployeeService>();
 builder.Services.AddScoped<IPaymentRepository, PaymentRepository>();
 builder.Services.AddScoped<IPaymentService, PaymentService>();
+builder.Services.AddScoped<IDriverLicenseVerificationRepository, DriverLicenseVerificationRepository>();
+builder.Services.AddScoped<IDriverLicenseVerificationService, DriverLicenseVerificationService>();
 
 
 

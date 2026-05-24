@@ -10,5 +10,6 @@ namespace RentalCars.Api.Services
         Task<Booking?> UpdateStatusAsync(int id, string status);
         Task<Booking?> CancelByUserAsync(int bookingId, int UserId);
         Task<bool> HasOverlappingBookingAsync(int carId, DateTime startDate, DateTime endDate);
+        Task<bool> DeleteCancelledBookingAsync(int id);
     }
 }

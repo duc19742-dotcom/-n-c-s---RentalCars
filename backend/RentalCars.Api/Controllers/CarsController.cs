@@ -52,6 +52,7 @@ namespace RentalCars.Api.Controllers
                 Brand = createCarDto.Brand,
                 Model = createCarDto.Model,
                 PricePerDay = createCarDto.PricePerDay,
+                LicensePlate = createCarDto.LicensePlate,
                 Status = createCarDto.Status,
                 ImageUrl = createCarDto.ImageUrl,
                 Characteristics = createCarDto.Characteristics, //Đặc trưng
@@ -73,6 +74,7 @@ namespace RentalCars.Api.Controllers
                 Brand = updateCarDto.Brand,
                 Model = updateCarDto.Model,
                 PricePerDay = updateCarDto.PricePerDay,
+                LicensePlate = updateCarDto.LicensePlate,
                 Status = updateCarDto.Status,
                 ImageUrl = updateCarDto.ImageUrl,
                 Characteristics = updateCarDto.Characteristics, //Đặc trưng

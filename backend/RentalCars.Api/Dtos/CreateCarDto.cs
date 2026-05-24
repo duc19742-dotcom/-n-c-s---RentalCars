@@ -9,6 +9,8 @@ namespace RentalCars.Api.Dtos
         
         [Required(ErrorMessage =  "Model is required")]
         public string Model { get; set; } = string.Empty;
+        [Required(ErrorMessage = "License plate is required")]
+        public string LicensePlate { get; set; } = string.Empty;
 
         [Range(1, 100000000, ErrorMessage = "PricePerDay must be greater than 0")]
         public decimal PricePerDay { get; set; }

@@ -1,44 +1,33 @@
 const loginForm = document.getElementById("loginForm");
 const message = document.getElementById("message");
 
-loginForm.addEventListener("submit", async function (event) {
+function showMessage(text, type) {
+    message.textContent = text;
+    message.className = `form-message form-message--${type}`;
+}
+
+loginForm.addEventListener("submit", async event => {
     event.preventDefault();
-
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value.trim();
-
-    const loginData = {
-        email: email,
-        password: password
-    };
-
     try {
         const response = await fetch(`${API_BASE_URL}/auth/login`, {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(loginData)
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                email: document.getElementById("email").value.trim(),
+                password: document.getElementById("password").value.trim()
+            })
         });
-
-        const result = await response.json();
-
+        const result = await response.json().catch(() => ({}));
         if (!response.ok) {
-            message.textContent = result.message || "Đăng nhập thất bại";
-            message.style.color = "red";
+            showMessage(result.message || "Đăng nhập thất bại.", "error");
             return;
         }
-
         localStorage.setItem("token", result.token);
         localStorage.setItem("user", JSON.stringify(result.user));
-
-        message.textContent = "Đăng nhập thành công";
-        message.style.color = "green";
-
+        showMessage("Đăng nhập thành công.", "success");
         window.location.href = "./cars.html";
     } catch (error) {
-        message.textContent = "Không thể kết nối đến máy chủ";
-        message.style.color = "red";
+        showMessage("Không thể kết nối đến máy chủ.", "error");
         console.error(error);
     }
 });
