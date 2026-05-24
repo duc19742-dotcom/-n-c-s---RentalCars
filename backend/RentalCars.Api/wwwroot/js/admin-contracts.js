@@ -75,32 +75,22 @@ async function loadContracts() {
 
         contractCount.textContent = `${contracts.length} hợp đồng`;
 
-        contractList.innerHTML = contracts.map(contract => `
-            <article class="card contract-card">
-                <div class="contract-card__top">
-                    <div>
-                        <p class="car-card__eyebrow">Hợp đồng #${contract.id}</p>
-                        <h3>${escapeHtml(contract.contractNumber)}</h3>
-                    </div>
-
-                    <span class="status-badge status-badge--available">
-                        ${escapeHtml(contract.status)}
-                    </span>
-                </div>
-
-                <div class="contract-card__meta">
-                    <p><strong>Booking ID:</strong> ${contract.bookingId}</p>
-                    <p><strong>Khách hàng:</strong> ${escapeHtml(contract.customerName)}</p>
-                    <p><strong>Xe:</strong> ${escapeHtml(contract.carName)}</p>
-                    <p><strong>Ngày tạo:</strong> ${formatDate(contract.createdAt)}</p>
-                </div>
-
-                <div class="contract-card__terms">
-                    <strong>Điều khoản</strong>
-                    <p>${escapeHtml(contract.terms)}</p>
-                </div>
-            </article>
-        `).join("");
+        contractList.innerHTML = `<div class="data-table-shell">
+            <table class="data-table">
+                <thead><tr><th>Mã hợp đồng</th><th>Booking</th><th>Khách hàng</th><th>Xe thuê</th><th>Ngày tạo</th><th>Điều khoản</th><th>Trạng thái</th></tr></thead>
+                <tbody>${contracts.map(contract => `
+                    <tr>
+                        <td class="cell-title">${escapeHtml(contract.contractNumber)}<small>#${contract.id}</small></td>
+                        <td>#${contract.bookingId}</td>
+                        <td>${escapeHtml(contract.customerName)}</td>
+                        <td>${escapeHtml(contract.carName)}</td>
+                        <td>${formatDate(contract.createdAt)}</td>
+                        <td class="truncate-cell" title="${escapeHtml(contract.terms)}">${escapeHtml(contract.terms)}</td>
+                        <td><span class="table-status table-status--success">${escapeHtml(contract.status)}</span></td>
+                    </tr>`).join("")}
+                </tbody>
+            </table>
+        </div>`;
 
         message.textContent = "";
     } catch (error) {

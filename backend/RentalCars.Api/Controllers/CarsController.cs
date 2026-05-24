@@ -54,13 +54,24 @@ namespace RentalCars.Api.Controllers
                 PricePerDay = createCarDto.PricePerDay,
                 LicensePlate = createCarDto.LicensePlate,
                 Status = createCarDto.Status,
-                ImageUrl = createCarDto.ImageUrl,
+                ImageUrl = createCarDto.ImageUrls.FirstOrDefault() ?? createCarDto.ImageUrl,
                 Characteristics = createCarDto.Characteristics, //Đặc trưng
                 Description = createCarDto.Description, //Sự miêu tả
                 Amenities = createCarDto.Amenities, //Tiện nghi
                 Policies = createCarDto.Policies, //Chính sách
-                RentalLocation = createCarDto.RentalLocation //Vị trí
+                RentalLocation = createCarDto.RentalLocation,
+                 //Vị trí
+                Images = createCarDto.ImageUrls
+                    .Select((url, index) => new CarImage
+                    {
+                        ImageUrl = url,
+                        IsCover = index == 0,
+                        SortOrder = index
+                    })
+                    .ToList()
             };
+            
+            
             var createdCar = await _carService.AddCarAsync(car);
             return CreatedAtAction(nameof(GetCarById), new {id = createdCar.Id}, createdCar);
         }
@@ -76,12 +87,20 @@ namespace RentalCars.Api.Controllers
                 PricePerDay = updateCarDto.PricePerDay,
                 LicensePlate = updateCarDto.LicensePlate,
                 Status = updateCarDto.Status,
-                ImageUrl = updateCarDto.ImageUrl,
+                ImageUrl = updateCarDto.ImageUrls.FirstOrDefault() ?? updateCarDto.ImageUrl,
                 Characteristics = updateCarDto.Characteristics, //Đặc trưng
                 Description = updateCarDto.Description, //Sự miêu tả
                 Amenities = updateCarDto.Amenities, //Tiện nghi
                 Policies = updateCarDto.Policies, //chính sách
-                RentalLocation = updateCarDto.RentalLocation //vị trí
+                RentalLocation = updateCarDto.RentalLocation, //vị trí
+                Images = updateCarDto.ImageUrls
+                    .Select((url, index) => new CarImage
+                    {
+                        ImageUrl = url,
+                        IsCover = index == 0,
+                        SortOrder = index
+                    })
+                    .ToList()
             };
 
             var result = await _carService.UpdateCarAsync(id, updatedCar);

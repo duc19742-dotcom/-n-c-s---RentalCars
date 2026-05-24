@@ -79,48 +79,23 @@ async function loadReturnReports() {
 
         returnCount.textContent = `${reports.length} biên bản`;
 
-        returnList.innerHTML = reports.map(report => `
-            <article class="card return-card">
-                <div class="return-card__top">
-                    <div>
-                        <p class="car-card__eyebrow">Biên bản #${report.id}</p>
-                        <h3>Booking #${report.bookingId}</h3>
-                    </div>
-
-                    <span class="status-badge status-badge--available">
-                        Đã trả xe
-                    </span>
-                </div>
-
-                <div class="return-card__meta">
-                    <p><strong>Khách hàng:</strong> ${escapeHtml(report.customerName)}</p>
-                    <p><strong>Xe:</strong> ${escapeHtml(report.carName)}</p>
-                    <p><strong>Mức nhiên liệu:</strong> ${escapeHtml(report.fuelLevel)}</p>
-                    <p><strong>Ngày tạo:</strong> ${formatDate(report.createdAt)}</p>
-                </div>
-
-                <div class="return-card__fees">
-                    <div class="fee-box">
-                        <span>Phí trả trễ</span>
-                        <strong>${formatMoney(report.lateFee)} VND</strong>
-                    </div>
-                    <div class="fee-box">
-                        <span>Phí hư hỏng</span>
-                        <strong>${formatMoney(report.damageFee)} VND</strong>
-                    </div>
-                </div>
-
-                <div class="return-card__section">
-                    <strong>Tình trạng xe</strong>
-                    <p>${escapeHtml(report.carCondition)}</p>
-                </div>
-
-                <div class="return-card__section">
-                    <strong>Ghi chú</strong>
-                    <p>${escapeHtml(report.note) || "Không có ghi chú"}</p>
-                </div>
-            </article>
-        `).join("");
+        returnList.innerHTML = `<div class="data-table-shell">
+            <table class="data-table">
+                <thead><tr><th>Biên bản</th><th>Booking</th><th>Khách hàng</th><th>Xe</th><th>Nhiên liệu</th><th>Phụ phí</th><th>Ngày tạo</th><th>Trạng thái</th></tr></thead>
+                <tbody>${reports.map(report => `
+                    <tr>
+                        <td class="cell-title">#${report.id}</td>
+                        <td>#${report.bookingId}</td>
+                        <td>${escapeHtml(report.customerName)}</td>
+                        <td>${escapeHtml(report.carName)}</td>
+                        <td>${escapeHtml(report.fuelLevel)}</td>
+                        <td class="money-cell">${formatMoney((report.lateFee || 0) + (report.damageFee || 0))} VND</td>
+                        <td>${formatDate(report.createdAt)}</td>
+                        <td><span class="table-status table-status--success">Đã trả xe</span></td>
+                    </tr>`).join("")}
+                </tbody>
+            </table>
+        </div>`;
 
         message.textContent = "";
     } catch (error) {

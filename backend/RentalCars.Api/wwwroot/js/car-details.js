@@ -28,19 +28,33 @@ function renderList(items) {
     `;
 }
 
-function buildGallery(imageUrl, carName) {
-    const mainImage = imageUrl || "https://placehold.co/1200x780/eef3f8/1f2937?text=Rental+Car";
+function buildGallery(car, carName) {
+    const fallback = "https://placehold.co/1200x780/eef3f8/1f2937?text=Rental+Car";
+    const images = car.images?.length
+        ? car.images.sort((a, b) => a.sortOrder - b.sortOrder).map(item => item.imageUrl)
+        : [car.imageUrl || fallback];
+        window.changeMainCarImage = function (url, thumbnail) {
+            document.getElementById("mainCarImage").src = url;
+
+            document.querySelectorAll(".detail-gallery__thumb").forEach(item => {
+                item.classList.remove("is-active");
+            });
+
+            thumbnail.classList.add("is-active");
+        };
 
     return `
         <div class="detail-gallery">
-            <img src="${mainImage}" alt="${carName}" class="detail-gallery__main">
+            <img id="mainCarImage" src="${images[0]}" alt="${carName}" class="detail-gallery__main">
 
             <div class="detail-gallery__rail">
-                <img src="${mainImage}" alt="${carName}" class="detail-gallery__thumb">
-                <img src="${mainImage}" alt="${carName}" class="detail-gallery__thumb">
-                <div class="detail-gallery__thumb detail-gallery__thumb--more">
-                    <span>Xem ảnh lớn</span>
-                </div>
+                ${images.map((url, index) => `
+                    <img
+                        src="${url}"
+                        alt="${carName} - ảnh ${index + 1}"
+                        class="detail-gallery__thumb ${index === 0 ? "is-active" : ""}"
+                        onclick="changeMainCarImage('${url}', this)">
+                `).join("")}
             </div>
         </div>
     `;
@@ -91,7 +105,8 @@ async function loadCarDetail() {
                 </nav>
 
                 <section class="detail-hero">
-                    ${buildGallery(car.imageUrl, carName)}
+                    ${buildGallery(car, carName)}
+                    
 
                     <div class="detail-summary">
                         <p class="eyebrow">Chi tiết xe</p>

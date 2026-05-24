@@ -58,31 +58,42 @@ async function loadUsers() {
 
         userCount.textContent = `${users.length} người dùng`;
 
-        adminUserList.innerHTML = users.map(user => `
-            <article class="card user-card">
-                <div class="user-card__top">
-                    <img
-                        src="${user.avatarUrl || "https://placehold.co/160x160/eef3f8/1f2937?text=User"}"
-                        alt="${user.fullName}"
-                        class="user-card__avatar"
-                    />
-
-                    <div>
-                        <p class="car-card__eyebrow">User #${user.id}</p>
-                        <h3>${user.fullName}</h3>
-                        <p class="user-card__email">${user.email}</p>
-                    </div>
-                </div>
-
-                <div class="user-card__meta">
-                    <p><strong>Vai trò:</strong> ${user.role}</p>
-                    <p><strong>Số điện thoại:</strong> ${user.phoneNumber || "Chưa cập nhật"}</p>
-                    <p><strong>Ngày sinh:</strong> ${formatDate(user.dateOfBirth)}</p>
-                    <p><strong>Giới tính:</strong> ${user.gender || "Chưa cập nhật"}</p>
-                    <p><strong>Địa chỉ:</strong> ${user.address || "Chưa cập nhật"}</p>
-                </div>
-            </article>
-        `).join("");
+        adminUserList.innerHTML = `
+            <div class="data-table-shell">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>STT</th>
+                            <th>Khách hàng</th>
+                            <th>Ngày sinh</th>
+                            <th>Giới tính</th>
+                            <th>Số điện thoại</th>
+                            <th>Email</th>
+                            <th>Địa chỉ</th>
+                            <th>Vai trò</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${users.map((user, index) => `
+                            <tr>
+                                <td>${index + 1}</td>
+                                <td>
+                                    <div class="person-cell">
+                                        <img src="${user.avatarUrl || "https://placehold.co/80x80/eef3f8/1f2937?text=User"}" alt="${user.fullName}">
+                                        <span class="cell-title">${user.fullName}</span>
+                                    </div>
+                                </td>
+                                <td>${formatDate(user.dateOfBirth)}</td>
+                                <td>${user.gender || "Chưa cập nhật"}</td>
+                                <td>${user.phoneNumber || "Chưa cập nhật"}</td>
+                                <td>${user.email}</td>
+                                <td>${user.address || "Chưa cập nhật"}</td>
+                                <td><span class="table-status table-status--success">${user.role}</span></td>
+                            </tr>
+                        `).join("")}
+                    </tbody>
+                </table>
+            </div>`;
 
         message.textContent = "";
     } catch (error) {

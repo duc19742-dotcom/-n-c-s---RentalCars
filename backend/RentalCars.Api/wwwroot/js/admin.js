@@ -5,7 +5,9 @@ const carIdInput = document.getElementById("carId");
 const submitButton = document.getElementById("submitButton");
 const cancelEditButton = document.getElementById("cancelEditButton");
 const removeImageButton = document.getElementById("removeImageButton");
-const imagePreview = document.getElementById("imagePreview");
+const imagePreviewList = document.getElementById("imagePreviewList");
+
+let existingImageUrls = [];
 
 function getToken() {
     return localStorage.getItem("token");
@@ -22,6 +24,19 @@ function encodeValue(value) {
 function decodeValue(value) {
     return decodeURIComponent(value || "");
 }
+function renderImagePreviews(imageUrls) {
+    if (!imageUrls.length) {
+        imagePreviewList.innerHTML = '<p class="image-empty-note">Chưa có ảnh xe.</p>';
+        return;
+    }
+
+    imagePreviewList.innerHTML = imageUrls.map((url, index) => `
+        <div class="admin-image-item">
+            <img src="${url}" alt="Ảnh xe ${index + 1}">
+            ${index === 0 ? '<span>Ảnh đại diện</span>' : ''}
+        </div>
+    `).join("");
+}
 
 function resetForm() {
     createCarForm.reset();
@@ -29,8 +44,10 @@ function resetForm() {
     document.getElementById("status").value = "Available";
     document.getElementById("imageUrl").value = "";
     document.getElementById("imageFile").value = "";
-    imagePreview.src = "";
-    imagePreview.style.display = "none";
+
+    existingImageUrls = [];
+    renderImagePreviews(existingImageUrls);
+
     submitButton.textContent = "Tạo xe";
 }
 
@@ -59,6 +76,17 @@ async function uploadImage(file, token) {
 
     return result.imageUrl;
 }
+document.getElementById("imageFile").addEventListener("change", function (event) {
+    const files = Array.from(event.target.files);
+
+    if (!files.length) {
+        renderImagePreviews(existingImageUrls);
+        return;
+    }
+
+    const previewUrls = files.map(file => URL.createObjectURL(file));
+    renderImagePreviews(previewUrls);
+});
 
 async function loadAdminCars() {
     try {
@@ -75,82 +103,82 @@ async function loadAdminCars() {
             return;
         }
 
-        adminCarList.innerHTML = cars.map(car => `
-            <div class="card car-card">
-                <div class="car-card__image-wrap">
-                    <img src="${car.imageUrl || "https://placehold.co/800x520/eef3f8/1f2937?text=Rental+Car"}" alt="${car.model}" class="car-card__image">
-                </div>
-
-                <div class="car-card__content">
-                    <div class="car-card__top">
-                        <div>
-                            <p class="car-card__eyebrow">Mã xe #${car.id}</p>
-                            <h3>${car.brand} ${car.model}</h3>
-                        </div>
-                        <span class="status-badge ${String(car.status).toLowerCase() === "available" ? "status-badge--available" : "status-badge--unavailable"}">
-                            ${car.status}
-                        </span>
-                    </div>
-
-                    <p class="car-card__price">${formatMoney(car.pricePerDay)} VND</p>
-                    <p><strong>Đặc điểm:</strong> ${car.characteristics || "Chưa có đặc điểm"}</p>
-                    <p><strong>Mô tả:</strong> ${car.description || "Chưa có mô tả"}</p>
-                    <p><strong>Tiện nghi:</strong> ${car.amenities || "Chưa có tiện nghi"}</p>
-                    <p><strong>Chính sách:</strong> ${car.policies || "Chưa có chính sách"}</p>
-                    <p><strong>Địa điểm thuê:</strong> ${car.rentalLocation || "Chưa có địa điểm thuê"}</p>
-                    <p><strong>Biển số:</strong> ${car.licensePlate || "Chưa cập nhật"}</p>
-
-                    <div class="car-card__actions">
-                        <button
-                            type="button"
-                            class="action-button action-button--primary"
-                            onclick="editCar(${car.id}, '${encodeValue(car.brand)}', '${encodeValue(car.model)}', ${car.pricePerDay}, '${encodeValue(car.status)}', '${encodeValue(car.imageUrl)}', '${encodeValue(car.licensePlate)}', '${encodeValue(car.characteristics)}', '${encodeValue(car.description)}', '${encodeValue(car.amenities)}', '${encodeValue(car.policies)}', '${encodeValue(car.rentalLocation)}')">
-                            Sửa
-                        </button>
-
-                        <button
-                            type="button"
-                            class="action-button action-button--danger"
-                            onclick="deleteCar(${car.id})">
-                            Xóa
-                        </button>
-                    </div>
-                </div>
-            </div>
-        `).join("");
+        adminCarList.innerHTML = `<div class="data-table-shell">
+            <table class="data-table data-table--cars">
+                <thead>
+                    <tr><th>STT</th><th>Xe</th><th>Biển số</th><th>Giá thuê/ngày</th><th>Địa điểm nhận</th><th>Trạng thái</th><th>Thao tác</th></tr>
+                </thead>
+                <tbody>
+                    ${cars.map((car, index) => `
+                        <tr>
+                            <td>${index + 1}</td>
+                            <td>
+                                <div class="car-cell">
+                                    <img src="${car.imageUrl || "https://placehold.co/100x70/eef3f8/1f2937?text=Car"}" alt="${car.model}">
+                                    <div><strong>${car.brand} ${car.model}</strong><small>Mã xe #${car.id}</small></div>
+                                </div>
+                            </td>
+                            <td>${car.licensePlate || "Chưa cập nhật"}</td>
+                            <td class="money-cell">${formatMoney(car.pricePerDay)} VND</td>
+                            <td>${car.rentalLocation || "Chưa cập nhật"}</td>
+                            <td><span class="table-status ${String(car.status).toLowerCase() === "available" ? "table-status--success" : "table-status--warning"}">${car.status}</span></td>
+                            <td class="table-actions">
+                                <button type="button" class="table-action" onclick="editCar(${car.id})">Sửa</button>
+                                <button type="button" class="table-action table-action--danger" onclick="deleteCar(${car.id})">Xóa</button>
+                            </td>
+                        </tr>`).join("")}
+                </tbody>
+            </table>
+        </div>`;
     } catch (error) {
         adminCarList.innerHTML = "<p>Lỗi máy chủ</p>";
         console.error(error);
     }
 }
 
-window.editCar = function (id, brand, model, pricePerDay, licensePlate, status, imageUrl, characteristics, description, amenities, policies, rentalLocation) {
-    const decodedImageUrl = decodeValue(imageUrl);
+window.editCar = async function (id) {
+    try {
+        const response = await fetch(`${API_BASE_URL}/cars/${id}`);
+        const car = await response.json();
 
-    carIdInput.value = id;
-    document.getElementById("brand").value = decodeValue(brand);
-    document.getElementById("model").value = decodeValue(model);
-    document.getElementById("pricePerDay").value = pricePerDay;
-    document.getElementById("licensePlate").value = decodeValue(licensePlate);
-    document.getElementById("status").value = decodeValue(status);
-    document.getElementById("imageUrl").value = decodedImageUrl;
-    document.getElementById("characteristics").value = decodeValue(characteristics);
-    document.getElementById("description").value = decodeValue(description);
-    document.getElementById("amenities").value = decodeValue(amenities);
-    document.getElementById("policies").value = decodeValue(policies);
-    document.getElementById("rentalLocation").value = decodeValue(rentalLocation);
+        if (!response.ok) {
+            message.textContent = "Không tải được thông tin xe.";
+            message.style.color = "red";
+            return;
+        }
 
-    if (decodedImageUrl) {
-        imagePreview.src = decodedImageUrl;
-        imagePreview.style.display = "block";
-    } else {
-        imagePreview.src = "";
-        imagePreview.style.display = "none";
+        carIdInput.value = car.id;
+        document.getElementById("brand").value = car.brand || "";
+        document.getElementById("model").value = car.model || "";
+        document.getElementById("pricePerDay").value = car.pricePerDay || "";
+        document.getElementById("licensePlate").value = car.licensePlate || "";
+        document.getElementById("status").value = car.status || "Available";
+        document.getElementById("characteristics").value = car.characteristics || "";
+        document.getElementById("description").value = car.description || "";
+        document.getElementById("amenities").value = car.amenities || "";
+        document.getElementById("policies").value = car.policies || "";
+        document.getElementById("rentalLocation").value = car.rentalLocation || "";
+
+        existingImageUrls = car.images?.length
+            ? car.images
+                .sort((a, b) => a.sortOrder - b.sortOrder)
+                .map(image => image.imageUrl)
+            : car.imageUrl
+                ? [car.imageUrl]
+                : [];
+
+        document.getElementById("imageUrl").value = existingImageUrls[0] || "";
+        document.getElementById("imageFile").value = "";
+        renderImagePreviews(existingImageUrls);
+
+        submitButton.textContent = "Cập nhật xe";
+        message.textContent = `Đang chỉnh sửa xe #${id}`;
+        message.style.color = "blue";
+    } catch (error) {
+        message.textContent = "Không thể tải thông tin xe.";
+        message.style.color = "red";
+        console.error(error);
     }
-
-    submitButton.textContent = "Cập nhật xe";
-    message.textContent = `Đang chỉnh sửa xe #${id}`;
-    message.style.color = "blue";
 };
 
 window.deleteCar = async function (id) {
@@ -213,36 +241,46 @@ createCarForm.addEventListener("submit", async function (event) {
     }
 
     const id = carIdInput.value;
-    const imageFileInput = document.getElementById("imageFile");
-    let imageUrl = document.getElementById("imageUrl").value.trim();
 
     try {
-        if (imageFileInput.files.length > 0) {
-            imageUrl = await uploadImage(imageFileInput.files[0], token);
-            document.getElementById("imageUrl").value = imageUrl;
-            imagePreview.src = imageUrl;
-            imagePreview.style.display = "block";
-        }
+const imageFileInput = document.getElementById("imageFile");
+let imageUrls = [...existingImageUrls];
 
-        if (!imageUrl) {
-            message.textContent = "Vui lòng chọn ảnh";
-            message.style.color = "red";
-            return;
-        }
+if (imageFileInput.files.length > 0) {
+    imageUrls = [];
 
-        const carData = {
-            brand: document.getElementById("brand").value.trim(),
-            model: document.getElementById("model").value.trim(),
-            pricePerDay: Number(document.getElementById("pricePerDay").value),
-            licensePlate: document.getElementById("licensePlate").value.trim(),
-            status: document.getElementById("status").value.trim(),
-            imageUrl: imageUrl,
-            characteristics: document.getElementById("characteristics").value.trim(),
-            description: document.getElementById("description").value.trim(),
-            amenities: document.getElementById("amenities").value.trim(),
-            policies: document.getElementById("policies").value.trim(),
-            rentalLocation: document.getElementById("rentalLocation").value.trim()
-        };
+    for (const file of imageFileInput.files) {
+        const uploadedUrl = await uploadImage(file, token);
+        imageUrls.push(uploadedUrl);
+    }
+}
+
+if (!id && imageUrls.length === 0) {
+    message.textContent = "Vui lòng chọn ít nhất một ảnh xe";
+    message.style.color = "red";
+    return;
+}
+
+if (id && imageUrls.length === 0) {
+    message.textContent = "Xe cần có ít nhất một ảnh.";
+    message.style.color = "red";
+    return;
+}
+
+    const carData = {
+        brand: document.getElementById("brand").value.trim(),
+        model: document.getElementById("model").value.trim(),
+        licensePlate: document.getElementById("licensePlate").value.trim(),
+        pricePerDay: Number(document.getElementById("pricePerDay").value),
+        status: document.getElementById("status").value.trim(),
+        imageUrl: imageUrls[0],
+        imageUrls: imageUrls,
+        characteristics: document.getElementById("characteristics").value.trim(),
+        description: document.getElementById("description").value.trim(),
+        amenities: document.getElementById("amenities").value.trim(),
+        policies: document.getElementById("policies").value.trim(),
+        rentalLocation: document.getElementById("rentalLocation").value.trim()
+    };
 
         const isEditMode = id !== "";
         const url = isEditMode ? `${API_BASE_URL}/cars/${id}` : `${API_BASE_URL}/cars`;

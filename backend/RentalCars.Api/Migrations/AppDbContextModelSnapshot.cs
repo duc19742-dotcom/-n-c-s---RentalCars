@@ -124,6 +124,34 @@ namespace Rentalcars.api.Migrations
                     b.ToTable("Cars");
                 });
 
+            modelBuilder.Entity("RentalCars.Api.Models.CarImage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CarId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ImageUrl")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsCover")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CarId");
+
+                    b.ToTable("CarImages");
+                });
+
             modelBuilder.Entity("RentalCars.Api.Models.Contract", b =>
                 {
                     b.Property<int>("Id")
@@ -438,6 +466,15 @@ namespace Rentalcars.api.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("RentalCars.Api.Models.CarImage", b =>
+                {
+                    b.HasOne("RentalCars.Api.Models.Car", null)
+                        .WithMany("Images")
+                        .HasForeignKey("CarId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("RentalCars.Api.Models.Contract", b =>
                 {
                     b.HasOne("RentalCars.Api.Models.Booking", "Booking")
@@ -502,6 +539,11 @@ namespace Rentalcars.api.Migrations
                     b.Navigation("Payment");
 
                     b.Navigation("ReturnReport");
+                });
+
+            modelBuilder.Entity("RentalCars.Api.Models.Car", b =>
+                {
+                    b.Navigation("Images");
                 });
 #pragma warning restore 612, 618
         }

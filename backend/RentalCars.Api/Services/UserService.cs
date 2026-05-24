@@ -41,7 +41,7 @@ namespace RentalCars.Api.Services
 
             if (user == null)
         {
-        return (false, "KhÃ´ng tÃ¬m tháº¥y ngÆ°á»i dÃ¹ng");
+        return (false, "Không tìm thấy người dùng");
         }
 
     user.FullName = updateProfileDto.FullName;
@@ -53,7 +53,7 @@ namespace RentalCars.Api.Services
 
     await _userRepository.UpdateAsync(user);
 
-    return (true, "Cáº­p nháº­t há»“ sÆ¡ thÃ nh cÃ´ng");
+    return (true, "Cập nhật hồ sơ thành công");
 }
 
     }

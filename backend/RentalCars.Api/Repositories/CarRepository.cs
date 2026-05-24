@@ -14,12 +14,16 @@ namespace RentalCars.Api.Repositories
         }
     public async Task<List<Car>> GetAllAsync()
         {
-            return await _context.Cars.ToListAsync();
+            return await _context.Cars
+                .Include(c => c.Images)
+                .ToListAsync();
         }
         
     public async Task<Car?> GetByIdAsync(int id)
         {
-            return await _context.Cars.FirstOrDefaultAsync(c => c.Id == id);
+            return await _context.Cars
+                .Include(c => c.Images)
+                .FirstOrDefaultAsync(c => c.Id == id);
         }
 
     public async Task<Car> AddAsync(Car car)
@@ -31,7 +35,9 @@ namespace RentalCars.Api.Repositories
     
     public async Task<Car?> UpdateAsync(int id, Car updatedCar)
         {
-            var existingCar = await _context.Cars.FirstOrDefaultAsync(c => c.Id == id);
+            var existingCar = await _context.Cars
+                .Include(c => c.Images)
+                .FirstOrDefaultAsync(c => c.Id == id);           
             if (existingCar == null)
             {
                 return null;
@@ -48,6 +54,11 @@ namespace RentalCars.Api.Repositories
             existingCar.Policies = updatedCar.Policies;
             existingCar.RentalLocation = updatedCar.RentalLocation;
 
+            if (updatedCar.Images.Count > 0)
+            {
+                _context.CarImages.RemoveRange(existingCar.Images);
+                existingCar.Images = updatedCar.Images;
+            }
             await _context.SaveChangesAsync();
             return existingCar;
         }

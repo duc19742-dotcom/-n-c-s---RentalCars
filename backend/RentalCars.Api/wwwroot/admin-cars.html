@@ -1,9 +1,14 @@
 <!DOCTYPE html>
 <html lang="vi">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Quản lý xe - Rental Cars</title><link rel="stylesheet" href="./css/style.css?v=25"></head>
+<head><meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý xe - Rental Cars</title>
+    <link rel="stylesheet" href="./css/style.css?v=27">
+</head>
 <body class="app-body"><div class="container container--wide page-shell admin-page">
     <div class="links" id="mainMenu"></div>
-    <section class="page-header"><div class="page-header__content"><p class="page-kicker">Đội xe</p>
+    <section class="page-header"><div class="page-header__content">
+        <p class="page-kicker">Đội xe</p>
         <h1>Quản lý xe cho thuê</h1>
         <p class="page-lead">Thêm xe, cập nhật hình ảnh và thông tin hiển thị tới khách hàng.</p>
     </div><span class="page-badge">Danh mục xe</span></section>
@@ -24,9 +29,10 @@
                         <input id="licensePlate" placeholder="Ví dụ: 74A-123.45" required>
                     </div>
 
-                <div class="form-group">
-                    <label for="pricePerDay">Giá thuê mỗi ngày</label>
-                    <input id="pricePerDay" type="number" required></div>
+                    <div class="form-group">
+                        <label for="pricePerDay">Giá thuê mỗi ngày</label>
+                        <input id="pricePerDay" type="number" required>
+                    </div>
 
                     <div class="form-group">
                         <label for="status">Trạng thái</label>
@@ -35,8 +41,10 @@
                     
                     <div class="form-group">
                         <label for="imageFile">Ảnh xe</label>
-                        <input id="imageFile" type="file" accept="image/*"></div>
+                        <input id="imageFile" type="file" accept="image/*" multiple>
                         <input id="imageUrl" type="hidden">
+                        <div id="imagePreviewList" class="admin-image-gallery"></div>
+                    </div>
                         
                         <div class="form-group">
                             <label for="characteristics">Đặc điểm nổi bật</label>
@@ -71,7 +79,15 @@
                             </div>
             </form><p id="message" class="form-message"></p>
         </section>
-        <section class="surface admin-list-shell"><h2 class="section-title">Danh sách xe hiện có</h2><p class="section-subtitle">Chọn sửa để cập nhật thông tin hiển thị.</p><div id="adminCarList"></div></section>
+        <section class="surface admin-list-shell">
+            <h2 class="section-title">Danh sách xe hiện có</h2>
+            <p class="section-subtitle">Chọn sửa để cập nhật thông tin hiển thị.</p>
+            <div id="adminCarList"></div>
+        </section>
     </div>
-</div><script src="./js/config.js?v=24"></script><script src="./js/common.js?v=24"></script><script src="./js/admin.js?v=24"></script><script>renderMenu();</script></body>
+</div><script src="./js/config.js?v=24"></script>
+    <script src="./js/common.js?v=26"></script>
+    <script src="./js/admin.js?v=27"></script>
+    <script>renderMenu();</script>
+</body>
 </html>

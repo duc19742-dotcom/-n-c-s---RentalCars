@@ -66,40 +66,23 @@ async function loadPayments() {
 
         paymentCount.textContent = `${payments.length} thanh toán`;
 
-        paymentList.innerHTML = payments.map(payment => `
-            <article class="card payment-admin-card">
-                <div class="payment-admin-card__top">
-                    <div>
-                        <p class="car-card__eyebrow">Payment #${payment.id}</p>
-                        <h3>${escapeHtml(payment.transactionCode)}</h3>
-                    </div>
-                    <span class="status-badge ${payment.status === "Paid" ? "status-badge--available" : "status-badge--unavailable"}">
-                        ${escapeHtml(payment.status)}
-                    </span>
-                </div>
-
-                <div class="payment-admin-card__meta">
-                    <p><strong>Booking:</strong> #${payment.bookingId}</p>
-                    <p><strong>Khách hàng:</strong> ${escapeHtml(payment.customerName)}</p>
-                    <p><strong>Xe:</strong> ${escapeHtml(payment.carName)}</p>
-                    <p><strong>Số tiền:</strong> ${formatMoney(payment.amount)} VND</p>
-                    <p><strong>Nội dung CK:</strong> ${escapeHtml(payment.transferContent)}</p>
-                    <p><strong>Ngày tạo:</strong> ${formatDate(payment.createdAt)}</p>
-                    <p><strong>Đã chuyển lúc:</strong> ${formatDate(payment.transferredAt)}</p>
-                </div>
-
-                <div class="payment-admin-card__actions">
-                    ${payment.status === "PendingConfirmation" ? `
-                        <button
-                            type="button"
-                            class="action-button action-button--primary"
-                            onclick="confirmPayment(${payment.id})">
-                            Xác nhận thanh toán
-                        </button>
-                    ` : ""}
-                </div>
-            </article>
-        `).join("");
+        paymentList.innerHTML = `<div class="data-table-shell">
+            <table class="data-table">
+                <thead><tr><th>Mã</th><th>Booking / khách hàng</th><th>Xe</th><th>Số tiền</th><th>Nội dung chuyển khoản</th><th>Ngày tạo</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+                <tbody>${payments.map(payment => `
+                    <tr>
+                        <td class="cell-title">#${payment.id}<small>${escapeHtml(payment.transactionCode)}</small></td>
+                        <td>Booking #${payment.bookingId}<small>${escapeHtml(payment.customerName)}</small></td>
+                        <td>${escapeHtml(payment.carName)}</td>
+                        <td class="money-cell">${formatMoney(payment.amount)} VND</td>
+                        <td>${escapeHtml(payment.transferContent)}</td>
+                        <td>${formatDate(payment.createdAt)}</td>
+                        <td><span class="table-status ${payment.status === "Paid" ? "table-status--success" : "table-status--warning"}">${escapeHtml(payment.status)}</span></td>
+                        <td>${payment.status === "PendingConfirmation" ? `<button type="button" class="table-action table-action--success" onclick="confirmPayment(${payment.id})">Xác nhận</button>` : ""}</td>
+                    </tr>`).join("")}
+                </tbody>
+            </table>
+        </div>`;
 
         message.textContent = "";
     } catch (error) {

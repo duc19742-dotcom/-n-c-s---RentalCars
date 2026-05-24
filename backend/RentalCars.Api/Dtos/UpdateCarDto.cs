@@ -21,6 +21,7 @@ namespace RentalCars.Api.Dtos
 
         [Required(ErrorMessage = "ImageUrl is required")]
         public string ImageUrl { get; set; } = string.Empty;
+        public List<string> ImageUrls { get; set; } = new();
 
         public string Characteristics { get; set; } = string.Empty; //Đặc trưng
 

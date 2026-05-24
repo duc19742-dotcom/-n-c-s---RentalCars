@@ -66,36 +66,41 @@ async function loadEmployees() {
 
         employeeCount.textContent = `${employees.length} nhân viên`;
 
-        employeeList.innerHTML = employees.map(employee => `
-            <article class="card employee-card">
-                <div class="employee-card__top">
-                    <div>
-                        <p class="car-card__eyebrow">Nhân viên #${employee.id}</p>
-                        <h3>${escapeHtml(employee.fullName)}</h3>
-                        <p class="employee-card__email">${escapeHtml(employee.email)}</p>
-                    </div>
-
-                    <span class="status-badge status-badge--available">
-                        ${escapeHtml(employee.role)}
-                    </span>
-                </div>
-
-                <div class="employee-card__meta">
-                    <p><strong>Số điện thoại:</strong> ${escapeHtml(employee.phoneNumber) || "Chưa cập nhật"}</p>
-                    <p><strong>Giới tính:</strong> ${escapeHtml(employee.gender) || "Chưa cập nhật"}</p>
-                    <p><strong>Địa chỉ:</strong> ${escapeHtml(employee.address) || "Chưa cập nhật"}</p>
-                </div>
-
-                <div class="employee-card__actions">
-                    <button
-                        type="button"
-                        class="action-button action-button--danger"
-                        onclick="deleteEmployee(${employee.id}, '${escapeHtml(employee.fullName)}')">
-                        Xóa nhân viên
-                    </button>
-                </div>
-            </article>
-        `).join("");
+        employeeList.innerHTML = `
+            <div class="data-table-shell">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>STT</th>
+                            <th>Họ và tên</th>
+                            <th>Giới tính</th>
+                            <th>Số điện thoại</th>
+                            <th>Email</th>
+                            <th>Địa chỉ</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${employees.map((employee, index) => `
+                            <tr>
+                                <td>${index + 1}</td>
+                                <td class="cell-title">${escapeHtml(employee.fullName)}</td>
+                                <td>${escapeHtml(employee.gender) || "Chưa cập nhật"}</td>
+                                <td>${escapeHtml(employee.phoneNumber) || "Chưa cập nhật"}</td>
+                                <td>${escapeHtml(employee.email)}</td>
+                                <td>${escapeHtml(employee.address) || "Chưa cập nhật"}</td>
+                                <td><span class="table-status table-status--success">Hoạt động</span></td>
+                                <td>
+                                    <button type="button" class="icon-button icon-button--danger"
+                                        title="Xóa nhân viên"
+                                        onclick="deleteEmployee(${employee.id}, '${escapeHtml(employee.fullName)}')">Xóa</button>
+                                </td>
+                            </tr>
+                        `).join("")}
+                    </tbody>
+                </table>
+            </div>`;
 
         message.textContent = "";
     } catch (error) {

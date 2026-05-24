@@ -46,7 +46,7 @@ function renderMenu() {
     ];
     const adminLinks = [
         ["./admin-dashboard.html", "Tổng quan"],
-        ["./admin-cars.html", "Xe"],
+        ["./admin-cars.html", "Quản lý xe"],
         ["./admin-bookings.html", "Booking"],
         ["./admin-payments.html", "Thanh toán"],
         ["./admin-contracts.html", "Hợp đồng"],

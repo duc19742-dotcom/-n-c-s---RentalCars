@@ -10,6 +10,7 @@ namespace RentalCars.Api.Models
         public decimal PricePerDay { get; set; }
         public string Status { get; set; } = "Available";
         public string ImageUrl { get; set; } = string.Empty;
+        public ICollection<CarImage> Images { get; set; } = new List<CarImage>();
         public string Characteristics { get; set; } = string.Empty; //Đặc trưng
         public string Description { get; set; } = string.Empty; // Miêu tả
         public string Amenities { get; set; } = string.Empty; //Tiện nghi

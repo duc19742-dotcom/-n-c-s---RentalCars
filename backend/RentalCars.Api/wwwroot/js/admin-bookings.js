@@ -20,65 +20,46 @@ async function loadAdminBookings() {
             adminBookingList.innerHTML = '<div class="empty-state"><h3>Chưa có booking nào</h3><p>Yêu cầu mới sẽ xuất hiện tại đây.</p></div>';
             return;
         }
-        adminBookingList.innerHTML = bookings.map(booking => {
+        adminBookingList.innerHTML = `<div class="data-table-shell">
+            <table class="data-table data-table--bookings">
+                <thead>
+                    <tr>
+                        <th>Mã</th>
+                        <th>Xe thuê</th>
+                        <th>Khách hàng</th>
+                        <th>Thời gian thuê</th>
+                        <th>Giao nhận</th>
+                        <th>Tổng tiền</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>${bookings.map(booking => {
             const [label, badge] = getStatus(booking.status);
-            return `<article class="card booking-admin-card">
-            <div class="booking-admin-card__top">
-        <div>
-            <p class="car-card__eyebrow">Booking #${booking.id}</p>
-            <h3>${booking.car ? `${booking.car.brand} ${booking.car.model}` : `Xe #${booking.carId}`}</h3>
-        </div>
-
-        <div class="booking-admin-card__tools">
-            <span class="status-badge ${badge}">${label}</span>
-
-            ${booking.status === "Cancelled" ? `
-                <button
-                    type="button"
-                    class="booking-delete-button"
-                    title="Xóa booking"
-                    onclick="deleteBooking(${booking.id})">
-                    &times;
-                </button>
-            ` : ""}
-        </div>
-    </div>
-        <div class="booking-admin-card__section">
-        <p class="booking-admin-card__label">Thông tin khách hàng</p>
-
-        <div class="booking-admin-card__grid">
-            <p><strong>Họ và tên:</strong> ${booking.user?.fullName || "Chưa cập nhật"}</p>
-            <p><strong>Số điện thoại:</strong> ${booking.user?.phoneNumber || "Chưa cập nhật"}</p>
-            <p><strong>Email:</strong> ${booking.user?.email || "Chưa cập nhật"}</p>
-            <p><strong>Mã người dùng:</strong> #${booking.userId}</p>
-        </div>
-    </div>
-
-    <div class="booking-admin-card__section">
-        <p class="booking-admin-card__label">Thông tin chuyến đi</p>
-
-        <div class="booking-admin-card__grid">
-            <p><strong>Ngày nhận:</strong> ${new Date(booking.startDate).toLocaleDateString("vi-VN")}</p>
-            <p><strong>Ngày trả:</strong> ${new Date(booking.endDate).toLocaleDateString("vi-VN")}</p>
-            <p><strong>Tổng tiền:</strong> ${formatMoney(booking.totalPrice)} VND</p>
-            <p>
-                <strong>Nhận xe:</strong>
-                ${booking.pickupMethod === "Delivery" ? "Giao xe tận nơi" : "Khách tự đến nhận"}
-            </p>
-        </div>
-
-        ${booking.pickupMethod === "Delivery" ? `
-            <p class="booking-delivery-address">
-                <strong>Địa chỉ giao xe:</strong> ${booking.deliveryAddress || "Chưa cập nhật"}
-            </p>
-        ` : ""}
-    </div>
-
-
-
-                ${booking.status === "Pending" ? `<div class="car-card__actions"><button type="button" class="action-button action-button--primary" onclick="updateBookingStatus(${booking.id}, 'Confirmed')">Xác nhận</button><button type="button" class="action-button action-button--danger" onclick="updateBookingStatus(${booking.id}, 'Cancelled')">Từ chối</button></div>` : ""}
-            </article>`;
-        }).join("");
+            const method = booking.pickupMethod === "Delivery" ? "Giao tận nơi" : "Tại điểm nhận";
+            const address = booking.pickupMethod === "Delivery" ? booking.deliveryAddress || "Chưa cập nhật" : "";
+            return `<tr>
+                <td class="cell-title">#${booking.id}</td>
+                <td class="cell-title">${booking.car ? `${booking.car.brand} ${booking.car.model}` : `Xe #${booking.carId}`}</td>
+                <td>
+                    <strong>${booking.user?.fullName || "Chưa cập nhật"}</strong>
+                    <small>${booking.user?.phoneNumber || booking.user?.email || `User #${booking.userId}`}</small>
+                </td>
+                <td>
+                    ${new Date(booking.startDate).toLocaleDateString("vi-VN")}
+                    <small>đến ${new Date(booking.endDate).toLocaleDateString("vi-VN")}</small>
+                </td>
+                <td>${method}${address ? `<small>${address}</small>` : ""}</td>
+                <td class="money-cell">${formatMoney(booking.totalPrice)} VND</td>
+                <td><span class="status-badge ${badge}">${label}</span></td>
+                <td class="table-actions">
+                    ${booking.status === "Pending" ? `<button type="button" class="table-action table-action--success" onclick="updateBookingStatus(${booking.id}, 'Confirmed')">Duyệt</button><button type="button" class="table-action table-action--danger" onclick="updateBookingStatus(${booking.id}, 'Cancelled')">Từ chối</button>` : ""}
+                    ${booking.status === "Cancelled" ? `<button type="button" class="table-action table-action--danger" onclick="deleteBooking(${booking.id})">Xóa</button>` : ""}
+                </td>
+            </tr>`;
+        }).join("")}</tbody>
+            </table>
+        </div>`;
     } catch (error) {
         adminBookingList.innerHTML = '<div class="empty-state"><h3>Không thể tải booking</h3><p>Vui lòng thử lại sau.</p></div>';
     }

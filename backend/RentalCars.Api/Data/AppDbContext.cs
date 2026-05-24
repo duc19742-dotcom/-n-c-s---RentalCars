@@ -18,6 +18,17 @@ namespace RentalCars.Api.Data
         public DbSet<ReturnReport> ReturnReports { get; set; }
         public DbSet<Payment> Payments { get; set; }
         public DbSet<DriverLicenseVerification> DriverLicenseVerifications { get; set; }
+        public DbSet<CarImage> CarImages { get; set; }
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            modelBuilder.Entity<Car>()
+                .HasMany(c => c.Images)
+                .WithOne()
+                .HasForeignKey(i => i.CarId)
+                .OnDelete(DeleteBehavior.Cascade);
+        }
 
     }
 }

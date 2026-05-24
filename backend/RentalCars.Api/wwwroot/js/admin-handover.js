@@ -75,37 +75,23 @@ async function loadHandoverReports() {
 
         handoverCount.textContent = `${reports.length} biên bản`;
 
-        handoverList.innerHTML = reports.map(report => `
-            <article class="card handover-card">
-                <div class="handover-card__top">
-                    <div>
-                        <p class="car-card__eyebrow">Biên bản #${report.id}</p>
-                        <h3>Booking #${report.bookingId}</h3>
-                    </div>
-
-                    <span class="status-badge status-badge--available">
-                        Đã bàn giao
-                    </span>
-                </div>
-
-                <div class="handover-card__meta">
-                    <p><strong>Khách hàng:</strong> ${escapeHtml(report.customerName)}</p>
-                    <p><strong>Xe:</strong> ${escapeHtml(report.carName)}</p>
-                    <p><strong>Mức nhiên liệu:</strong> ${escapeHtml(report.fuelLevel)}</p>
-                    <p><strong>Ngày tạo:</strong> ${formatDate(report.createdAt)}</p>
-                </div>
-
-                <div class="handover-card__section">
-                    <strong>Tình trạng xe</strong>
-                    <p>${escapeHtml(report.carCondition)}</p>
-                </div>
-
-                <div class="handover-card__section">
-                    <strong>Ghi chú</strong>
-                    <p>${escapeHtml(report.note) || "Không có ghi chú"}</p>
-                </div>
-            </article>
-        `).join("");
+        handoverList.innerHTML = `<div class="data-table-shell">
+            <table class="data-table">
+                <thead><tr><th>Biên bản</th><th>Booking</th><th>Khách hàng</th><th>Xe</th><th>Nhiên liệu</th><th>Tình trạng xe</th><th>Ngày tạo</th><th>Trạng thái</th></tr></thead>
+                <tbody>${reports.map(report => `
+                    <tr>
+                        <td class="cell-title">#${report.id}</td>
+                        <td>#${report.bookingId}</td>
+                        <td>${escapeHtml(report.customerName)}</td>
+                        <td>${escapeHtml(report.carName)}</td>
+                        <td>${escapeHtml(report.fuelLevel)}</td>
+                        <td class="truncate-cell" title="${escapeHtml(report.carCondition)}">${escapeHtml(report.carCondition)}</td>
+                        <td>${formatDate(report.createdAt)}</td>
+                        <td><span class="table-status table-status--success">Đã bàn giao</span></td>
+                    </tr>`).join("")}
+                </tbody>
+            </table>
+        </div>`;
 
         message.textContent = "";
     } catch (error) {
