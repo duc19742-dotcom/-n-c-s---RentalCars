@@ -1,3 +1,18 @@
+// Cần đăng nhập (API trả 401): xoá phiên cũ, sang trang đăng nhập và nhớ trang đang xem để quay lại.
+function goToLogin() {
+    const page = window.location.pathname.split("/").pop() || "index.html";
+    if (page === "login.html") return;
+    const expired = !!localStorage.getItem("token");
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    const next = encodeURIComponent(page + window.location.search + window.location.hash);
+    window.location.href = `./login.html?next=${next}${expired ? "&reason=expired" : ""}`;
+}
+// Chỉ nhận đường dẫn tới một trang .html của chính web này (chặn chuyển hướng sang trang ngoài).
+function safeNextPage(value) {
+    return /^[a-z0-9-]+\.html([?#][^\s]*)?$/i.test(String(value || "")) ? `./${value}` : "";
+}
+
 function logout() {
     localStorage.removeItem("token");
     localStorage.removeItem("user");

@@ -25,7 +25,7 @@ namespace RentalCars.Api.Services
 
             if (existingUser != null)
             {
-                return (false, "Email already exists", null);
+                return (false, "Email này đã được đăng ký", null);
             }
 
             var user = new User
@@ -37,7 +37,7 @@ namespace RentalCars.Api.Services
             };
 
             var createdUser = await _userRepository.AddAsync(user);
-            return (true, "Register successful", createdUser);
+            return (true, "Đăng ký thành công", createdUser);
         }
 
         public async Task<(bool Success, string Message, User? User, string? Token)> LoginAsync(LoginDto loginDto)
@@ -45,7 +45,7 @@ namespace RentalCars.Api.Services
             var user = await _userRepository.GetByEmailAsync(loginDto.Email);
             if (user == null)
             {
-                return (false, "Invalid email or password", null, null);
+                return (false, "Email hoặc mật khẩu không đúng", null, null);
             }
 
             if (!user.IsActive)
@@ -53,12 +53,12 @@ namespace RentalCars.Api.Services
             var isPasswordValid = BCrypt.Net.BCrypt.Verify(loginDto.Password, user.PasswordHash);
             if (!isPasswordValid)
             {
-                return (false, "Invalid email or password", null, null);
+                return (false, "Email hoặc mật khẩu không đúng", null, null);
             }
 
             var token = _tokenService.CreateToken(user);
 
-            return (true, "Login successful", user, token);
+            return (true, "Đăng nhập thành công", user, token);
         }
 
         public async Task<(bool Success, string Message)> ChangePasswordAsync(int userId, ChangePasswordDto changePasswordDto)

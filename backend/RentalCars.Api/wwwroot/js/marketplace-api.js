@@ -19,7 +19,10 @@ const Market = {
         const response = await fetch(`${API_BASE_URL}${path}`, { ...options, headers });
         const result = await response.json().catch(() => ({}));
         if (!response.ok) {
-            if (response.status === 401) throw new Error("Phiên đăng nhập hết hạn. Vui lòng đăng nhập lại.");
+            if (response.status === 401) {
+                if (typeof goToLogin === "function") goToLogin();
+                throw new Error("Vui lòng đăng nhập để tiếp tục.");
+            }
             throw new Error(
                 result.message ||
                     Object.values(result.errors || {})

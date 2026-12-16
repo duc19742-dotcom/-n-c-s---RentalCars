@@ -12,7 +12,7 @@ $root = Join-Path $PSScriptRoot "..\backend\RentalCars.Api\App_Data\licenses"
 $connection = New-Object System.Data.SqlClient.SqlConnection "Server=$Server;Database=$Database;Trusted_Connection=True;TrustServerCertificate=True;"
 $connection.Open()
 $command = $connection.CreateCommand()
-$command.CommandText = "SELECT Email, Id FROM Users WHERE Email IN ('khach.minh@rentalcars.test','khach.lan@rentalcars.test','khach.hung@rentalcars.test')"
+$command.CommandText = "SELECT Email, Id FROM Users WHERE Email IN ('khach.minh','khach.lan','khach.hung')"
 $ids = @{}
 $reader = $command.ExecuteReader()
 while ($reader.Read()) { $ids[$reader.GetString(0)] = $reader.GetInt32(1) }
@@ -44,9 +44,9 @@ function New-DemoCard([string]$path, [string]$title, [string]$name, [string]$num
     $g.Dispose(); $bitmap.Dispose()
 }
 
-$minh = Join-Path $root $ids["khach.minh@rentalcars.test"]
-$lan = Join-Path $root $ids["khach.lan@rentalcars.test"]
-$hung = Join-Path $root $ids["khach.hung@rentalcars.test"]
+$minh = Join-Path $root $ids["khach.minh"]
+$lan = Join-Path $root $ids["khach.lan"]
+$hung = Join-Path $root $ids["khach.hung"]
 
 New-DemoCard (Join-Path $minh "demo-front.png") "GIAY PHEP LAI XE (MAT TRUOC)" "LE QUANG MINH" "010203040506" 0
 New-DemoCard (Join-Path $minh "demo-back.png") "GIAY PHEP LAI XE (MAT SAU)" "LE QUANG MINH" "010203040506" 20

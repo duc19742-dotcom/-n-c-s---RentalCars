@@ -3,21 +3,21 @@
 -- Chạy một lần:
 --   sqlcmd -S "(localdb)\MSSQLLocalDB" -d RentalCarsDb -I -b -f 65001 -i scripts/seed-demo-data.sql
 --   powershell -ExecutionPolicy Bypass -File scripts/seed-demo-files.ps1   (tạo ảnh GPLX mẫu)
--- Script tự bỏ qua nếu đã có admin@rentalcars.test. Thời gian tính theo lúc chạy.
+-- Script tự bỏ qua nếu đã có admin. Thời gian tính theo lúc chạy.
 --
--- Tài khoản mẫu (mật khẩu chung: Demo@123456):
---   admin@rentalcars.test       Admin
---   nhanvien@rentalcars.test    Employee
---   chuxe.an@rentalcars.test    Chủ xe (Mazda 3, Geely Coolray)
---   chuxe.binh@rentalcars.test  Chủ xe (VinFast Lux A2.0, Ford Everest)
---   khach.minh@rentalcars.test  Khách, GPLX đã duyệt, đang thuê Mazda 3 (GPS đang gửi)
---   khach.lan@rentalcars.test   Khách, GPLX đã duyệt, đang thuê VinFast (ra khỏi vùng + mất kết nối)
---   khach.tuan@rentalcars.test  Khách đặt rồi bỏ 4 đơn trong 40 phút (cảnh báo rủi ro)
---   khach.hung@rentalcars.test  Khách nộp GPLX trùng số/ảnh với Minh, STK hoàn tiền trùng chủ xe An
+-- Tài khoản mẫu (tên đăng nhập ngắn, mật khẩu chung: 123456):
+--   admin       Admin
+--   nhanvien    Employee
+--   chuxe.an    Chủ xe (Mazda 3, Geely Coolray)
+--   chuxe.binh  Chủ xe (VinFast Lux A2.0, Ford Everest)
+--   khach.minh  Khách, GPLX đã duyệt, đang thuê Mazda 3 (GPS đang gửi)
+--   khach.lan   Khách, GPLX đã duyệt, đang thuê VinFast (ra khỏi vùng + mất kết nối)
+--   khach.tuan  Khách đặt rồi bỏ 4 đơn trong 40 phút (cảnh báo rủi ro)
+--   khach.hung  Khách nộp GPLX trùng số/ảnh với Minh, STK hoàn tiền trùng chủ xe An
 -- =====================================================================
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
-IF EXISTS (SELECT 1 FROM Users WHERE Email = N'admin@rentalcars.test')
+IF EXISTS (SELECT 1 FROM Users WHERE Email = N'admin')
 BEGIN
     PRINT N'Đã có dữ liệu mẫu, bỏ qua.';
     RETURN;
@@ -25,28 +25,28 @@ END
 
 DECLARE @now datetime2 = SYSUTCDATETIME();
 DECLARE @today datetime2 = CAST(CAST(DATEADD(HOUR, 7, @now) AS date) AS datetime2); -- ngày hiện tại theo giờ VN
-DECLARE @pw nvarchar(100) = N'$2a$11$uT8O8w/1qNspsGUTjE9z3uplEO9gjwot3V8dqR113QtVrh7h4aGDe';
+DECLARE @pw nvarchar(100) = N'$2a$11$JpDmkTceaFWs/oiFR0B6Feg0KnTYSB4kH8VN5JQlf0Hc0cxXWwKb2';
 
 BEGIN TRAN;
 
 INSERT INTO Users (FullName, Email, PasswordHash, Role, Address, AvatarUrl, DateOfBirth, Gender, PhoneNumber, DriverLicenseStatus, IsDriverLicenseVerified, IsActive, TokenVersion) VALUES
-(N'Quản trị Demo',  N'admin@rentalcars.test',      @pw, N'Admin',    N'Hà Nội', N'', '1990-01-01', N'Nam', N'0900000001', N'Chưa nộp', 0, 1, 0),
-(N'Nhân viên Hoa',  N'nhanvien@rentalcars.test',   @pw, N'Employee', N'Hà Nội', N'', '1995-03-08', N'Nữ',  N'0900000002', N'Chưa nộp', 0, 1, 0),
-(N'Nguyễn Văn An',  N'chuxe.an@rentalcars.test',   @pw, N'User',     N'12 Hàng Bài, Hoàn Kiếm, Hà Nội', N'', '1985-05-20', N'Nam', N'0911000001', N'Chưa nộp', 0, 1, 0),
-(N'Trần Thị Bình',  N'chuxe.binh@rentalcars.test', @pw, N'User',     N'45 Nguyễn Văn Cừ, Long Biên, Hà Nội', N'', '1988-09-12', N'Nữ', N'0911000002', N'Chưa nộp', 0, 1, 0),
-(N'Lê Quang Minh',  N'khach.minh@rentalcars.test', @pw, N'User',     N'88 Xuân Thủy, Cầu Giấy, Hà Nội', N'', '1996-11-02', N'Nam', N'0922000001', N'Approved', 1, 1, 0),
-(N'Phạm Ngọc Lan',  N'khach.lan@rentalcars.test',  @pw, N'User',     N'21 Ngọc Lâm, Long Biên, Hà Nội', N'', '1998-04-15', N'Nữ', N'0922000002', N'Approved', 1, 1, 0),
-(N'Đỗ Văn Tuấn',    N'khach.tuan@rentalcars.test', @pw, N'User',     N'5 Giải Phóng, Hai Bà Trưng, Hà Nội', N'', '2001-07-07', N'Nam', N'0922000003', N'Chưa nộp', 0, 1, 0),
-(N'Hoàng Văn Hùng', N'khach.hung@rentalcars.test', @pw, N'User',     N'9 Trần Phú, Hà Đông, Hà Nội', N'', '1999-12-30', N'Nam', N'0922000004', N'Pending', 0, 1, 0);
+(N'Quản trị Demo',  N'admin',      @pw, N'Admin',    N'Hà Nội', N'', '1990-01-01', N'Nam', N'0900000001', N'Chưa nộp', 0, 1, 0),
+(N'Nhân viên Hoa',  N'nhanvien',   @pw, N'Employee', N'Hà Nội', N'', '1995-03-08', N'Nữ',  N'0900000002', N'Chưa nộp', 0, 1, 0),
+(N'Nguyễn Văn An',  N'chuxe.an',   @pw, N'User',     N'12 Hàng Bài, Hoàn Kiếm, Hà Nội', N'', '1985-05-20', N'Nam', N'0911000001', N'Chưa nộp', 0, 1, 0),
+(N'Trần Thị Bình',  N'chuxe.binh', @pw, N'User',     N'45 Nguyễn Văn Cừ, Long Biên, Hà Nội', N'', '1988-09-12', N'Nữ', N'0911000002', N'Chưa nộp', 0, 1, 0),
+(N'Lê Quang Minh',  N'khach.minh', @pw, N'User',     N'88 Xuân Thủy, Cầu Giấy, Hà Nội', N'', '1996-11-02', N'Nam', N'0922000001', N'Approved', 1, 1, 0),
+(N'Phạm Ngọc Lan',  N'khach.lan',  @pw, N'User',     N'21 Ngọc Lâm, Long Biên, Hà Nội', N'', '1998-04-15', N'Nữ', N'0922000002', N'Approved', 1, 1, 0),
+(N'Đỗ Văn Tuấn',    N'khach.tuan', @pw, N'User',     N'5 Giải Phóng, Hai Bà Trưng, Hà Nội', N'', '2001-07-07', N'Nam', N'0922000003', N'Chưa nộp', 0, 1, 0),
+(N'Hoàng Văn Hùng', N'khach.hung', @pw, N'User',     N'9 Trần Phú, Hà Đông, Hà Nội', N'', '1999-12-30', N'Nam', N'0922000004', N'Pending', 0, 1, 0);
 
-DECLARE @admin int = (SELECT Id FROM Users WHERE Email = N'admin@rentalcars.test');
-DECLARE @staff int = (SELECT Id FROM Users WHERE Email = N'nhanvien@rentalcars.test');
-DECLARE @an int    = (SELECT Id FROM Users WHERE Email = N'chuxe.an@rentalcars.test');
-DECLARE @binh int  = (SELECT Id FROM Users WHERE Email = N'chuxe.binh@rentalcars.test');
-DECLARE @minh int  = (SELECT Id FROM Users WHERE Email = N'khach.minh@rentalcars.test');
-DECLARE @lan int   = (SELECT Id FROM Users WHERE Email = N'khach.lan@rentalcars.test');
-DECLARE @tuan int  = (SELECT Id FROM Users WHERE Email = N'khach.tuan@rentalcars.test');
-DECLARE @hung int  = (SELECT Id FROM Users WHERE Email = N'khach.hung@rentalcars.test');
+DECLARE @admin int = (SELECT Id FROM Users WHERE Email = N'admin');
+DECLARE @staff int = (SELECT Id FROM Users WHERE Email = N'nhanvien');
+DECLARE @an int    = (SELECT Id FROM Users WHERE Email = N'chuxe.an');
+DECLARE @binh int  = (SELECT Id FROM Users WHERE Email = N'chuxe.binh');
+DECLARE @minh int  = (SELECT Id FROM Users WHERE Email = N'khach.minh');
+DECLARE @lan int   = (SELECT Id FROM Users WHERE Email = N'khach.lan');
+DECLARE @tuan int  = (SELECT Id FROM Users WHERE Email = N'khach.tuan');
+DECLARE @hung int  = (SELECT Id FROM Users WHERE Email = N'khach.hung');
 
 INSERT INTO HostProfiles (UserId, DisplayName, PhoneNumber, Status, ReviewNote, BankName, BankAccount, BankAccountHolder, IdentityDocumentUrl, CreatedAt) VALUES
 (@an,   N'Xe An Hoàn Kiếm', N'0911000001', N'Approved', N'Hồ sơ hợp lệ', N'Vietcombank', N'0011004455667', N'NGUYEN VAN AN', N'', DATEADD(DAY, -60, @now)),
@@ -741,7 +741,7 @@ UPDATE b SET QuoteSnapshot = (
 FROM Bookings b
 JOIN Cars c ON c.Id = b.CarId
 JOIN Users u ON u.Id = b.UserId
-WHERE (b.QuoteSnapshot IS NULL OR b.QuoteSnapshot = N'') AND u.Email LIKE N'%@rentalcars.test';
+WHERE (b.QuoteSnapshot IS NULL OR b.QuoteSnapshot = N'') AND u.Email LIKE N'%';
 
 -- Quy trình mới: xe đặt nhanh và cách giữ cọc (giao trực tiếp chủ xe).
 UPDATE Cars SET InstantBook = 1, DepositMethod = N'CashAtPickup' WHERE Brand = N'Mazda' AND Model = N'3 1.5 Luxury';

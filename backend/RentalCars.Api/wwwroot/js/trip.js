@@ -209,10 +209,14 @@ function nextStep(b, { customer, host, admin, staff, detail }) {
             case "AwaitingHandoverConfirmation":
                 return { tone: "act", title: "Kiểm tra biên bản giao xe", text: "Xem ảnh, số km và mức xăng. Đồng ý thì chuyến bắt đầu; thấy sai thì báo chủ xe sửa trước khi đồng ý.", actions: actionButton("confirm-handover", "Tôi đồng ý biên bản", "", "btn-next") + jumpButton("inspectionList", "Xem biên bản") };
             case "InProgress":
+                if (due > 0 && !(b.transactions || []).some((t) => t.kind === "Rental" && t.status === "PendingConfirmation"))
+                    return { tone: "act", title: `Còn ${Market.money(due)} tiền thuê chưa trả`, text: `Thường là phần gia hạn chủ xe vừa duyệt. Chuyển khoản trước giờ trả xe ${Market.date(b.endDate)} để chủ xe được quyết toán đúng hạn.`, actions: actionButton("pay-full", `Chuyển khoản ${Market.money(due)}`, "", "btn-next") + jumpButton("extensionPanel", "Xin gia hạn thêm") };
                 return { tone: "ok", title: `Đang thuê · trả xe lúc ${Market.date(b.endDate)}`, text: `Trả tại ${place}. Cần thêm thời gian thì xin gia hạn trước giờ trả.`, actions: jumpButton("extensionPanel", "Xin gia hạn", "btn-next") + `<a class="trip-next-link" href="./tracker.html?bookingId=${b.id}">Chia sẻ GPS</a>` };
             case "AwaitingReturnConfirmation":
                 return { tone: "act", title: "Kiểm tra biên bản trả xe", text: `${extraDue > 0 ? `Có phụ phí ${Market.money(extraDue)}. ` : ""}Đồng ý biên bản để kết thúc chuyến; sau 24 giờ hệ thống tự xác nhận.`, actions: actionButton("confirm-return", "Tôi đồng ý biên bản", "", "btn-next") + jumpButton("inspectionList", "Xem biên bản") };
             case "Completed":
+                if (due > 0 && !(b.transactions || []).some((t) => t.kind === "Rental" && t.status === "PendingConfirmation"))
+                    return { tone: "act", title: `Còn ${Market.money(due)} tiền thuê chưa trả`, text: `Chuyến đã kết thúc nhưng còn thiếu tiền thuê (thường là phần gia hạn).${extraDue > 0 ? ` Sau đó thanh toán thêm phụ phí ${Market.money(extraDue)}.` : ""}`, actions: actionButton("pay-full", `Chuyển khoản ${Market.money(due)}`, "", "btn-next") };
                 if (extraDue > 0 && !(b.transactions || []).some((t) => t.kind === "ExtraFee" && t.status === "PendingConfirmation"))
                     return { tone: "act", title: `Thanh toán phụ phí ${Market.money(extraDue)}`, text: "Theo biên bản trả xe bạn đã đồng ý.", actions: actionButton("pay-extra", "Thanh toán phụ phí", "", "btn-next") };
                 return { tone: "done", title: "Chuyến đã hoàn tất", text: "Cảm ơn bạn đã thuê xe. Đánh giá giúp người thuê sau chọn xe tốt hơn.", actions: actionButton("review-car", "Đánh giá chuyến đi", "", "btn-next") + (b.carId ? `<a class="trip-next-link" href="./car-details.html?carId=${b.carId}">Thuê lại xe này</a>` : "") };
@@ -241,6 +245,8 @@ function nextStep(b, { customer, host, admin, staff, detail }) {
             case "AwaitingReturnConfirmation":
                 return { tone: "wait", title: "Chờ khách xác nhận biên bản trả xe", text: "Sau 24 giờ khách không phản hồi, hệ thống tự xác nhận.", actions: canInspect ? jumpButton("inspectionPanel", "Sửa biên bản") : "" };
             case "Completed":
+                if (due > 0 || extraDue > 0)
+                    return { tone: "wait", title: `Khách còn nợ ${Market.money(due + extraDue)}`, text: "Sàn chỉ quyết toán cho chủ xe khi khách trả đủ. Khách đã được nhắc trên trang chuyến; bạn có thể gọi nhắc thêm.", actions: call(b.customer) };
                 return { tone: "done", title: "Chuyến đã hoàn tất", text: admin ? "Kiểm tra quyết toán cho chủ xe ở mục Thao tác khác." : host ? "Tiền thuê sẽ được quyết toán theo kỳ ở mục Thu nhập." : "Không còn việc cần làm.", actions: host ? '<a class="trip-next-link" href="./host-payouts.html">Xem thu nhập</a>' : "" };
         }
     }

@@ -4,12 +4,12 @@ namespace RentalCars.Api.Dtos
 {
     public class LoginDto
     {
-        [Required(ErrorMessage = "Email is required")]
-        [EmailAddress(ErrorMessage = "Email is not valid")]
+        // Nhận email hoặc tên đăng nhập ngắn (vd. "admin"); cùng lưu ở cột Email.
+        [Required(ErrorMessage = "Vui lòng nhập tên đăng nhập hoặc email")]
         [StringLength(254)]
         public string Email { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Password is required")]
+        [Required(ErrorMessage = "Vui lòng nhập mật khẩu")]
         public string Password { get; set; } = string.Empty;
     }
 }
