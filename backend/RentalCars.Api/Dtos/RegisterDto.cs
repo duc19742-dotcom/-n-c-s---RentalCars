@@ -6,9 +6,10 @@ namespace RentalCars.Api.Dtos
     {
         [Required(ErrorMessage = "FullName is required")]
         public string FullName { get; set; } = string.Empty;
-        
+
         [Required(ErrorMessage = "Email is required")]
         [EmailAddress(ErrorMessage = "Invalid email format")]
+        [StringLength(254)]
         public string Email { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Password is required")]

@@ -9,24 +9,21 @@ namespace RentalCars.Api.Services
         private readonly IPaymentRepository _paymentRepository;
         private readonly IBookingRepository _bookingRepository;
         private readonly IConfiguration _configuration;
-        private readonly IContractService _contractService;
         private readonly IEmailService _emailService;
 
         public PaymentService(
             IPaymentRepository paymentRepository,
             IBookingRepository bookingRepository,
             IConfiguration configuration,
-            IContractService contractService,
             IEmailService emailService)
         {
             _paymentRepository = paymentRepository;
             _bookingRepository = bookingRepository;
             _configuration = configuration;
-            _contractService = contractService;
             _emailService = emailService;
         }
 
-        public async Task<(bool Success, string Message, PaymentDto? Payment)> CreateFromBookingAsync(CreatePaymentFromBookingDto dto)
+        public async Task<(bool Success, string Message, PaymentDto? Payment)> CreateFromBookingAsync(CreatePaymentFromBookingDto dto, int userId)
         {
             var booking = await _bookingRepository.GetByIdAsync(dto.BookingId);
 
@@ -35,6 +32,13 @@ namespace RentalCars.Api.Services
                 return (false, "Không tìm thấy booking", null);
             }
 
+            if (booking.UserId != userId || (booking.Status != "Pending" && booking.Status != "Confirmed"))
+            {
+                return (false, "Không thể tạo thanh toán cho booking này", null);
+            }
+
+            if (!string.IsNullOrEmpty(booking.QuoteSnapshot))
+                return (false, "Sử dụng giao dịch trong trang chi tiết chuyến", null);
             var existingPayment = await _paymentRepository.GetByBookingIdAsync(dto.BookingId);
 
             if (existingPayment != null)
@@ -64,10 +68,10 @@ namespace RentalCars.Api.Services
             return (true, "Tạo yêu cầu thanh toán thành công", MapToDto(fullPayment, _configuration));
         }
 
-        public async Task<PaymentDto?> GetByBookingIdAsync(int bookingId)
+        public async Task<PaymentDto?> GetByBookingIdAsync(int bookingId, int userId, bool isStaff)
         {
             var payment = await _paymentRepository.GetByBookingIdAsync(bookingId);
-            return payment == null ? null : MapToDto(payment, _configuration);
+            return payment == null || (!isStaff && payment.Booking?.UserId != userId) ? null : MapToDto(payment, _configuration);
         }
 
         public async Task<List<PaymentDto>> GetAllAsync()
@@ -76,7 +80,7 @@ namespace RentalCars.Api.Services
             return payments.Select(p => MapToDto(p, _configuration)).ToList();
         }
 
-        public async Task<(bool Success, string Message)> MarkTransferredAsync(int paymentId, string note)
+        public async Task<(bool Success, string Message)> MarkTransferredAsync(int paymentId, string note, int userId)
         {
             var payment = await _paymentRepository.GetByIdAsync(paymentId);
 
@@ -85,7 +89,14 @@ namespace RentalCars.Api.Services
                 return (false, "Không tìm thấy thanh toán");
             }
 
-            if (payment.Status != "PendingTransfer")
+            if (payment.Booking?.UserId != userId || (payment.Booking.Status != "Pending" && payment.Booking.Status != "Confirmed"))
+            {
+                return (false, "Không thể cập nhật thanh toán này");
+            }
+
+            if (!string.IsNullOrEmpty(payment.Booking?.QuoteSnapshot))
+                return (false, "Sử dụng đối soát giao dịch của sàn");
+            if (payment.Status != "PendingTransfer" && payment.Status != "Rejected")
             {
                 return (false, "Thanh toán này không ở trạng thái chờ chuyển khoản");
             }
@@ -107,37 +118,38 @@ namespace RentalCars.Api.Services
                 return (false, "Không tìm thấy thanh toán");
             }
 
+            if (!string.IsNullOrEmpty(payment.Booking?.QuoteSnapshot))
+                return (false, "Sử dụng đối soát giao dịch của sàn");
             if (payment.Status != "PendingConfirmation")
             {
                 return (false, "Thanh toán này chưa được khách xác nhận chuyển khoản");
+            }
+
+            if (payment.Booking == null || (payment.Booking.Status != "Pending" && payment.Booking.Status != "Confirmed"))
+            {
+                return (false, "Booking không còn ở trạng thái có thể thanh toán");
             }
 
             payment.Status = "Paid";
             payment.ConfirmedAt = DateTime.UtcNow;
             payment.Note = string.IsNullOrWhiteSpace(note) ? payment.Note : note;
 
-            if (payment.Booking != null)
-            {
-                payment.Booking.Status = "Confirmed";
-            }
+            payment.Booking.Status = "Confirmed";
 
+            var contract = payment.Booking.Contract ?? new Contract
+            {
+                BookingId = payment.BookingId,
+                ContractNumber = $"HD-RC-{DateTime.UtcNow:yyyyMMdd}-{payment.BookingId}",
+                CreatedAt = DateTime.UtcNow,
+                Terms = ContractService.DefaultTerms,
+                Status = "Active"
+            };
+            payment.Booking.Contract = contract;
+            // One SaveChanges persists payment, booking and contract atomically.
             await _paymentRepository.UpdateAsync(payment);
-
-            if (payment.Booking == null)
-            {
-                return (true, "Đã xác nhận thanh toán nhưng không tìm thấy dữ liệu booking để gửi hợp đồng");
-            }
 
             try
             {
-                var contract = await _contractService
-                    .GetOrCreateContractForPaidBookingAsync(payment.BookingId);
-
-                if (contract == null)
-                {
-                    return (true, "Đã xác nhận thanh toán nhưng chưa thể tạo hợp đồng");
-                }
-
                 await _emailService.SendContractEmailAsync(
                     payment.Booking.User.Email,
                     contract,
@@ -150,6 +162,31 @@ namespace RentalCars.Api.Services
             {
                 return (true, "Đã xác nhận thanh toán và tạo hợp đồng, nhưng gửi email chưa thành công.");
             }
+        }
+
+        public async Task<(bool Success, string Message)> RejectPaymentAsync(int paymentId, string note)
+        {
+            var payment = await _paymentRepository.GetByIdAsync(paymentId);
+
+            if (payment == null)
+            {
+                return (false, "Không tìm thấy thanh toán");
+            }
+
+            if (!string.IsNullOrEmpty(payment.Booking?.QuoteSnapshot))
+                return (false, "Sử dụng đối soát giao dịch của sàn");
+            if (payment.Status != "PendingConfirmation")
+            {
+                return (false, "Chỉ có thể từ chối khoản đang chờ xác nhận");
+            }
+
+            payment.Status = "Rejected";
+            payment.Note = string.IsNullOrWhiteSpace(note)
+                ? "Thông tin chuyển khoản chưa hợp lệ. Vui lòng kiểm tra và gửi lại."
+                : note;
+
+            await _paymentRepository.UpdateAsync(payment);
+            return (true, "Đã từ chối xác nhận thanh toán. Khách hàng có thể gửi lại yêu cầu.");
         }
 
         private static PaymentDto MapToDto(Payment payment, IConfiguration configuration)

@@ -1,6 +1,35 @@
-@Rentalcars.api_HostAddress = http://localhost:5046
+@baseUrl = http://localhost:5046
+@token = PASTE_LOGIN_TOKEN
 
-GET {{Rentalcars.api_HostAddress}}/weatherforecast/
-Accept: application/json
+### Cấu hình công khai
+GET {{baseUrl}}/api/public-settings
 
-###
+### Tìm xe đã duyệt (có thể thêm startDate/endDate theo giờ Việt Nam)
+GET {{baseUrl}}/api/car-search?page=1&pageSize=12
+
+### Hồ sơ chủ xe của chính tài khoản
+GET {{baseUrl}}/api/hosts/me
+Authorization: Bearer {{token}}
+
+### Xe của chính chủ
+GET {{baseUrl}}/api/hosts/cars
+Authorization: Bearer {{token}}
+
+### Danh sách chuyến khách
+GET {{baseUrl}}/api/rental-bookings
+Authorization: Bearer {{token}}
+
+### Danh sách đơn chủ xe
+GET {{baseUrl}}/api/rental-bookings?asHost=true
+Authorization: Bearer {{token}}
+
+### Thông báo
+GET {{baseUrl}}/api/notifications
+Authorization: Bearer {{token}}
+
+### Báo cáo đã quyết toán
+GET {{baseUrl}}/api/revenue-report
+Authorization: Bearer {{token}}
+
+### Liveness
+GET {{baseUrl}}/health/live

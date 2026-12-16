@@ -6,6 +6,7 @@ namespace RentalCars.Api.Dtos
     {
         [Required(ErrorMessage = "Email is required")]
         [EmailAddress(ErrorMessage = "Email is not valid")]
+        [StringLength(254)]
         public string Email { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Password is required")]

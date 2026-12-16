@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="vi">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>Chi tiết chuyến đi - Rental Cars</title>
+        <link rel="stylesheet" href="./css/style.css?v=43" />
+        <link rel="stylesheet" href="./css/marketplace.css?v=43" />
+        <link rel="icon" href="./media/favicon.svg" type="image/svg+xml" />
+        <link rel="stylesheet" href="./css/site.css?v=46" />
+        <link rel="stylesheet" href="./css/app.css?v=46" />
+    </head>
+    <body class="site app">
+        <main class="container container--wide trip-page">
+            <div id="mainMenu"></div>
+            <header class="trip-head" id="tripHead">
+                <p class="eyebrow">Chi tiết chuyến đi</p>
+                <h1 data-crumb="Chi tiết chuyến đi">Đang tải chuyến…</h1>
+            </header>
+            <p id="marketMessage" role="status" aria-live="polite"></p>
+            <ol class="trip-steps" id="tripSteps" aria-label="Tiến trình chuyến đi"></ol>
+            <section class="trip-next" id="tripNext" aria-labelledby="tripNextTitle" aria-live="polite" hidden></section>
+            <div class="trip-layout">
+                <div class="trip-main">
+                    <div id="tripSummary"></div>
+                    <div id="tripActions"></div>
+                    <section class="market-panel" id="paymentsPanel">
+                        <h2>Thanh toán &amp; giao dịch</h2>
+                        <div id="transactionList"></div>
+                    </section>
+                    <section class="market-panel">
+                        <h2>Giao nhận xe</h2>
+                        <div id="inspectionList"></div>
+                    </section>
+                    <section class="market-panel">
+                        <h2>Yêu cầu &amp; lịch sử</h2>
+                        <div id="requestList"></div>
+                        <ol class="trip-timeline" id="timeline"></ol>
+                    </section>
+                </div>
+                <aside class="trip-aside" id="tripAside" aria-label="Tóm tắt chi phí"></aside>
+            </div>
+        </main>
+        <script src="./js/config.js?v=43"></script>
+        <script src="./js/common.js?v=43"></script>
+        <script src="./js/site.js?v=46"></script>
+        <script src="./js/enhance.js?v=43"></script>
+        <script src="./js/marketplace-api.js?v=43"></script>
+        <script>
+            renderMenu();
+            SiteMotion.start();
+        </script>
+        <script src="./js/trip-actions.js?v=43"></script>
+        <script src="./js/trip-payments.js?v=43"></script>
+        <script src="./js/trip-cancellations.js?v=43"></script>
+        <script src="./js/trip-changes.js?v=43"></script>
+        <script src="./js/trip-inspections.js?v=43"></script>
+        <script src="./js/trip-payouts.js?v=43"></script>
+        <script src="./js/trip-documents.js?v=43"></script>
+        <script src="./js/trip-host-decision.js?v=43"></script>
+        <script src="./js/trip-reviews.js?v=43"></script>
+        <script src="./js/trip-checklist.js?v=46"></script>
+        <script src="./js/trip-forms.js?v=46"></script>
+        <script src="./vendor/qrcode/qrcode.js"></script>
+        <script src="./js/trip-pay.js?v=45"></script>
+        <script src="./js/trip.js?v=46"></script>
+        <script src="./js/marketplace-shell.js?v=43"></script>
+    </body>
+</html>

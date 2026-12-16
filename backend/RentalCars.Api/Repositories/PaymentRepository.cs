@@ -15,6 +15,10 @@ namespace RentalCars.Api.Repositories
 
         public async Task<Payment> AddAsync(Payment payment)
         {
+            var booking = await _context.Bookings.FindAsync(payment.BookingId);
+            if (booking == null || (booking.Status != "Pending" && booking.Status != "Confirmed"))
+                throw new RentalCars.Api.Services.BusinessRuleException("Booking không thể tạo thanh toán");
+            _context.Entry(booking).Property(b => b.Status).IsModified = true;
             _context.Payments.Add(payment);
             await _context.SaveChangesAsync();
             return payment;
@@ -26,6 +30,8 @@ namespace RentalCars.Api.Repositories
                 .Include(p => p.Booking)
                 .ThenInclude(b => b.User)
                 .Include(p => p.Booking)
+                .ThenInclude(b => b.Contract)
+                .Include(p => p.Booking)
                 .ThenInclude(b => b.Car)
                 .FirstOrDefaultAsync(p => p.Id == id);
         }
@@ -35,6 +41,8 @@ namespace RentalCars.Api.Repositories
             return await _context.Payments
                 .Include(p => p.Booking)
                 .ThenInclude(b => b.User)
+                .Include(p => p.Booking)
+                .ThenInclude(b => b.Contract)
                 .Include(p => p.Booking)
                 .ThenInclude(b => b.Car)
                 .FirstOrDefaultAsync(p => p.BookingId == bookingId);
@@ -46,6 +54,8 @@ namespace RentalCars.Api.Repositories
                 .Include(p => p.Booking)
                 .ThenInclude(b => b.User)
                 .Include(p => p.Booking)
+                .ThenInclude(b => b.Contract)
+                .Include(p => p.Booking)
                 .ThenInclude(b => b.Car)
                 .OrderByDescending(p => p.Id)
                 .ToListAsync();
@@ -53,7 +63,11 @@ namespace RentalCars.Api.Repositories
 
         public async Task UpdateAsync(Payment payment)
         {
-            _context.Payments.Update(payment);
+            if (payment.Booking != null)
+                _context.Entry(payment.Booking).Property(b => b.Status).IsModified = true;
+            if (payment.Booking?.Contract != null && payment.Booking.Contract.Id == 0)
+                _context.Contracts.Add(payment.Booking.Contract);
+            _context.Entry(payment).State = EntityState.Modified;
             await _context.SaveChangesAsync();
         }
     }

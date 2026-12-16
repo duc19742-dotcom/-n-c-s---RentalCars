@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="vi">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>Cảnh báo giao dịch bất thường - Rental Cars</title>
+        <link rel="stylesheet" href="./css/style.css?v=43" />
+        <link rel="stylesheet" href="./css/marketplace.css?v=43" />
+        <link rel="stylesheet" href="./css/advanced.css?v=43" />
+        <link rel="icon" href="./media/favicon.svg" type="image/svg+xml" />
+        <link rel="stylesheet" href="./css/site.css?v=46" />
+        <link rel="stylesheet" href="./css/app.css?v=46" />
+    </head>
+    <body class="site app">
+        <main class="container container--wide">
+            <div id="mainMenu"></div>
+            <h1>Cảnh báo giao dịch bất thường</h1>
+            <p class="market-muted">
+                Hệ thống chỉ gợi ý dựa trên luật; nhân viên đối chiếu bằng chứng rồi kết luận. Người bị cảnh báo không nhận
+                được thông báo.
+            </p>
+            <p id="marketMessage" role="status" aria-live="polite"></p>
+            <div id="riskCounts" class="stat-cards"></div>
+            <section class="market-panel">
+                <form id="riskFilter" class="market-form">
+                    <div class="market-grid">
+                        <label
+                            >Trạng thái<select name="status">
+                                <option value="Open">Chưa xử lý</option>
+                                <option value="InReview">Đang kiểm tra</option>
+                                <option value="Confirmed">Đã xác nhận bất thường</option>
+                                <option value="Dismissed">Không vi phạm</option>
+                                <option value="">Tất cả</option>
+                            </select></label
+                        >
+                        <label
+                            >Mức độ<select name="severity">
+                                <option value="">Tất cả</option>
+                                <option value="High">Cao</option>
+                                <option value="Medium">Trung bình</option>
+                                <option value="Low">Thấp</option>
+                            </select></label
+                        >
+                        <label>Loại cảnh báo<select name="rule" id="riskRuleSelect"></select></label>
+                        <label>Mã khách hàng<input name="userId" type="number" min="1" /></label>
+                    </div>
+                    <div class="market-actions">
+                        <button type="submit">Lọc</button><button type="button" id="riskScan">Quét ngay</button>
+                    </div>
+                </form>
+                <div id="riskList" class="market-table"></div>
+            </section>
+            <section class="market-panel" id="riskDetail" hidden></section>
+        </main>
+        <script src="./js/config.js?v=43"></script>
+        <script src="./js/common.js?v=43"></script>
+        <script src="./js/site.js?v=46"></script>
+        <script src="./js/enhance.js?v=43"></script>
+        <script src="./js/marketplace-api.js?v=43"></script>
+        <script>
+            renderMenu();
+            SiteMotion.start();
+        </script>
+        <script src="./js/risk-labels.js?v=43"></script>
+        <script src="./js/risk-alerts.js?v=43"></script>
+        <script src="./js/marketplace-shell.js?v=43"></script>
+    </body>
+</html>

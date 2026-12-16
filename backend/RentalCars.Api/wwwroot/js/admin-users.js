@@ -28,8 +28,8 @@ async function loadUsers() {
         const response = await fetch(`${API_BASE_URL}/admin/users`, {
             method: "GET",
             headers: {
-                "Authorization": `Bearer ${token}`
-            }
+                Authorization: `Bearer ${token}`,
+            },
         });
 
         let users = [];
@@ -74,23 +74,27 @@ async function loadUsers() {
                         </tr>
                     </thead>
                     <tbody>
-                        ${users.map((user, index) => `
+                        ${users
+                            .map(
+                                (user, index) => `
                             <tr>
                                 <td>${index + 1}</td>
                                 <td>
                                     <div class="person-cell">
-                                        <img src="${user.avatarUrl || "https://placehold.co/80x80/eef3f8/1f2937?text=User"}" alt="${user.fullName}">
-                                        <span class="cell-title">${user.fullName}</span>
+                                        <img src="${safeImageUrl(user.avatarUrl) || "./images/avatar-placeholder.svg"}" alt="${escapeText(user.fullName)}">
+                                        <span class="cell-title">${escapeText(user.fullName)}</span>
                                     </div>
                                 </td>
                                 <td>${formatDate(user.dateOfBirth)}</td>
-                                <td>${user.gender || "Chưa cập nhật"}</td>
-                                <td>${user.phoneNumber || "Chưa cập nhật"}</td>
-                                <td>${user.email}</td>
-                                <td>${user.address || "Chưa cập nhật"}</td>
-                                <td><span class="table-status table-status--success">${user.role}</span></td>
+                                <td>${escapeText(user.gender) || "Chưa cập nhật"}</td>
+                                <td>${escapeText(user.phoneNumber) || "Chưa cập nhật"}</td>
+                                <td>${escapeText(user.email)}</td>
+                                <td>${escapeText(user.address) || "Chưa cập nhật"}</td>
+                                <td><span class="table-status ${user.role === "Admin" ? "table-status--danger" : user.role === "Employee" ? "table-status--warning" : "table-status--success"}">${escapeText(getRoleLabel(user.role))}</span></td>
                             </tr>
-                        `).join("")}
+                        `,
+                            )
+                            .join("")}
                     </tbody>
                 </table>
             </div>`;

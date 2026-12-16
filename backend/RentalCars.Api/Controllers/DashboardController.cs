@@ -16,7 +16,7 @@ namespace RentalCars.Api.Controllers
         {
             _context = context;
         }
-        
+
         [HttpGet]
         public async Task<IActionResult> GetDashboard() //Đếm tổng
         {
@@ -26,6 +26,8 @@ namespace RentalCars.Api.Controllers
 
             var pendingBookings = await _context.Bookings.CountAsync(b => b.Status == "Pending");
             var confirmedBookings = await _context.Bookings.CountAsync(b => b.Status == "Confirmed");
+            var inProgressBookings = await _context.Bookings.CountAsync(b => b.Status == "InProgress");
+            var completedBookings = await _context.Bookings.CountAsync(b => b.Status == "Completed");
             var cancelledBookings = await _context.Bookings.CountAsync(b => b.Status == "Cancelled");
 
 
@@ -37,7 +39,9 @@ namespace RentalCars.Api.Controllers
                 totalBookings,
                 pendingBookings,
                 confirmedBookings,
-                cancelledBookings
+                cancelledBookings,
+                inProgressBookings,
+                completedBookings
             });
         }
     }

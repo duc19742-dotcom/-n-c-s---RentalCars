@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="vi">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>Chia sẻ vị trí xe - Rental Cars</title>
+        <link rel="stylesheet" href="./css/style.css?v=43" />
+        <link rel="stylesheet" href="./css/marketplace.css?v=43" />
+        <link rel="stylesheet" href="./css/advanced.css?v=43" />
+        <link rel="icon" href="./media/favicon.svg" type="image/svg+xml" />
+        <link rel="stylesheet" href="./css/site.css?v=46" />
+        <link rel="stylesheet" href="./css/app.css?v=46" />
+    </head>
+    <body class="site app">
+        <main class="container">
+            <div id="mainMenu"></div>
+            <h1>Chia sẻ vị trí xe</h1>
+            <p id="marketMessage" role="status" aria-live="polite"></p>
+            <section class="market-panel" id="trackerTrip"></section>
+            <section class="market-panel">
+                <h2>Điện thoại này</h2>
+                <form id="trackerForm" class="market-form">
+                    <label>Tên thiết bị<input name="deviceLabel" maxlength="80" placeholder="Ví dụ: Điện thoại để trên xe" /></label>
+                    <label class="inline-check"
+                        ><input name="consent" type="checkbox" required /> Tôi đồng ý chia sẻ vị trí của điện thoại này với chủ xe
+                        và sàn trong thời gian chuyến. Có thể dừng bất cứ lúc nào.</label
+                    >
+                    <button type="submit" class="tracker-big" id="trackerStart">Bắt đầu chia sẻ vị trí</button>
+                </form>
+                <button type="button" class="tracker-big danger" id="trackerStop" hidden>Dừng chia sẻ</button>
+                <div id="trackerStatus" class="tracker-status"></div>
+                <p class="market-muted">
+                    Giữ trang này mở và màn hình sáng (ứng dụng tự xin giữ màn hình). Khi chuyển sang ứng dụng khác hoặc khóa
+                    máy, trình duyệt có thể ngừng gửi vị trí và hệ thống sẽ báo "mất kết nối". Khi mất sóng, điểm GPS được lưu
+                    trên máy và gửi bù khi có mạng.
+                </p>
+            </section>
+        </main>
+        <script src="./js/config.js?v=43"></script>
+        <script src="./js/common.js?v=43"></script>
+        <script src="./js/site.js?v=46"></script>
+        <script src="./js/enhance.js?v=43"></script>
+        <script src="./js/marketplace-api.js?v=43"></script>
+        <script>
+            renderMenu();
+            SiteMotion.start();
+        </script>
+        <script src="./js/tracker.js?v=43"></script>
+        <script src="./js/marketplace-shell.js?v=43"></script>
+    </body>
+</html>

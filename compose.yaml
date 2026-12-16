@@ -1,0 +1,13 @@
+services:
+  web:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - rental_private:/app/App_Data
+      - rental_public:/app/wwwroot/uploads
+volumes:
+  rental_private:
+  rental_public:

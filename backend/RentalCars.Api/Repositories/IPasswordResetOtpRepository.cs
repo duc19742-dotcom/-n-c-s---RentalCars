@@ -1,11 +1,9 @@
 using RentalCars.Api.Models;
-
 namespace RentalCars.Api.Repositories
 {
     public interface IPasswordResetOtpRepository
     {
-        Task AddAsync(PasswordResetOtp otp);
-        Task<PasswordResetOtp?> GetLatestValidOtpAsync(string email, string otpCode);
-        Task MarkAsUsedAsync(PasswordResetOtp otp);
+        Task<bool> AddAsync(PasswordResetOtp otp);
+        Task<bool> ResetPasswordAsync(string email, string otpCode, string passwordHash);
     }
 }

@@ -41,7 +41,7 @@ namespace RentalCars.Api.Services
             var employee = new User
             {
                 FullName = dto.FullName,
-                Email = dto.Email,
+                Email = dto.Email.Trim().ToLowerInvariant(),
                 PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password),
                 Role = "Employee",
                 PhoneNumber = dto.PhoneNumber,

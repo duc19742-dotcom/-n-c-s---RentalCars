@@ -26,6 +26,13 @@ namespace RentalCars.Api.Services
                 return (false, "Không tìm thấy booking", null);
             }
 
+            if (booking.Status != "Confirmed" || booking.Payment?.Status != "Paid" || booking.Contract == null)
+            {
+                return (false, "Chỉ bàn giao khi booking đã xác nhận, thanh toán đủ và có hợp đồng", null);
+            }
+
+            if (!string.IsNullOrEmpty(booking.QuoteSnapshot))
+                return (false, "Dùng quy trình giao nhận có xác nhận của khách trong trang chi tiết chuyến", null);
             var existingReport = await _handoverReportRepository.GetByBookingIdAsync(dto.BookingId);
 
             if (existingReport != null)

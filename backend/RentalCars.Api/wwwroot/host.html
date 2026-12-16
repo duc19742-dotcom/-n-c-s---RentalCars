@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="vi">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>Không gian chủ xe - Rental Cars</title>
+        <link rel="stylesheet" href="./css/style.css?v=43" />
+        <link rel="stylesheet" href="./css/marketplace.css?v=43" />
+        <link rel="icon" href="./media/favicon.svg" type="image/svg+xml" />
+        <link rel="stylesheet" href="./css/site.css?v=46" />
+        <link rel="stylesheet" href="./css/app.css?v=46" />
+    </head>
+    <body class="site app">
+        <main class="container container--wide host-page">
+            <div id="mainMenu"></div>
+            <header class="host-head">
+                <div>
+                    <p class="eyebrow" id="hostEyebrow">Không gian chủ xe</p>
+                    <h1 id="hostTitle" data-crumb="Tổng quan chủ xe">Không gian chủ xe</h1>
+                </div>
+                <a class="btn btn-dark" href="./host-car.html">+ Đăng xe mới</a>
+            </header>
+            <p id="marketMessage" role="status" aria-live="polite"></p>
+            <section class="market-panel host-setup" id="hostSetup" aria-label="Các bước bắt đầu cho thuê xe" hidden></section>
+            <div class="dash-kpis" id="hostKpis" hidden></div>
+            <div class="dash-layout" id="hostOverview" hidden>
+                <section class="market-panel host-calendar-panel">
+                    <div class="dash-panel-head">
+                        <h2 id="hostMonthTitle">Lịch tháng này</h2>
+                        <div class="host-month-nav">
+                            <button type="button" data-month="-1" aria-label="Tháng trước">‹</button
+                            ><button type="button" data-month="0">Hôm nay</button
+                            ><button type="button" data-month="1" aria-label="Tháng sau">›</button>
+                        </div>
+                    </div>
+                    <div id="hostCalendar"></div>
+                    <div class="host-legend" id="hostLegend"></div>
+                </section>
+                <aside class="dash-side">
+                    <section class="market-panel">
+                        <div class="dash-panel-head">
+                            <h2>Chuyến sắp tới</h2>
+                            <a class="dash-more" href="./trips.html?mode=host">Tất cả đơn →</a>
+                        </div>
+                        <div id="hostUpcoming"></div>
+                    </section>
+                </aside>
+            </div>
+            <section class="market-panel">
+                <div class="dash-panel-head">
+                    <h2>Xe của tôi</h2>
+                    <a class="dash-more" href="./host-car.html">Đăng thêm xe →</a>
+                </div>
+                <div id="hostCars"></div>
+            </section>
+            <section class="market-panel host-profile-panel" id="hostProfilePanel">
+                <h2>Hồ sơ chủ xe</h2>
+                <div id="hostProfile"></div>
+                <form id="hostForm" class="market-form">
+                    <div class="market-grid">
+                        <label>Tên hiển thị<input name="displayName" required maxlength="150" /></label
+                        ><label>Số điện thoại<input name="phoneNumber" type="tel" required /></label
+                        ><label>Ngân hàng<input name="bankName" required /></label
+                        ><label>Số tài khoản<input name="bankAccount" required pattern="[0-9]{6,30}" /></label
+                        ><label>Chủ tài khoản<input name="bankAccountHolder" required /></label
+                        ><label
+                            >Ảnh giấy tờ định danh<input
+                                name="identity"
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp"
+                                required
+                        /></label>
+                    </div>
+                    <label class="inline-check"
+                        ><input name="acceptTerms" type="checkbox" required />Tôi đồng ý điều khoản chủ xe và
+                        xử lý dữ liệu</label
+                    ><button>Gửi đăng ký chủ xe</button>
+                </form>
+                <p class="host-note">
+                    Muốn đổi tài khoản nhận tiền, gửi yêu cầu tại <a href="./support.html">Hỗ trợ</a> để sàn xác minh.
+                </p>
+            </section>
+        </main>
+        <script src="./js/config.js?v=43"></script>
+        <script src="./js/common.js?v=43"></script>
+        <script src="./js/site.js?v=46"></script>
+        <script src="./js/enhance.js?v=43"></script>
+        <script src="./js/marketplace-api.js?v=43"></script>
+        <script>
+            renderMenu();
+            SiteMotion.start();
+        </script>
+        <script src="./js/host.js?v=46"></script>
+        <script src="./js/marketplace-shell.js?v=43"></script>
+    </body>
+</html>

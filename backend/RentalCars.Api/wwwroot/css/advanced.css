@@ -1,0 +1,41 @@
+/* Giao diện chức năng nâng cao: cảnh báo rủi ro và theo dõi GPS. Dùng lại màu của style.css. */
+[hidden] { display: none !important; }
+.map-box { height: 460px; border-radius: 14px; border: 1px solid #dce5ed; overflow: hidden; background: #e8eef4; }
+.map-box--tall { height: 560px; }
+.map-box.is-picking { outline: 3px dashed var(--accent, #1ea896); cursor: crosshair; }
+.risk-badge, .gps-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; white-space: nowrap; }
+.risk-badge--High, .gps-badge--danger { background: #fde2e2; color: #a61b1b; }
+.risk-badge--Medium, .gps-badge--warning { background: #fff1dc; color: #9a5b00; }
+.risk-badge--Low, .gps-badge--muted { background: #eef2f6; color: #475569; }
+.gps-badge--ok { background: #dcf5e6; color: #1d6b3a; }
+.risk-status--Open { color: #a61b1b; font-weight: 700; }
+.risk-status--InReview { color: #9a5b00; font-weight: 700; }
+.risk-status--Confirmed { color: #7f1d1d; font-weight: 700; }
+.risk-status--Dismissed { color: #475569; }
+.stat-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; }
+.stat-card { background: #f3f8fd; border: 1px solid #dce5ed; border-radius: 12px; padding: 14px 16px; }
+.stat-card small { display: block; color: #64748b; margin-bottom: 4px; }
+.stat-card strong { font-size: 1.35rem; }
+.split-2 { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 900px) { .split-2 { grid-template-columns: 1fr; } .map-box, .map-box--tall { height: 380px; } }
+.alert-item { border-left: 4px solid #cbd5e1; padding: 8px 12px; margin: 8px 0; background: #f8fbff; border-radius: 6px; }
+.alert-item--OutOfZone, .alert-item--SharingStopped { border-color: #d62828; }
+.alert-item--ConnectionLost { border-color: #f4a261; }
+.alert-item--Reconnected, .alert-item--BackInZone { border-color: #2b9348; }
+.alert-item.is-acknowledged { opacity: 0.6; }
+.replay-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.replay-bar input[type="range"] { flex: 1 1 240px; }
+.doc-compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.doc-compare figure { margin: 0; background: #f3f8fd; border: 1px solid #dce5ed; border-radius: 10px; padding: 10px; }
+.doc-compare img { width: 100%; max-height: 240px; object-fit: contain; background: #fff; border-radius: 6px; }
+.doc-compare figcaption { font-size: 0.85rem; margin-top: 6px; }
+.risk-row { cursor: pointer; }
+.risk-row:hover, .risk-row.is-selected { background: #f3f8fd; }
+.tracker-status { font-size: 1.05rem; line-height: 1.7; }
+.tracker-big { font-size: 1.15rem; min-height: 54px !important; width: 100%; }
+.car-pin { width: 18px; height: 18px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.25); }
+.car-pin--ok { background: #2b9348; }
+.car-pin--warning { background: #f4a261; }
+.car-pin--danger { background: #d62828; }
+.car-pin--muted { background: #94a3b8; }
+.car-pin--replay { background: #0f4c81; }

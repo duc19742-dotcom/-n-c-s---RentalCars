@@ -29,8 +29,8 @@ async function loadEmployees() {
         const response = await fetch(`${API_BASE_URL}/admin/employees`, {
             method: "GET",
             headers: {
-                "Authorization": `Bearer ${token}`
-            }
+                Authorization: `Bearer ${token}`,
+            },
         });
 
         let employees = [];
@@ -82,7 +82,9 @@ async function loadEmployees() {
                         </tr>
                     </thead>
                     <tbody>
-                        ${employees.map((employee, index) => `
+                        ${employees
+                            .map(
+                                (employee, index) => `
                             <tr>
                                 <td>${index + 1}</td>
                                 <td class="cell-title">${escapeHtml(employee.fullName)}</td>
@@ -94,10 +96,12 @@ async function loadEmployees() {
                                 <td>
                                     <button type="button" class="icon-button icon-button--danger"
                                         title="Xóa nhân viên"
-                                        onclick="deleteEmployee(${employee.id}, '${escapeHtml(employee.fullName)}')">Xóa</button>
+                                        data-employee-id="${employee.id}" data-employee-name="${escapeHtml(employee.fullName)}">Xóa</button>
                                 </td>
                             </tr>
-                        `).join("")}
+                        `,
+                            )
+                            .join("")}
                     </tbody>
                 </table>
             </div>`;
@@ -134,7 +138,7 @@ createEmployeeForm.addEventListener("submit", async function (event) {
         password: document.getElementById("password").value.trim(),
         phoneNumber: document.getElementById("phoneNumber").value.trim(),
         gender: document.getElementById("gender").value,
-        address: document.getElementById("address").value.trim()
+        address: document.getElementById("address").value.trim(),
     };
 
     if (!employeeData.fullName) {
@@ -160,9 +164,9 @@ createEmployeeForm.addEventListener("submit", async function (event) {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
-                "Authorization": `Bearer ${token}`
+                Authorization: `Bearer ${token}`,
             },
-            body: JSON.stringify(employeeData)
+            body: JSON.stringify(employeeData),
         });
 
         let result = {};
@@ -198,7 +202,7 @@ window.deleteEmployee = async function (id, fullName) {
         return;
     }
 
-    const confirmed = confirm(`Bạn có chắc muốn xóa nhân viên "${fullName}" không?`);
+    const confirmed = await UI.confirm(`Tài khoản nhân viên "${fullName}" sẽ bị xóa.`, { title: "Xóa nhân viên", okText: "Xóa", danger: true });
 
     if (!confirmed) {
         return;
@@ -208,8 +212,8 @@ window.deleteEmployee = async function (id, fullName) {
         const response = await fetch(`${API_BASE_URL}/admin/employees/${id}`, {
             method: "DELETE",
             headers: {
-                "Authorization": `Bearer ${token}`
-            }
+                Authorization: `Bearer ${token}`,
+            },
         });
 
         let result = {};
@@ -236,3 +240,8 @@ window.deleteEmployee = async function (id, fullName) {
 };
 
 loadEmployees();
+
+employeeList.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-employee-id]");
+    if (button) deleteEmployee(Number(button.dataset.employeeId), button.dataset.employeeName);
+});

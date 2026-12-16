@@ -1,5 +1,7 @@
 <Solution>
   <Folder Name="/backend/">
-    <Project Path="backend/RentalCars.Api/RentalCars.Api.csproj" />
+    <Project Path="backend/RentalCars.Api/Rentalcars.api.csproj" />
+    <Project Path="backend/RentalCars.Tests/RentalCars.Tests.csproj" />
   </Folder>
+  <Folder Name="/backend/RentalCars.Api/" />
 </Solution>

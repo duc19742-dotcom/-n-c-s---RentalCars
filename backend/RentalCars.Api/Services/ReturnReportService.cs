@@ -19,6 +19,8 @@ namespace RentalCars.Api.Services
 
         public async Task<(bool Success, string Message, ReturnReportDto? Report)> CreateAsync(CreateReturnReportDto dto)
         {
+            if (dto.LateFee < 0 || dto.DamageFee < 0)
+                return (false, "Phí phát sinh không được âm", null);
             var booking = await _bookingRepository.GetByIdAsync(dto.BookingId);
 
             if (booking == null)
@@ -26,6 +28,13 @@ namespace RentalCars.Api.Services
                 return (false, "Không tìm thấy booking", null);
             }
 
+            if (booking.Status != "InProgress" || booking.HandoverReport == null)
+            {
+                return (false, "Chỉ trả xe sau khi đã lập biên bản bàn giao", null);
+            }
+
+            if (!string.IsNullOrEmpty(booking.QuoteSnapshot))
+                return (false, "Dùng quy trình giao nhận có xác nhận của khách trong trang chi tiết chuyến", null);
             var existingReport = await _returnReportRepository.GetByBookingIdAsync(dto.BookingId);
 
             if (existingReport != null)

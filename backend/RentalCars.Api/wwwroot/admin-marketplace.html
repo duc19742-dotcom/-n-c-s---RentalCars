@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="vi">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>Quản lý sàn</title>
+        <link rel="stylesheet" href="./css/style.css?v=43" />
+        <link rel="stylesheet" href="./css/marketplace.css?v=43" />
+        <link rel="icon" href="./media/favicon.svg" type="image/svg+xml" />
+        <link rel="stylesheet" href="./css/site.css?v=46" />
+        <link rel="stylesheet" href="./css/app.css?v=46" />
+    </head>
+    <body class="site app">
+        <main class="container container--wide">
+            <div id="mainMenu"></div>
+            <h1>Quản lý sàn</h1>
+            <p id="marketMessage" role="status"></p>
+            <div class="market-actions">
+                <a href="./trips.html">Đơn thuê & đối soát</a><a href="./support.html">Hỗ trợ / tranh chấp</a
+                ><a href="./host-payouts.html?tab=summary">Báo cáo &amp; quyết toán</a><a href="./risk-alerts.html">Cảnh báo rủi ro</a
+                ><a href="./fleet-map.html">Bản đồ xe</a>
+            </div>
+            <section class="market-panel">
+                <h2>Chủ xe đang quản lý</h2>
+                <div id="allHosts"></div>
+                <button id="assignLegacyCar">Gán xe cũ chưa có chủ</button>
+            </section>
+            <section class="market-panel">
+                <h2>Chủ xe chờ duyệt</h2>
+                <div id="pendingHosts"></div>
+            </section>
+            <section class="market-panel">
+                <h2>Xe chờ duyệt</h2>
+                <div id="pendingListings"></div>
+            </section>
+            <details class="market-panel">
+                <summary>Nhật ký quản trị gần nhất</summary>
+                <div id="platformAudit"></div>
+            </details>
+        </main>
+        <script src="./js/config.js?v=43"></script>
+        <script src="./js/common.js?v=43"></script>
+        <script src="./js/site.js?v=46"></script>
+        <script src="./js/enhance.js?v=43"></script>
+        <script src="./js/marketplace-api.js?v=43"></script>
+        <script>
+            renderMenu();
+            SiteMotion.start();
+        </script>
+        <script src="./js/risk-labels.js?v=43"></script>
+        <script src="./js/admin-marketplace.js?v=43"></script>
+        <script src="./js/marketplace-shell.js?v=43"></script>
+    </body>
+</html>

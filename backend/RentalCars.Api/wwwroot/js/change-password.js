@@ -6,22 +6,31 @@ function showMessage(text, type) {
     message.className = `form-message form-message--${type}`;
 }
 
-changePasswordForm.addEventListener("submit", async event => {
+changePasswordForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const token = localStorage.getItem("token");
-    if (!token) { showMessage("Bạn cần đăng nhập trước.", "error"); return; }
+    if (!token) {
+        showMessage("Bạn cần đăng nhập trước.", "error");
+        return;
+    }
     const currentPassword = document.getElementById("currentPassword").value.trim();
     const newPassword = document.getElementById("newPassword").value.trim();
     const confirmPassword = document.getElementById("confirmNewPassword").value.trim();
-    if (newPassword !== confirmPassword) { showMessage("Xác nhận mật khẩu mới không khớp.", "error"); return; }
+    if (newPassword !== confirmPassword) {
+        showMessage("Xác nhận mật khẩu mới không khớp.", "error");
+        return;
+    }
     try {
         const response = await fetch(`${API_BASE_URL}/auth/change-password`, {
             method: "POST",
-            headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
-            body: JSON.stringify({ currentPassword, newPassword, confirmPassword })
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ currentPassword, newPassword, confirmPassword }),
         });
         const result = await response.json().catch(() => ({}));
-        if (!response.ok) { showMessage(result.message || "Đổi mật khẩu thất bại.", "error"); return; }
+        if (!response.ok) {
+            showMessage(result.message || "Đổi mật khẩu thất bại.", "error");
+            return;
+        }
         showMessage(result.message || "Đổi mật khẩu thành công.", "success");
         changePasswordForm.reset();
     } catch (error) {

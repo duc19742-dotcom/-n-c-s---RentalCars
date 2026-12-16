@@ -1,0 +1,22 @@
+/* Bố cục bổ sung dùng chung, giữ màu và component của giao diện cũ. */
+.market-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:18px; }
+.market-panel { background:#fff; border:1px solid #dce5ed; border-radius:16px; padding:24px; margin:20px 0; }
+.market-panel h2,.market-panel h3 { margin-top:0; }
+.market-form { display:grid; gap:14px; }
+.market-form label { display:grid; gap:7px; font-weight:600; }
+.market-form input,.market-form select,.market-form textarea { width:100%; min-height:44px; padding:10px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box; }
+.market-form input[type=checkbox] { width:20px; min-height:20px; }
+.market-form .inline-check { display:flex; align-items:center; gap:10px; }
+.market-actions { display:flex; flex-wrap:wrap; gap:10px; margin:14px 0; }
+.market-actions button,.market-form button { min-height:42px; }
+.market-muted { color:#64748b; }
+.market-photos { display:flex; gap:12px; flex-wrap:wrap; }
+.market-photos img { width:160px; height:110px; object-fit:cover; border-radius:8px; }
+.market-row { display:flex; justify-content:space-between; gap:20px; padding:9px 0; border-bottom:1px solid #eef2f6; }
+.market-footer { padding:30px 0; border-top:1px solid #dce5ed; margin-top:40px; }
+.market-footer nav { display:flex; gap:16px; flex-wrap:wrap; }
+.market-table { overflow-x:auto; }
+.market-table table { width:100%; border-collapse:collapse; }
+.market-table td,.market-table th { padding:12px; border-bottom:1px solid #e2e8f0; text-align:left; }
+.market-message { white-space:pre-line; }
+@media print { nav,button,.market-actions,#mainMenu { display:none!important; } }

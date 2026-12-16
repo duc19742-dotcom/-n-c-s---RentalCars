@@ -15,6 +15,10 @@ namespace RentalCars.Api.Repositories
 
         public async Task<HandoverReport> AddAsync(HandoverReport report)
         {
+            var booking = await _context.Bookings.FindAsync(report.BookingId);
+            if (booking == null)
+                throw new RentalCars.Api.Services.BusinessRuleException("Không tìm thấy booking");
+            booking.Status = "InProgress";
             _context.HandoverReports.Add(report);
             await _context.SaveChangesAsync();
             return report;

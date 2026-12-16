@@ -8,15 +8,32 @@ namespace RentalCars.Api.Services
     {
         private readonly IDriverLicenseVerificationRepository _verificationRepository;
         private readonly IUserRepository _userRepository;
+        private readonly IWebHostEnvironment _environment;
+        private readonly IFraudDetectionService _fraud;
 
         public DriverLicenseVerificationService(
             IDriverLicenseVerificationRepository verificationRepository,
-            IUserRepository userRepository)
+            IUserRepository userRepository, IWebHostEnvironment environment, IFraudDetectionService fraud)
         {
             _verificationRepository = verificationRepository;
             _userRepository = userRepository;
+            _environment = environment;
+            _fraud = fraud;
         }
 
+        public async Task ReopenAsync(int userId)
+        {
+            var verification = await _verificationRepository.GetByUserIdAsync(userId);
+            var user = await _userRepository.GetByIdAsync(userId);
+            if (verification == null || user == null || verification.Status != "Approved")
+                throw new BusinessRuleException("Chỉ mở lại hồ sơ đã duyệt");
+            verification.Status = "Rejected";
+            verification.RejectionReason = "Khách yêu cầu cập nhật giấy phép";
+            verification.ApprovedMaxSeats = null;
+            user.IsDriverLicenseVerified = false;
+            user.DriverLicenseStatus = "Rejected";
+            await _verificationRepository.UpdateAsync(verification);
+        }
         public async Task<(bool Success, string Message, DriverLicenseVerificationDto? Verification)> SubmitAsync(int userId, SubmitDriverLicenseDto dto)
         {
             var user = await _userRepository.GetByIdAsync(userId);
@@ -28,11 +45,29 @@ namespace RentalCars.Api.Services
 
             var existingVerification = await _verificationRepository.GetByUserIdAsync(userId);
 
+            if (existingVerification?.Status == "Pending" || existingVerification?.Status == "Approved")
+                return (false, "Hồ sơ đang chờ duyệt hoặc đã được duyệt", null);
+            if (dto.DateOfBirth.Date > DateTime.UtcNow.AddHours(7).Date.AddYears(-18) || dto.DateOfBirth.Year < 1900)
+                return (false, "Ngày sinh không hợp lệ hoặc chưa đủ 18 tuổi", null);
+            foreach (var url in new[] { dto.FrontImageUrl, dto.BackImageUrl })
+            {
+                var prefix = $"/api/uploads/license/{userId}/";
+                var fileName = url.StartsWith(prefix, StringComparison.Ordinal) ? url[prefix.Length..] : "";
+                if (string.IsNullOrEmpty(fileName) || Path.GetFileName(fileName) != fileName ||
+                    !File.Exists(Path.Combine(_environment.ContentRootPath, "App_Data", "licenses", userId.ToString(), fileName)))
+                    return (false, "Vui lòng tải ảnh GPLX của chính bạn lên hệ thống", null);
+            }
+            if (dto.ExpiresOn.Date < RentalClock.VietnamNow.Date)
+                return (false, "GPLX đã hết hạn hoặc chưa khai báo hạn sử dụng", null);
+            user.IsDriverLicenseVerified = false;
+            user.DriverLicenseStatus = "Pending";
             if (existingVerification == null)
             {
                 existingVerification = new DriverLicenseVerification
                 {
                     UserId = userId,
+                    LicenseClass = dto.LicenseClass,
+                    ExpiresOn = dto.ExpiresOn.Date,
                     LicenseNumber = dto.LicenseNumber,
                     FullName = dto.FullName,
                     DateOfBirth = dto.DateOfBirth,
@@ -47,6 +82,9 @@ namespace RentalCars.Api.Services
             }
             else
             {
+                existingVerification.LicenseClass = dto.LicenseClass;
+                existingVerification.ExpiresOn = dto.ExpiresOn.Date;
+                existingVerification.ApprovedMaxSeats = null;
                 existingVerification.LicenseNumber = dto.LicenseNumber;
                 existingVerification.FullName = dto.FullName;
                 existingVerification.DateOfBirth = dto.DateOfBirth;
@@ -61,9 +99,8 @@ namespace RentalCars.Api.Services
                 await _verificationRepository.UpdateAsync(existingVerification);
             }
 
-            user.IsDriverLicenseVerified = false;
-            user.DriverLicenseStatus = "Pending";
-            await _userRepository.UpdateAsync(user);
+            // Đối chiếu ảnh và số GPLX với các tài khoản khác; chỉ tạo cảnh báo cho nhân viên.
+            await _fraud.OnDriverLicenseSubmittedAsync(userId, dto.LicenseNumber, dto.FrontImageUrl, dto.BackImageUrl);
 
             var verification = await _verificationRepository.GetByUserIdAsync(userId);
 
@@ -92,7 +129,7 @@ namespace RentalCars.Api.Services
             return verifications.Select(MapToDto).ToList();
         }
 
-        public async Task<(bool Success, string Message)> ApproveAsync(int id, int reviewerUserId)
+        public async Task<(bool Success, string Message)> ApproveAsync(int id, int reviewerUserId, int approvedMaxSeats)
         {
             var verification = await _verificationRepository.GetByIdAsync(id);
 
@@ -108,6 +145,11 @@ namespace RentalCars.Api.Services
                 return (false, "Khong tim thay nguoi dung");
             }
 
+            if (verification.Status != "Pending")
+                return (false, "Chỉ được duyệt hồ sơ đang chờ xử lý");
+            if (approvedMaxSeats < 2 || approvedMaxSeats > 9 || verification.ExpiresOn == null || verification.ExpiresOn < RentalClock.VietnamNow.Date)
+                return (false, "Cần GPLX còn hạn và số chỗ đã được đối chiếu");
+            verification.ApprovedMaxSeats = approvedMaxSeats;
             verification.Status = "Approved";
             verification.ReviewedAt = DateTime.UtcNow;
             verification.ReviewedByUserId = reviewerUserId;
@@ -117,7 +159,6 @@ namespace RentalCars.Api.Services
             user.DriverLicenseStatus = "Approved";
 
             await _verificationRepository.UpdateAsync(verification);
-            await _userRepository.UpdateAsync(user);
 
             return (true, "Duyet GPLX thanh cong");
         }
@@ -138,6 +179,8 @@ namespace RentalCars.Api.Services
                 return (false, "Khong tim thay nguoi dung");
             }
 
+            if (verification.Status != "Pending")
+                return (false, "Chỉ được duyệt hồ sơ đang chờ xử lý");
             verification.Status = "Rejected";
             verification.ReviewedAt = DateTime.UtcNow;
             verification.ReviewedByUserId = reviewerUserId;
@@ -147,7 +190,6 @@ namespace RentalCars.Api.Services
             user.DriverLicenseStatus = "Rejected";
 
             await _verificationRepository.UpdateAsync(verification);
-            await _userRepository.UpdateAsync(user);
 
             return (true, "Tu choi GPLX thanh cong");
         }
@@ -158,6 +200,9 @@ namespace RentalCars.Api.Services
             {
                 Id = verification.Id,
                 UserId = verification.UserId,
+                LicenseClass = verification.LicenseClass,
+                ExpiresOn = verification.ExpiresOn,
+                ApprovedMaxSeats = verification.ApprovedMaxSeats,
                 LicenseNumber = verification.LicenseNumber,
                 FullName = verification.FullName,
                 DateOfBirth = verification.DateOfBirth,

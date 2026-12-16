@@ -1,120 +1,99 @@
+// Tìm kiếm tại server để bộ lọc và phân trang khớp lịch xe thực tế, không tải toàn bộ xe về máy khách.
 const carList = document.getElementById("carList");
 const carCount = document.getElementById("carCount");
-const carSearchInput = document.getElementById("carSearchInput");
-const clearSearchBtn = document.getElementById("clearSearchBtn");
+const searchForm = document.getElementById("marketSearchForm");
+const searchParams = new URLSearchParams(location.search);
+for (const input of searchForm.elements)
+    if (input.name && searchParams.has(input.name)) input.value = searchParams.get(input.name);
 
-let allCars = [];
-
-function formatPrice(price) {
-    return Number(price).toLocaleString("vi-VN");
+// Nút lọc nhanh ghi vào ô ẩn rồi tìm lại; bấm lần nữa để bỏ lọc.
+function syncChips() {
+    searchForm.querySelectorAll("[data-filter]").forEach((chip) => {
+        const value = searchForm.elements[chip.dataset.filter].value;
+        chip.setAttribute("aria-pressed", String(value === chip.dataset.value));
+    });
 }
-
-function getQuickFeatures(car) {
-    const items = String(car.characteristics || "").split("\n").map(item => item.trim()).filter(Boolean);
-    return items.length >= 3 ? items.slice(0, 3) : ["Số tự động", "5 - 7 chỗ", "Thuê theo ngày"];
-}
+searchForm.addEventListener("click", (event) => {
+    const chip = event.target.closest("[data-filter]");
+    if (!chip) return;
+    const input = searchForm.elements[chip.dataset.filter];
+    input.value = input.value === chip.dataset.value ? "" : chip.dataset.value;
+    syncChips();
+    searchForm.requestSubmit();
+});
+searchForm.addEventListener("submit", () => {
+    for (const input of searchForm.elements) if (input.name && !input.value) input.disabled = true;
+    setTimeout(() => {
+        for (const input of searchForm.elements) input.disabled = false;
+    });
+});
+syncChips();
+if (searchParams.get("keyword") || searchParams.get("minPrice") || searchParams.get("maxPrice"))
+    searchForm.querySelector(".more-filters").open = true;
 
 function createCarCard(car) {
-    const isAvailable = String(car.status).toLowerCase() === "available";
-    const statusLabel = isAvailable ? "Sẵn sàng" : (car.status || "Đang cập nhật");
+    const params = new URLSearchParams({ carId: car.id });
+    for (const key of ["startDate", "endDate"]) if (searchParams.get(key)) params.set(key, searchParams.get(key));
+    const name = `${escapeText(car.brand)} ${escapeText(car.model)}`;
+    const specs = SiteFormat.specs(car);
+    const district = SiteFormat.district(car.rentalLocation, car.city);
+    if (district) specs.push([SiteIcons.pin, district]);
+    const weekend = car.weekendPrice && Number(car.weekendPrice) !== Number(car.pricePerDay) ? ` · cuối tuần ${SiteFormat.money(car.weekendPrice)}` : "";
     return `
-        <article class="card car-card car-card--showcase">
-            <div class="car-card__media">
-                <img src="${car.imageUrl || "https://placehold.co/800x520/e9f1f6/103c68?text=Rental+Cars"}" alt="${car.brand} ${car.model}" class="car-card__image">
-                <span class="car-card__badge">${isAvailable ? "Sẵn sàng đặt" : statusLabel}</span>
+        <a class="car" href="./car-details.html?${escapeText(params.toString())}" data-car-id="${Number(car.id)}" data-reveal>
+            <div class="car-media">
+                <img src="${safeImageUrl(car.imageUrl) || "/images/car-placeholder.svg"}" alt="${name}" loading="lazy" />
+                ${car.licensePlate ? `<span class="plate">${escapeText(car.licensePlate)}</span>` : ""}
+                <span class="car-go">${SiteIcons.arrow}</span>
             </div>
-            <div class="car-card__content">
-                <div class="car-card__top">
-                    <div>
-                    <p class="car-card__eyebrow">Mã xe #${car.id}</p>
-                    <p class="car-card__meta">Biển số: ${car.licensePlate || "Đang cập nhật"}</p>
-                    <h3>${car.brand} ${car.model}</h3>
-                    </div>
-                    <span class="status-badge ${isAvailable ? "status-badge--success" : "status-badge--warning"}">${statusLabel}</span>
+            <div class="car-body">
+                <div>
+                    <h2 class="h3">${name}${car.year ? ` · ${Number(car.year)}` : ""}</h2>
+                    <div class="car-meta">${specs.map(([icon, text]) => `<span>${icon}${escapeText(text)}</span>`).join("")}</div>
                 </div>
-                <div class="car-card__features">${getQuickFeatures(car).map(feature => `<span class="feature-pill">${feature}</span>`).join("")}</div>
-                <p class="car-card__meta">${car.rentalLocation || "Địa điểm nhận xe đang được cập nhật"}</p>
-                <div class="car-card__footer">
-                    <div><p class="car-card__price-label">Giá thuê mỗi ngày</p><p class="car-card__price">${formatPrice(car.pricePerDay)} VND</p></div>
-                    <a class="action-link action-link--primary" href="./car-details.html?carId=${car.id}">Xem chi tiết</a>
-                </div>
+                <div class="car-price"><strong>${SiteFormat.money(car.pricePerDay)}</strong><small>/ ngày${weekend}</small></div>
             </div>
-        </article>`;
+            <div class="car-foot">
+                <span>${car.instantBook ? '<b class="car-instant">⚡ Đặt nhanh</b> · ' : ""}${car.depositMethod === "None" ? "Không cần cọc" : car.depositMethod === "Motorbike" ? "Cọc xe máy" : `Cọc ${SiteFormat.money(car.securityDeposit)}`}</span>
+                <span>${car.dailyKmLimit ? `Tối đa ${Number(car.dailyKmLimit)} km/ngày` : "Không giới hạn km"}</span>
+            </div>
+        </a>`;
 }
 
-function normalizeText(value) {
-    return String(value || "")
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .toLowerCase()
-        .trim();
-}
-
-function getSearchText(car) {
-    return normalizeText([
-        car.brand,
-        car.model,
-        car.licensePlate,
-        car.rentalLocation,
-        car.characteristics
-    ].join(" "));
-}
-
-function renderCars(cars, keyword = "") {
-    if (!cars.length) {
-        carCount.textContent = keyword
-            ? `Không tìm thấy xe phù hợp với "${keyword}"`
-            : "0 xe";
-
-        carList.innerHTML = `
-            <div class="empty-state">
-                <h3>Không tìm thấy xe phù hợp</h3>
-                <p>Hãy thử nhập tên xe, hãng xe hoặc địa điểm khác.</p>
-            </div>`;
-        return;
-    }
-
-    carCount.textContent = keyword
-        ? `${cars.length} xe phù hợp với "${keyword}"`
-        : `${cars.length} xe đang sẵn sàng để bạn tham khảo`;
-
-    carList.innerHTML = cars.map(createCarCard).join("");
-}
-
-function filterCars() {
-    const keyword = carSearchInput.value.trim();
-    const normalizedKeyword = normalizeText(keyword);
-
-    const filteredCars = normalizedKeyword
-        ? allCars.filter(car => getSearchText(car).includes(normalizedKeyword))
-        : allCars;
-
-    clearSearchBtn.hidden = !keyword;
-    renderCars(filteredCars, keyword);
-}
-
-carSearchInput.addEventListener("input", filterCars);
-
-clearSearchBtn.addEventListener("click", function () {
-    carSearchInput.value = "";
-    clearSearchBtn.hidden = true;
-    renderCars(allCars);
-    carSearchInput.focus();
-});
+const skeleton = '<div class="car car-skeleton" aria-hidden="true"><div class="car-media"></div><div class="bar"></div><div class="bar"></div></div>';
 
 async function loadCars() {
+    carList.innerHTML = skeleton.repeat(4);
     try {
-        const response = await fetch(`${API_BASE_URL}/cars`);
-        const cars = await response.json();
-        if (!response.ok) throw new Error();
-        
-        allCars = cars;
-        renderCars(allCars);
+        const result = await Market.api(`/car-search?${searchParams}`);
+        const items = result.items || [];
+        carList.innerHTML =
+            items.map(createCarCard).join("") ||
+            '<div class="empty"><h3>Không có xe phù hợp</h3><p>Thử đổi ngày, thành phố hoặc bỏ bớt bộ lọc.</p></div>';
+        const total = Number(result.total || 0);
+        const city = searchParams.get("city");
+        carCount.textContent = `${total} xe phù hợp${city ? ` tại ${city}` : ""}`;
+        const page = Number(result.page || 1);
+        const size = Number(result.pageSize || items.length || 1);
+        document.getElementById("searchPagination").innerHTML =
+            total > size
+                ? `${page > 1 ? `<button type="button" data-page="${page - 1}">Trang trước</button>` : ""}<span>Trang ${page} / ${Math.ceil(total / size)}</span>${page * size < total ? `<button type="button" data-page="${page + 1}">Trang sau</button>` : ""}`
+                : "";
     } catch (error) {
-        carCount.textContent = "Tạm thời không khả dụng";
-        carList.innerHTML = '<div class="empty-state"><h3>Không thể tải danh sách xe</h3><p>Vui lòng thử lại sau ít phút.</p></div>';
-        console.error(error);
+        carList.innerHTML = "";
+        carCount.textContent = "Không tải được danh sách xe";
+        throw error;
+    } finally {
+        if (typeof SiteMotion !== "undefined") SiteMotion.refresh(carList);
     }
 }
-
-loadCars();
+document.getElementById("searchPagination").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-page]");
+    if (button) {
+        searchParams.set("page", button.dataset.page);
+        history.replaceState(null, "", `?${searchParams}`);
+        Market.run(loadCars);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+});
+Market.run(loadCars);

@@ -12,36 +12,47 @@ namespace RentalCars.Api.Repositories
         {
             _context = context;
         }
-    public async Task<List<Car>> GetAllAsync()
+        public async Task<List<Car>> GetAllAsync()
         {
-            return await _context.Cars
+            return await _context.Cars.Where(c => c.ListingStatus == "Approved" && c.OwnerUserId != null && _context.HostProfiles.Any(h => h.UserId == c.OwnerUserId && h.Status == "Approved"))
                 .Include(c => c.Images)
                 .ToListAsync();
         }
-        
-    public async Task<Car?> GetByIdAsync(int id)
+
+        public async Task<Car?> GetByIdAsync(int id)
         {
             return await _context.Cars
                 .Include(c => c.Images)
                 .FirstOrDefaultAsync(c => c.Id == id);
         }
 
-    public async Task<Car> AddAsync(Car car)
+        public async Task<Car> AddAsync(Car car)
         {
             _context.Cars.Add(car);
             await _context.SaveChangesAsync();
             return car;
         }
-    
-    public async Task<Car?> UpdateAsync(int id, Car updatedCar)
+
+        public async Task<Car?> UpdateAsync(int id, Car updatedCar)
         {
             var existingCar = await _context.Cars
                 .Include(c => c.Images)
-                .FirstOrDefaultAsync(c => c.Id == id);           
+                .FirstOrDefaultAsync(c => c.Id == id);
             if (existingCar == null)
             {
                 return null;
             }
+            existingCar.City = updatedCar.City;
+            existingCar.Seats = updatedCar.Seats;
+            existingCar.Year = updatedCar.Year;
+            existingCar.Transmission = updatedCar.Transmission;
+            existingCar.FuelType = updatedCar.FuelType;
+            existingCar.DailyKmLimit = updatedCar.DailyKmLimit;
+            existingCar.ExtraKmPrice = updatedCar.ExtraKmPrice;
+            existingCar.SecurityDeposit = updatedCar.SecurityDeposit;
+            existingCar.WeekendPrice = updatedCar.WeekendPrice;
+            if (existingCar.OwnerUserId != null)
+                throw new RentalCars.Api.Services.BusinessRuleException("Xe trên sàn cần được chủ xe cập nhật qua Không gian chủ xe và gửi kiểm duyệt lại");
             existingCar.Brand = updatedCar.Brand;
             existingCar.Model = updatedCar.Model;
             existingCar.PricePerDay = updatedCar.PricePerDay;
@@ -63,13 +74,17 @@ namespace RentalCars.Api.Repositories
             return existingCar;
         }
 
-    public async Task<bool> DeleteAsync(int id)
+        public async Task<bool> DeleteAsync(int id)
         {
             var car = await _context.Cars.FirstOrDefaultAsync(c => c.Id == id);
             if (car == null)
             {
                 return false;
             }
+            if (car.OwnerUserId != null)
+                throw new RentalCars.Api.Services.BusinessRuleException("Không xóa xe trên sàn qua chức năng cũ; hãy ngừng đăng bán hoặc kiểm duyệt lại");
+            if (await _context.Bookings.AnyAsync(b => b.CarId == id))
+                throw new RentalCars.Api.Services.BusinessRuleException("Xe đã có lịch sử thuê, hãy chuyển sang trạng thái Unavailable thay vì xóa");
             _context.Cars.Remove(car);
             await _context.SaveChangesAsync();
 

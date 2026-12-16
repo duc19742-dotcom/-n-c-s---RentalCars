@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rental Cars — Thuê xe tự lái tại Hà Nội</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <header class="site-header">
+        <nav class="nav wrap" aria-label="Điều hướng chính">
+            <a class="brand" href="index.html" aria-label="Rental Cars, trang chủ">
+                <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                    <rect x="1.5" y="1.5" width="29" height="29" rx="4" stroke="currentColor" stroke-width="2" />
+                    <path d="M9 26 13.5 6M23 26 18.5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" /><path d="M16 25v-3.5M16 17.5v-3M16 10.5V8.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+                Rental Cars
+            </a>
+            <div class="nav-links">
+                <a href="cars.html">Thuê xe</a>
+                <a href="#chuyen-di">Cung đường</a>
+                <a href="#gps">Hành trình GPS</a>
+                <a href="#chu-xe">Cho thuê xe của bạn</a>
+            </div>
+            <div class="nav-right">
+                <a class="hide-sm" href="#">Đăng nhập</a>
+                <a class="btn btn-ghost-light hide-sm" href="#">Đăng ký</a>
+                <button class="menu-toggle" type="button" aria-label="Mở menu" aria-expanded="false"><span></span><span></span></button>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero" style="background-image:url(img/clouds-suv.jpg)">
+            <div class="wrap hero-copy">
+                <h1 class="display">Cuối tuần này,<br />lên đèo.</h1>
+                <p class="lead">Thuê xe tự lái từ chủ xe ở Hà Nội. Giấy tờ được kiểm duyệt, giá trọn gói hiện rõ trước khi bạn đặt.</p>
+            </div>
+            <div class="wrap">
+                <form class="search" action="cars.html" role="search">
+                    <label><span>Nhận xe tại</span>
+                        <select name="city"><option>Hà Nội</option><option>TP Hồ Chí Minh</option><option>Đà Nẵng</option></select>
+                    </label>
+                    <label><span>Ngày nhận</span><input type="date" name="from" /></label>
+                    <label><span>Ngày trả</span><input type="date" name="to" /></label>
+                    <button class="btn btn-clay" type="submit">Tìm xe</button>
+                </form>
+            </div>
+        </section>
+
+        <section class="pad-y">
+            <div class="wrap">
+                <div class="statement reveal">
+                    <h2 class="h2">Xe của người thật, chăm như xe nhà.</h2>
+                    <p class="lead">Mỗi chiếc xe trên Rental Cars thuộc về một chủ xe cụ thể, có tên, có hồ sơ và đăng kiểm còn hạn. Bạn biết mình đang lái xe của ai, nhận ở đâu và trả bao nhiêu.</p>
+                </div>
+                <div class="facts">
+                    <div class="fact reveal"><h3 class="h3">Giá trọn gói</h3><p>Tiền thuê, phí giao xe và tiền đặt cọc hiện đầy đủ trước khi bạn bấm đặt.</p></div>
+                    <div class="fact reveal"><h3 class="h3">Giấy tờ được duyệt</h3><p>Giấy phép lái xe của bạn, đăng kiểm và bảo hiểm của xe đều được nhân viên kiểm tra.</p></div>
+                    <div class="fact reveal"><h3 class="h3">Biên bản có ảnh</h3><p>Giao và nhận xe đều có số km, mức xăng và ảnh chụp, hai bên cùng xác nhận.</p></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="wrap" aria-labelledby="xe-san-sang">
+            <div class="row-head reveal">
+                <h2 class="h2" id="xe-san-sang">Xe đang sẵn sàng</h2>
+                <a class="link-arrow" href="cars.html">Xem tất cả xe</a>
+            </div>
+            <div class="cars-strip">
+                <a class="car reveal" href="#">
+                    <div class="car-media"><img src="img/car-mazda.jpg" alt="Mazda 3 màu xanh đậm" loading="lazy" /><span class="plate">30G-868.61</span></div>
+                    <div class="car-body"><div><h3 class="h3">Mazda 3 Luxury</h3><div class="car-specs">5 chỗ · Tự động · Xăng</div></div>
+                        <div class="car-price"><strong>850.000đ</strong><small>/ ngày</small></div></div>
+                </a>
+                <a class="car reveal" href="#">
+                    <div class="car-media"><img src="img/car-geely.jpg" alt="Geely Coolray màu trắng" loading="lazy" /><span class="plate">30M-029.90</span></div>
+                    <div class="car-body"><div><h3 class="h3">Geely Coolray</h3><div class="car-specs">5 chỗ · Tự động · Xăng</div></div>
+                        <div class="car-price"><strong>900.000đ</strong><small>/ ngày</small></div></div>
+                </a>
+                <a class="car reveal" href="#">
+                    <div class="car-media"><img src="img/car-vinfast.jpg" alt="VinFast Lux A2.0 màu trắng" loading="lazy" /><span class="plate">30K-166.03</span></div>
+                    <div class="car-body"><div><h3 class="h3">VinFast Lux A2.0</h3><div class="car-specs">5 chỗ · Tự động · Xăng</div></div>
+                        <div class="car-price"><strong>1.100.000đ</strong><small>/ ngày</small></div></div>
+                </a>
+                <a class="car reveal" href="#">
+                    <div class="car-media"><img src="img/car-ford.webp" alt="Ford Everest màu nâu" loading="lazy" /><span class="plate">30H-555.77</span></div>
+                    <div class="car-body"><div><h3 class="h3">Ford Everest</h3><div class="car-specs">7 chỗ · Tự động · Dầu</div></div>
+                        <div class="car-price"><strong>1.600.000đ</strong><small>/ ngày</small></div></div>
+                </a>
+            </div>
+        </section>
+
+        <section class="band" style="background-image:url(img/hero.jpg); margin-top: clamp(80px, 11vw, 160px)">
+            <div class="wrap">
+                <h2 class="h2 reveal">Những cung đường đẹp nhất không có chuyến xe khách nào đi qua.</h2>
+                <p class="reveal">Tự lái để dừng ở đâu bạn muốn, đi lúc nào bạn thích, về khi nào bạn chán.</p>
+                <a class="btn btn-light reveal" href="cars.html">Tìm xe gầm cao</a>
+            </div>
+        </section>
+
+        <section class="pad-y" id="chuyen-di">
+            <div class="wrap">
+                <div class="row-head reveal">
+                    <h2 class="h2">Chọn xe theo chuyến đi</h2>
+                    <p class="muted" style="margin:0;max-width:34ch">Mỗi kiểu đường cần một kiểu xe. Chúng tôi lọc sẵn cho bạn.</p>
+                </div>
+                <div class="trips">
+                    <a class="trip reveal" href="cars.html"><img src="img/dest-hagiang.jpg" alt="Đường đèo uốn lượn giữa núi" loading="lazy" />
+                        <div class="trip-copy"><h3 class="h3">Đèo núi phía Bắc</h3><p>SUV gầm cao, máy khỏe, 5–7 chỗ</p></div></a>
+                    <a class="trip reveal" href="cars.html"><img src="img/dest-rice.jpg" alt="Ruộng bậc thang mùa lúa chín" loading="lazy" />
+                        <div class="trip-copy"><h3 class="h3">Mùa lúa chín</h3><p>Xe 7 chỗ cho cả gia đình</p></div></a>
+                    <a class="trip reveal" href="cars.html"><img src="img/dest-city.jpg" alt="Đường cao tốc trên cao trong thành phố" loading="lazy" />
+                        <div class="trip-copy"><h3 class="h3">Trong phố</h3><p>Sedan nhỏ gọn, dễ đỗ, tiết kiệm xăng</p></div></a>
+                </div>
+            </div>
+        </section>
+
+        <section class="split" id="gps">
+            <div class="split-media" style="background-image:url(img/winding-car.jpg)">
+                <div class="trip-card" aria-label="Ví dụ thẻ hành trình">
+                    <header><span class="live">Đang di chuyển</span><span>30G-868.61</span></header>
+                    <svg viewBox="0 0 300 92" fill="none" aria-hidden="true">
+                        <path d="M6 80 C 40 78, 52 52, 84 56 S 128 82, 150 58 S 170 16, 206 22 S 248 58, 270 34 L 292 12" stroke="#15171a" stroke-width="2.2" stroke-linecap="round" />
+                        <circle cx="6" cy="80" r="4" fill="#fbfaf7" stroke="#15171a" stroke-width="2" />
+                        <circle cx="292" cy="12" r="5" fill="#c2582b" />
+                    </svg>
+                    <dl>
+                        <div><dt>Quãng đường</dt><dd>32,9 km</dd></div>
+                        <div><dt>Thời gian lái</dt><dd>1 giờ 01</dd></div>
+                        <div><dt>Vùng theo dõi</dt><dd>Trong vùng</dd></div>
+                    </dl>
+                </div>
+            </div>
+            <div class="split-copy">
+                <h2 class="h2 reveal">Chủ xe yên tâm.<br />Bạn tự do.</h2>
+                <p class="lead reveal">Khi bạn đồng ý, điện thoại sẽ chia sẻ vị trí xe trong suốt chuyến đi. Chủ xe không cần gọi hỏi, bạn không cần báo cáo.</p>
+                <ul class="ticks reveal">
+                    <li>Xem vị trí xe trực tiếp trên bản đồ</li>
+                    <li>Xem lại hành trình và quãng đường từng ngày</li>
+                    <li>Báo ngay khi xe ra khỏi vùng đã thỏa thuận</li>
+                    <li>Báo khi mất tín hiệu quá 5 phút</li>
+                </ul>
+                <div class="reveal"><a class="btn btn-ghost" href="#">Tìm hiểu cách hoạt động</a></div>
+            </div>
+        </section>
+
+        <section class="band" id="chu-xe" style="background-image:url(img/host-road.jpg)">
+            <div class="wrap">
+                <h2 class="h2 reveal">Xe của bạn đang nằm trong gara?</h2>
+                <p class="reveal">Đăng xe lên Rental Cars, tự đặt giá và lịch cho thuê. Mọi khoản thanh toán đều đi qua hệ thống và được đối soát rõ ràng.</p>
+                <div class="reveal" style="display:flex;gap:12px;flex-wrap:wrap">
+                    <a class="btn btn-light" href="#">Đăng ký làm chủ xe</a>
+                    <a class="btn btn-ghost-light" href="#">Xem chính sách chủ xe</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="wrap">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a class="brand" href="index.html" style="color:#fff">
+                        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="29" rx="4" stroke="currentColor" stroke-width="2" /><path d="M9 26 13.5 6M23 26 18.5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" /><path d="M16 25v-3.5M16 17.5v-3M16 10.5V8.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+                        Rental Cars
+                    </a>
+                    <p>Sàn thuê xe tự lái kết nối khách thuê với chủ xe tại Hà Nội.</p>
+                </div>
+                <div><h4>Thuê xe</h4><ul><li><a href="cars.html">Tất cả xe</a></li><li><a href="#">Xe 7 chỗ</a></li><li><a href="#">Xe điện</a></li><li><a href="#">Chuyến đi của tôi</a></li></ul></div>
+                <div><h4>Chủ xe</h4><ul><li><a href="#">Đăng ký làm chủ xe</a></li><li><a href="#">Lịch và giá</a></li><li><a href="#">Bản đồ xe</a></li></ul></div>
+                <div><h4>Hỗ trợ</h4><ul><li><a href="#">Điều kiện thuê</a></li><li><a href="#">Bảo mật dữ liệu</a></li><li><a href="#">Hỗ trợ / khiếu nại</a></li></ul></div>
+            </div>
+            <div class="footer-bottom">
+                <span>© 2026 Rental Cars. Bản mẫu thiết kế.</span>
+                <span class="credits">Ảnh: Casey Horner, Pham Olivia, Quang Anh Vũ, Minh Triet, Nguyen Phan Nam Anh, Jack White, Micah Camper trên <a href="https://unsplash.com" rel="noopener">Unsplash</a></span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>

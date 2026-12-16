@@ -13,7 +13,7 @@ function formatDate(dateValue) {
     }
 
     const date = new Date(dateValue);
-    return date.toLocaleString("vi-VN");
+    return formatDateTime(date);
 }
 
 function escapeHtml(value) {
@@ -38,8 +38,8 @@ async function loadContracts() {
         const response = await fetch(`${API_BASE_URL}/contracts`, {
             method: "GET",
             headers: {
-                "Authorization": `Bearer ${token}`
-            }
+                Authorization: `Bearer ${token}`,
+            },
         });
 
         let contracts = [];
@@ -74,11 +74,14 @@ async function loadContracts() {
         }
 
         contractCount.textContent = `${contracts.length} hợp đồng`;
+        printableContracts = contracts;
 
         contractList.innerHTML = `<div class="data-table-shell">
             <table class="data-table">
-                <thead><tr><th>Mã hợp đồng</th><th>Booking</th><th>Khách hàng</th><th>Xe thuê</th><th>Ngày tạo</th><th>Điều khoản</th><th>Trạng thái</th></tr></thead>
-                <tbody>${contracts.map(contract => `
+                <thead><tr><th>Mã hợp đồng</th><th>Booking</th><th>Khách hàng</th><th>Xe thuê</th><th>Ngày tạo</th><th>Điều khoản</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+                <tbody>${contracts
+                    .map(
+                        (contract) => `
                     <tr>
                         <td class="cell-title">${escapeHtml(contract.contractNumber)}<small>#${contract.id}</small></td>
                         <td>#${contract.bookingId}</td>
@@ -86,8 +89,11 @@ async function loadContracts() {
                         <td>${escapeHtml(contract.carName)}</td>
                         <td>${formatDate(contract.createdAt)}</td>
                         <td class="truncate-cell" title="${escapeHtml(contract.terms)}">${escapeHtml(contract.terms)}</td>
-                        <td><span class="table-status table-status--success">${escapeHtml(contract.status)}</span></td>
-                    </tr>`).join("")}
+                        <td><span class="table-status table-status--success">${escapeHtml(({ Active: "Hiệu lực", Draft: "Nháp", Signed: "Đã ký", Completed: "Hoàn tất", Cancelled: "Đã hủy" })[contract.status] || contract.status)}</span></td>
+                        <td class="table-actions"><button type="button" class="table-action" data-print="${contract.id}">In / PDF</button></td>
+                    </tr>`,
+                    )
+                    .join("")}
                 </tbody>
             </table>
         </div>`;
@@ -135,7 +141,7 @@ createContractForm.addEventListener("submit", async function (event) {
 
     const contractData = {
         bookingId: bookingId,
-        terms: terms
+        terms: terms,
     };
 
     try {
@@ -143,9 +149,9 @@ createContractForm.addEventListener("submit", async function (event) {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
-                "Authorization": `Bearer ${token}`
+                Authorization: `Bearer ${token}`,
             },
-            body: JSON.stringify(contractData)
+            body: JSON.stringify(contractData),
         });
 
         let result = {};
@@ -173,3 +179,26 @@ createContractForm.addEventListener("submit", async function (event) {
 });
 
 loadContracts();
+
+// In hợp đồng: lấy dòng đã tải gần nhất, dựng bản A4 và mở hộp thoại in.
+var printableContracts = [];
+document.addEventListener("click", (event) => {
+    const button = event.target.closest("#contractList [data-print]");
+    if (!button) return;
+    const contract = printableContracts.find((item) => String(item.id) === button.dataset.print);
+    if (!contract) return;
+    printDocument({
+        title: "Hợp đồng thuê xe tự lái",
+        kind: `Lập theo booking #${contract.bookingId}`,
+        number: contract.contractNumber,
+        rows: [
+            ["Số hợp đồng", contract.contractNumber],
+            ["Mã booking", `#${contract.bookingId}`],
+            ["Bên thuê", contract.customerName],
+            ["Xe thuê", contract.carName],
+            ["Ngày lập", formatDateTime(contract.createdAt)],
+            ["Trạng thái", ({ Active: "Hiệu lực", Draft: "Nháp", Signed: "Đã ký", Completed: "Hoàn tất", Cancelled: "Đã hủy" })[contract.status] || contract.status],
+        ],
+        sections: [["Điều khoản", contract.terms]],
+    });
+});

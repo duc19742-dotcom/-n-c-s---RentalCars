@@ -34,86 +34,67 @@ namespace RentalCars.Api.Controllers
 
             if (userIdClaim == null)
             {
-                return Unauthorized(new { message = "User not found in token"});
+                return Unauthorized(new
+                {
+                    message = "User not found in token"
+                });
             }
             var userId = int.Parse(userIdClaim.Value);
             var user = await _userRepository.GetByIdAsync(userId);
 
-                if (user == null)
+            if (user == null)
+            {
+                return Unauthorized(new
                 {
-                    return Unauthorized(new { message = "Khong tim thay nguoi dung" });
-                }
+                    message = "Khong tim thay nguoi dung"
+                });
+            }
 
-                if (!user.IsDriverLicenseVerified || user.DriverLicenseStatus != "Approved")
+            // GPLX đang chờ duyệt vẫn được đặt; repository kiểm tra chi tiết và yêu cầu duyệt xong trước khi giao xe.
+            if (user.DriverLicenseStatus != "Pending" && (!user.IsDriverLicenseVerified || user.DriverLicenseStatus != "Approved"))
+            {
+                return BadRequest(new
                 {
-                    return BadRequest(new
-                    {
-                        message = "Bạn cần xác minh giấy phép lái xe trước khi đặt xe"
-                    });
-                }
-
-            var startDate = createBookingDto.StartDate.Date;
-            var endDate = createBookingDto.EndDate.Date;
-            var today = DateTime.Today;
-
-            if (startDate < today)
-            {
-                return BadRequest(new { message = "Ngày bắt đầu phải lớn hơn ngày hiện tại"});
+                    message = "Bạn cần gửi ảnh giấy phép lái xe trước khi đặt xe"
+                });
             }
 
-            if (endDate <= startDate)
-            {
-                return BadRequest(new { message = "Ngày trả xe phải sau ngày nhận xe "});
-            }
-
-            var totalDay = (endDate - startDate).Days;
-
-            var pickupMethod = createBookingDto.PickupMethod == "Delivery"
-                ? "Delivery"
-                : "AtLocation";
-
-            if (pickupMethod == "Delivery" && string.IsNullOrWhiteSpace(createBookingDto.DeliveryAddress))
-            {
-                return BadRequest(new { message = "Vui lòng nhập địa chỉ giao xe." });
-            }
-
-            var deliveryFee = pickupMethod == "Delivery" ? 100000m : 0m;
-
-            var car = await _carService.GetCarByIdAsync(createBookingDto.CarId);
-
-            if (car == null)
-            {
-                return NotFound(new { message = "Không tìm thấy xe"});
-            }
-
-
-            var hasOverlap = await _bookingService.HasOverlappingBookingAsync(
-                createBookingDto.CarId,
-                startDate,
-                endDate
-            );
-            if (hasOverlap)
-            {
-                return BadRequest(new { message = "Xe không khả dụng trong khoản thời gian này"});
-            }
-
-            var totalPrice = totalDay * car.PricePerDay + deliveryFee;
-
+            if (!createBookingDto.AcceptedTerms)
+                return BadRequest(new
+                {
+                    message = "Cần đồng ý điều khoản thuê xe và xử lý dữ liệu"
+                });
+            if (createBookingDto.PickupMethod == "Delivery" && string.IsNullOrWhiteSpace(createBookingDto.DeliveryAddress))
+                return BadRequest(new
+                {
+                    message = "Cần nhập địa chỉ giao xe"
+                });
             var booking = new Booking
             {
                 UserId = userId,
                 CarId = createBookingDto.CarId,
-                StartDate = createBookingDto.StartDate,
-                EndDate = createBookingDto.EndDate,
-                TotalPrice = totalPrice,
-                PickupMethod = pickupMethod,
-                DeliveryAddress = pickupMethod == "Delivery" ? createBookingDto.DeliveryAddress : null,
-                DeliveryFee = deliveryFee,
+                StartDate = RentalClock.Local(createBookingDto.StartDate),
+                EndDate = RentalClock.Local(createBookingDto.EndDate),
+                PickupMethod = createBookingDto.PickupMethod,
+                DeliveryAddress = createBookingDto.PickupMethod == "Delivery" ? createBookingDto.DeliveryAddress : null,
+                AcceptedQuoteFingerprint = createBookingDto.QuoteFingerprint,
+                PromotionCode = createBookingDto.PromotionCode,
+                ExpectedTotal = createBookingDto.ExpectedTotal,
+                AcceptedPolicyVersion = createBookingDto.PolicyVersion,
+                PaymentPlan = createBookingDto.PaymentPlan,
+                RefundBankName = createBookingDto.RefundBankName.Trim(),
+                RefundBankAccount = createBookingDto.RefundBankAccount.Trim(),
+                RefundAccountHolder = createBookingDto.RefundAccountHolder.Trim(),
                 Status = "Pending"
             };
+            if (!string.IsNullOrEmpty(booking.RefundBankAccount) && (string.IsNullOrEmpty(booking.RefundBankName) || string.IsNullOrEmpty(booking.RefundAccountHolder)))
+                return BadRequest(new
+                {
+                    message = "Tài khoản nhận hoàn cần đủ ngân hàng, số tài khoản và chủ tài khoản"
+                });
             var createdBooking = await _bookingService.AddBookingAsync(booking);
 
-            return Ok(createdBooking);
+            return Ok(MapBooking(createdBooking));
         }
 
         //My booking
@@ -124,12 +105,15 @@ namespace RentalCars.Api.Controllers
 
             if (userIdClaim == null)
             {
-                return Unauthorized(new { message = " Không tìm thấy người dùng"});
+                return Unauthorized(new
+                {
+                    message = " Không tìm thấy người dùng"
+                });
             }
-            
+
             var userId = int.Parse(userIdClaim.Value);
             var bookings = await _bookingService.GetBookingsByUserIdAsync(userId);
-            return Ok(bookings); 
+            return Ok(bookings.Select(MapBooking));
         }
 
         //Admin booking
@@ -137,8 +121,8 @@ namespace RentalCars.Api.Controllers
         [HttpGet]
         public async Task<IActionResult> GetAllBookings()
         {
-            var bookings = await _bookingService.GetAllBookingsAsync(); 
-            return Ok(bookings); 
+            var bookings = await _bookingService.GetAllBookingsAsync();
+            return Ok(bookings.Select(MapBooking));
         }
 
         [Authorize(Roles = "Admin")]
@@ -147,11 +131,14 @@ namespace RentalCars.Api.Controllers
         {
             var result = await _bookingService.UpdateStatusAsync(id, updateBookingStatusDto.Status);
 
-            if (result == null) 
+            if (result == null)
             {
-                return NotFound(new { message = "Khong tim thay booking"});
+                return BadRequest(new
+                {
+                    message = "Không tìm thấy booking hoặc không được chuyển trạng thái này"
+                });
             }
-            return Ok(result); 
+            return Ok(MapBooking(result));
         }
 
         [Authorize(Roles = "Admin,Employee")]
@@ -181,19 +168,58 @@ namespace RentalCars.Api.Controllers
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
             if (userIdClaim == null)
             {
-                return Unauthorized(new { message = "Không tìm thấy người dùng"});
+                return Unauthorized(new
+                {
+                    message = "Không tìm thấy người dùng"
+                });
             }
             var userId = int.Parse(userIdClaim.Value);
             var cancelledBooking = await _bookingService.CancelByUserAsync(id, userId);
             if (cancelledBooking == null)
             {
-                return NotFound(new { message = "Không tìm thấy booking"});
+                return BadRequest(new
+                {
+                    message = "Chỉ được hủy đơn chưa thanh toán, chưa chuyển khoản và chưa nhận xe"
+                });
             }
             return Ok(new
             {
                 message = "Hủy booking thành công",
-                booking = cancelledBooking
+                booking = MapBooking(cancelledBooking)
             });
-            }
+        }
+        private static object MapBooking(Booking booking)
+        {
+            return new
+            {
+                isMarketplaceBooking = !string.IsNullOrEmpty(booking.QuoteSnapshot),
+                booking.Id,
+                booking.UserId,
+                booking.CarId,
+                booking.StartDate,
+                booking.EndDate,
+                canCancel = (booking.Status == "Pending" || booking.Status == "Confirmed") &&
+                    (booking.Payment == null || booking.Payment.Status == "PendingTransfer" || booking.Payment.Status == "Rejected"),
+                booking.TotalPrice,
+                booking.Status,
+                booking.PickupMethod,
+                booking.DeliveryAddress,
+                booking.DeliveryFee,
+                car = booking.Car == null ? null : new
+                {
+                    booking.Car.Id,
+                    booking.Car.Brand,
+                    booking.Car.Model,
+                    booking.Car.ImageUrl
+                },
+                user = booking.User == null ? null : new
+                {
+                    booking.User.Id,
+                    booking.User.FullName,
+                    booking.User.PhoneNumber,
+                    booking.User.Email
+                }
+            };
+        }
     }
 }

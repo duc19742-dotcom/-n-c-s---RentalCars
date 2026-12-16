@@ -31,7 +31,10 @@ namespace RentalCars.Api.Controllers
 
             if (report == null)
             {
-                return NotFound(new { message = "Không tìm thấy biên bản trả xe" });
+                return NotFound(new
+                {
+                    message = "Không tìm thấy biên bản trả xe"
+                });
             }
 
             return Ok(report);
@@ -44,7 +47,10 @@ namespace RentalCars.Api.Controllers
 
             if (!result.Success)
             {
-                return BadRequest(new { message = result.Message });
+                return BadRequest(new
+                {
+                    message = result.Message
+                });
             }
 
             return Ok(new

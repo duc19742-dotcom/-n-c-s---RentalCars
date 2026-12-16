@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace RentalCars.Api.Controllers
 {
+    [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("auth")]
     [ApiController]
     [Route("api/[controller]")]
     public class AuthController : ControllerBase
@@ -22,7 +23,10 @@ namespace RentalCars.Api.Controllers
             var result = await _authService.RegisterAsync(registerDto);
             if (!result.Success)
             {
-                return BadRequest(new { message = result.Message});
+                return BadRequest(new
+                {
+                    message = result.Message
+                });
             }
             return Ok(new
             {
@@ -43,7 +47,10 @@ namespace RentalCars.Api.Controllers
             var result = await _authService.LoginAsync(loginDto);
             if (!result.Success)
             {
-                return BadRequest(new {message = result.Message});
+                return BadRequest(new
+                {
+                    message = result.Message
+                });
             }
             return Ok(new
             {
@@ -67,17 +74,26 @@ namespace RentalCars.Api.Controllers
 
             if (userIdClaim == null)
             {
-                return Unauthorized(new { message = "Không tìm thấy người dùng"});
+                return Unauthorized(new
+                {
+                    message = "Không tìm thấy người dùng"
+                });
             }
             var userId = int.Parse(userIdClaim.Value); // đổi user từ string -> int
             var result = await _authService.ChangePasswordAsync(userId, changePasswordDto); // goi service
 
             if (!result.Success)
             {
-                return BadRequest(new { message = result.Message});
+                return BadRequest(new
+                {
+                    message = result.Message
+                });
             }
 
-            return Ok(new {message = result.Message});
+            return Ok(new
+            {
+                message = result.Message
+            });
         }
 
 
@@ -88,10 +104,16 @@ namespace RentalCars.Api.Controllers
 
             if (!result.Success)
             {
-                return BadRequest(new { message = result.Message });
+                return BadRequest(new
+                {
+                    message = result.Message
+                });
             }
 
-            return Ok(new { message = result.Message });
+            return Ok(new
+            {
+                message = result.Message
+            });
         }
 
         [HttpPost("reset-password-with-otp")]
@@ -101,10 +123,16 @@ namespace RentalCars.Api.Controllers
 
             if (!result.Success)
             {
-                return BadRequest(new { message = result.Message });
+                return BadRequest(new
+                {
+                    message = result.Message
+                });
             }
 
-            return Ok(new { message = result.Message });
+            return Ok(new
+            {
+                message = result.Message
+            });
         }
-            }
+    }
 }

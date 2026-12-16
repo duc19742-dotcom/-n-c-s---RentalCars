@@ -8,6 +8,8 @@ obj/
 *.dll
 *.exe
 
-wwwroot/uploads/
+**/wwwroot/uploads/
 
 appsettings.Development.json
+appsettings.Local.json
+App_Data/

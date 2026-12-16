@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="vi">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>Bản đồ xe - Rental Cars</title>
+        <link rel="stylesheet" href="./css/style.css?v=43" />
+        <link rel="stylesheet" href="./css/marketplace.css?v=43" />
+        <link rel="stylesheet" href="./css/advanced.css?v=43" />
+        <link rel="stylesheet" href="./vendor/leaflet/leaflet.css" />
+        <link rel="icon" href="./media/favicon.svg" type="image/svg+xml" />
+        <link rel="stylesheet" href="./css/site.css?v=46" />
+        <link rel="stylesheet" href="./css/app.css?v=46" />
+    </head>
+    <body class="site app">
+        <main class="container container--wide">
+            <div id="mainMenu"></div>
+            <h1>Bản đồ xe đang chạy</h1>
+            <p id="marketMessage" role="status" aria-live="polite"></p>
+            <div id="fleetStats" class="stat-cards"></div>
+            <div class="split-2">
+                <div id="fleetMap" class="map-box map-box--tall" aria-label="Bản đồ các xe đang chia sẻ vị trí"></div>
+                <aside>
+                    <section class="market-panel">
+                        <h2>Cảnh báo chưa xử lý</h2>
+                        <div id="fleetAlerts"></div>
+                    </section>
+                </aside>
+            </div>
+            <section class="market-panel">
+                <h2>Xe đang chia sẻ vị trí</h2>
+                <div id="fleetVehicles" class="market-table"></div>
+            </section>
+            <section class="market-panel">
+                <h2>Vùng theo dõi của từng xe</h2>
+                <p class="market-muted">Chọn xe → bấm "Đặt vùng" → chạm vào bản đồ để chọn tâm → nhập bán kính → Lưu.</p>
+                <form id="fleetGeofenceForm" class="market-form" hidden>
+                    <h3 id="fleetGeofenceTitle"></h3>
+                    <div class="market-grid">
+                        <label>Vĩ độ tâm<input name="lat" type="number" step="any" required /></label>
+                        <label>Kinh độ tâm<input name="lng" type="number" step="any" required /></label>
+                        <label>Bán kính (km)<input name="radiusKm" type="number" min="0.5" max="2000" step="0.5" required /></label>
+                    </div>
+                    <label class="inline-check"><input name="enabled" type="checkbox" checked /> Bật cảnh báo ra khỏi vùng</label>
+                    <div class="market-actions">
+                        <button type="submit">Lưu vùng</button><button type="button" id="fleetGeofenceCancel">Hủy</button>
+                    </div>
+                </form>
+                <div id="fleetCars" class="market-table"></div>
+            </section>
+        </main>
+        <script src="./js/config.js?v=43"></script>
+        <script src="./js/common.js?v=43"></script>
+        <script src="./js/site.js?v=46"></script>
+        <script src="./js/enhance.js?v=43"></script>
+        <script src="./js/marketplace-api.js?v=43"></script>
+        <script>
+            renderMenu();
+            SiteMotion.start();
+        </script>
+        <script src="./vendor/leaflet/leaflet.js"></script>
+        <script src="./js/map-common.js?v=43"></script>
+        <script src="./js/fleet-map.js?v=43"></script>
+        <script src="./js/marketplace-shell.js?v=43"></script>
+    </body>
+</html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="vi">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>Thông tin xe cho thuê - Rental Cars</title>
+        <link rel="stylesheet" href="./css/style.css?v=43" />
+        <link rel="stylesheet" href="./css/marketplace.css?v=43" />
+        <link rel="icon" href="./media/favicon.svg" type="image/svg+xml" />
+        <link rel="stylesheet" href="./css/site.css?v=46" />
+        <link rel="stylesheet" href="./css/app.css?v=46" />
+    </head>
+    <body class="site app">
+        <main class="container container--wide">
+            <div id="mainMenu"></div>
+            <header class="host-head">
+                <div>
+                    <p class="eyebrow">Xe cho thuê</p>
+                    <h1>Thông tin xe cho thuê</h1>
+                </div>
+            </header>
+            <p id="marketMessage" role="status" aria-live="polite"></p>
+            <p class="form-intro">
+                Mọi thay đổi thông tin cần được sàn kiểm duyệt lại. Chủ xe vẫn phải thực hiện các đơn đã chấp nhận.
+            </p>
+            <form id="hostCarForm" class="market-form grouped-form">
+                <fieldset class="form-section">
+                    <legend><span>1</span>Thông tin xe<small>Hiển thị trên trang xe để khách chọn.</small></legend>
+                    <div class="form-fields">
+                        <label>Hãng xe<input name="brand" required placeholder="Ví dụ: Mazda" /></label>
+                        <label>Dòng xe<input name="model" required placeholder="Ví dụ: 3 1.5 Luxury" /></label>
+                        <label>Biển số<input name="licensePlate" required maxlength="32" placeholder="30G-868.61" /></label>
+                        <label>Năm sản xuất<input name="year" type="number" min="1990" max="2100" required /></label>
+                        <label>Số chỗ<input name="seats" type="number" min="2" max="9" required /></label>
+                        <label>Hộp số<select name="transmission"><option value="Automatic">Tự động</option><option value="Manual">Số sàn</option></select></label>
+                        <label>Nhiên liệu<select name="fuelType"><option value="Petrol">Xăng</option><option value="Diesel">Dầu</option><option value="Electric">Điện</option><option value="Hybrid">Hybrid</option></select></label>
+                        <label>Trạng thái<select name="status"><option value="Available">Cho thuê</option><option value="Maintenance">Bảo trì</option><option value="Unavailable">Ngừng nhận đơn</option></select></label>
+                    </div>
+                </fieldset>
+                <fieldset class="form-section">
+                    <legend><span>2</span>Nơi nhận xe<small>Địa chỉ chính xác chỉ gửi cho khách sau khi đơn được xác nhận.</small></legend>
+                    <div class="form-fields">
+                        <label>Thành phố<input name="city" required placeholder="Hà Nội" /></label>
+                        <label class="span-2">Nơi nhận xe<input name="rentalLocation" required placeholder="Số nhà, đường, quận" /></label>
+                    </div>
+                </fieldset>
+                <fieldset class="form-section">
+                    <legend><span>3</span>Giá &amp; điều kiện<small>Đơn vị: đồng. Bỏ trống giá cuối tuần nếu bằng ngày thường.</small></legend>
+                    <div class="form-fields">
+                        <label>Giá ngày thường<input name="pricePerDay" type="number" min="1" required /></label>
+                        <label>Giá cuối tuần<input name="weekendPrice" type="number" min="1" /></label>
+                        <label>Hình thức đặt cọc<select name="depositMethod"><option value="CashAtPickup">Cọc tiền mặt khi giao xe</option><option value="Motorbike">Cọc xe máy kèm giấy tờ</option><option value="None">Không cần đặt cọc</option></select></label>
+                        <label>Tiền cọc (nếu cọc tiền mặt)<input name="securityDeposit" type="number" min="0" value="0" /></label>
+                        <label>Giới hạn km/ngày<input name="dailyKmLimit" type="number" min="1" /></label>
+                        <label>Giá mỗi km vượt<input name="extraKmPrice" type="number" min="0" value="0" /></label>
+                        <label class="inline-check span-full"><input type="checkbox" name="instantBook" /> <span><strong>Cho phép đặt nhanh</strong> — khách đặt là đơn được xác nhận ngay, bạn không cần duyệt từng đơn</span></label>
+                        <label class="span-full">Điều kiện riêng<textarea name="policies" placeholder="Ví dụ: không hút thuốc, không chở thú cưng"></textarea></label>
+                    </div>
+                </fieldset>
+                <fieldset class="form-section">
+                    <legend><span>4</span>Ảnh &amp; mô tả<small>Ảnh đầu tiên là ảnh bìa. Nên có 4–8 ảnh rõ, đủ sáng.</small></legend>
+                    <div class="form-fields">
+                        <label class="span-full">Ảnh xe<input name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple /></label>
+                        <label class="span-full">Mô tả<textarea name="description" required placeholder="Tình trạng, màu xe, điểm nổi bật"></textarea></label>
+                        <label class="span-full">Tiện nghi (mỗi dòng một mục)<textarea name="amenities" placeholder="Camera lùi&#10;Bluetooth"></textarea></label>
+                    </div>
+                </fieldset>
+                <fieldset class="form-section">
+                    <legend><span>5</span>Giấy tờ xe<small>Chỉ sàn xem để kiểm duyệt, không hiển thị cho khách.</small></legend>
+                    <div class="form-fields form-fields--pairs">
+                        <label class="span-full">Ảnh đăng ký xe<input name="registration" type="file" accept="image/jpeg,image/png,image/webp" /></label>
+                        <label>Ảnh đăng kiểm<input name="inspection" type="file" accept="image/jpeg,image/png,image/webp" /></label>
+                        <label>Hạn đăng kiểm<input name="inspectionExpiresOn" type="date" required /></label>
+                        <label>Ảnh bảo hiểm<input name="insurance" type="file" accept="image/jpeg,image/png,image/webp" /></label>
+                        <label>Hạn bảo hiểm<input name="insuranceExpiresOn" type="date" required /></label>
+                    </div>
+                </fieldset>
+                <button>Gửi xe để kiểm duyệt</button>
+            </form>
+        </main>
+        <script src="./js/config.js?v=43"></script>
+        <script src="./js/common.js?v=43"></script>
+        <script src="./js/site.js?v=46"></script>
+        <script src="./js/enhance.js?v=43"></script>
+        <script src="./js/marketplace-api.js?v=43"></script>
+        <script>
+            renderMenu();
+            SiteMotion.start();
+        </script>
+        <script src="./js/host-car.js?v=44"></script>
+        <script src="./js/marketplace-shell.js?v=43"></script>
+    </body>
+</html>

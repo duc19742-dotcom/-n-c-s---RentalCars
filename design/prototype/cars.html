@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Thuê xe tự lái tại Hà Nội — Rental Cars</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="i-seat" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3" /><path d="M3 21v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2" /><path d="M16 4a3 3 0 0 1 0 6M21 21v-2a5 5 0 0 0-3.5-4.8" /></symbol>
+        <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round"><circle cx="5" cy="5" r="2" /><circle cx="12" cy="5" r="2" /><circle cx="19" cy="5" r="2" /><circle cx="5" cy="19" r="2" /><circle cx="12" cy="19" r="2" /><path d="M5 7v10M12 7v10M19 7v5H5" /></symbol>
+        <symbol id="i-fuel" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M4 10h10" /><path d="M14 8h2a2 2 0 0 1 2 2v6a1.5 1.5 0 0 0 3 0V8l-3-3" /></symbol>
+        <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></symbol>
+    </svg>
+
+    <header class="site-header solid">
+        <nav class="nav wrap" aria-label="Điều hướng chính">
+            <a class="brand" href="index.html" aria-label="Rental Cars, trang chủ">
+                <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                    <rect x="1.5" y="1.5" width="29" height="29" rx="4" stroke="currentColor" stroke-width="2" />
+                    <path d="M9 26 13.5 6M23 26 18.5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" /><path d="M16 25v-3.5M16 17.5v-3M16 10.5V8.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+                Rental Cars
+            </a>
+            <div class="nav-links">
+                <a href="cars.html" aria-current="page">Thuê xe</a>
+                <a href="index.html#chuyen-di">Cung đường</a>
+                <a href="index.html#gps">Hành trình GPS</a>
+                <a href="index.html#chu-xe">Cho thuê xe của bạn</a>
+            </div>
+            <div class="nav-right">
+                <a class="hide-sm" href="#">Đăng nhập</a>
+                <a class="btn btn-dark hide-sm" href="#">Đăng ký</a>
+                <button class="menu-toggle" type="button" aria-label="Mở menu" aria-expanded="false"><span></span><span></span></button>
+            </div>
+        </nav>
+    </header>
+
+    <main class="wrap">
+        <div class="list-head">
+            <div>
+                <h1 class="h2">Thuê xe tự lái<br />tại Hà Nội</h1>
+                <p class="muted" style="margin:8px 0 0">4 xe sẵn sàng cho ngày bạn chọn</p>
+            </div>
+            <form class="search compact" role="search">
+                <label><span>Nhận xe tại</span><select><option>Hà Nội</option><option>TP Hồ Chí Minh</option></select></label>
+                <label><span>Ngày nhận</span><input type="date" /></label>
+                <label><span>Ngày trả</span><input type="date" /></label>
+                <button class="btn btn-clay" type="button">Cập nhật</button>
+            </form>
+        </div>
+
+        <div class="filters" aria-label="Bộ lọc">
+            <div data-single style="display:contents">
+                <button class="chip" type="button" aria-pressed="true">Tất cả</button>
+                <button class="chip" type="button" aria-pressed="false">4–5 chỗ</button>
+                <button class="chip" type="button" aria-pressed="false">7 chỗ</button>
+            </div>
+            <span class="sep"></span>
+            <button class="chip" type="button" aria-pressed="false">Số tự động</button>
+            <button class="chip" type="button" aria-pressed="false">Xe điện</button>
+            <button class="chip" type="button" aria-pressed="false">Giao xe tận nơi</button>
+            <button class="chip" type="button" aria-pressed="false">Dưới 1 triệu/ngày</button>
+            <div class="sort">
+                <label>Sắp xếp
+                    <select><option>Phù hợp nhất</option><option>Giá thấp đến cao</option><option>Giá cao đến thấp</option><option>Mới nhất</option></select>
+                </label>
+                <div class="view-toggle" data-single>
+                    <button type="button" aria-pressed="true">Lưới</button>
+                    <button type="button" aria-pressed="false">Bản đồ</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="cars-grid">
+            <a class="car reveal" href="#">
+                <div class="car-media"><img src="img/car-mazda.jpg" alt="Mazda 3 màu xanh đậm" /><span class="plate">30G-868.61</span></div>
+                <div class="car-body">
+                    <div>
+                        <h2 class="h3">Mazda 3 1.5 Luxury · 2019</h2>
+                        <div class="car-meta">
+                            <span><svg><use href="#i-seat" /></svg>5 chỗ</span>
+                            <span><svg><use href="#i-gear" /></svg>Tự động</span>
+                            <span><svg><use href="#i-fuel" /></svg>Xăng</span>
+                            <span><svg><use href="#i-pin" /></svg>Hoàn Kiếm</span>
+                        </div>
+                    </div>
+                    <div class="car-price"><strong>850.000đ</strong><small>/ ngày · cuối tuần 950.000đ</small></div>
+                </div>
+                <div class="host-line"><span>Chủ xe <b>Xe An Hoàn Kiếm</b></span><span>Cọc 5.000.000đ</span></div>
+            </a>
+            <a class="car reveal" href="#">
+                <div class="car-media"><img src="img/car-geely.jpg" alt="Geely Coolray màu trắng nóc đen" /><span class="plate">30M-029.90</span></div>
+                <div class="car-body">
+                    <div>
+                        <h2 class="h3">Geely Coolray Flagship · 2022</h2>
+                        <div class="car-meta">
+                            <span><svg><use href="#i-seat" /></svg>5 chỗ</span>
+                            <span><svg><use href="#i-gear" /></svg>Tự động</span>
+                            <span><svg><use href="#i-fuel" /></svg>Xăng</span>
+                            <span><svg><use href="#i-pin" /></svg>Hoàn Kiếm</span>
+                        </div>
+                    </div>
+                    <div class="car-price"><strong>900.000đ</strong><small>/ ngày · cuối tuần 1.000.000đ</small></div>
+                </div>
+                <div class="host-line"><span>Chủ xe <b>Xe An Hoàn Kiếm</b></span><span>Cọc 5.000.000đ</span></div>
+            </a>
+            <a class="car reveal" href="#">
+                <div class="car-media"><img src="img/car-vinfast.jpg" alt="VinFast Lux A2.0 màu trắng" /><span class="plate">30K-166.03</span></div>
+                <div class="car-body">
+                    <div>
+                        <h2 class="h3">VinFast Lux A2.0 · 2020</h2>
+                        <div class="car-meta">
+                            <span><svg><use href="#i-seat" /></svg>5 chỗ</span>
+                            <span><svg><use href="#i-gear" /></svg>Tự động</span>
+                            <span><svg><use href="#i-fuel" /></svg>Xăng</span>
+                            <span><svg><use href="#i-pin" /></svg>Long Biên</span>
+                        </div>
+                    </div>
+                    <div class="car-price"><strong>1.100.000đ</strong><small>/ ngày · cuối tuần 1.250.000đ</small></div>
+                </div>
+                <div class="host-line"><span>Chủ xe <b>Bình Long Biên Car</b></span><span>Cọc 7.000.000đ</span></div>
+            </a>
+            <a class="car reveal" href="#">
+                <div class="car-media"><img src="img/car-ford.webp" alt="Ford Everest màu nâu" /><span class="plate">30H-555.77</span></div>
+                <div class="car-body">
+                    <div>
+                        <h2 class="h3">Ford Everest Titanium · 2023</h2>
+                        <div class="car-meta">
+                            <span><svg><use href="#i-seat" /></svg>7 chỗ</span>
+                            <span><svg><use href="#i-gear" /></svg>Tự động</span>
+                            <span><svg><use href="#i-fuel" /></svg>Dầu</span>
+                            <span><svg><use href="#i-pin" /></svg>Long Biên</span>
+                        </div>
+                    </div>
+                    <div class="car-price"><strong>1.600.000đ</strong><small>/ ngày · cuối tuần 1.800.000đ</small></div>
+                </div>
+                <div class="host-line"><span>Chủ xe <b>Bình Long Biên Car</b></span><span>Cọc 10.000.000đ</span></div>
+            </a>
+        </div>
+    </main>
+
+    <footer class="site-footer slim">
+        <div class="wrap">
+            <div class="footer-bottom" style="margin-top:0;padding-top:0;border-top:0">
+                <span>© 2026 Rental Cars. Bản mẫu thiết kế.</span>
+                <span><a href="index.html">Về trang chủ</a></span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>

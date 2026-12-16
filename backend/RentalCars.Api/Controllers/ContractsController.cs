@@ -31,7 +31,10 @@ namespace RentalCars.Api.Controllers
 
             if (contract == null)
             {
-                return NotFound(new { message = "Không tìm thấy hợp đồng" });
+                return NotFound(new
+                {
+                    message = "Không tìm thấy hợp đồng"
+                });
             }
 
             return Ok(contract);
@@ -44,7 +47,10 @@ namespace RentalCars.Api.Controllers
 
             if (!result.Success)
             {
-                return BadRequest(new { message = result.Message });
+                return BadRequest(new
+                {
+                    message = result.Message
+                });
             }
 
             return Ok(new

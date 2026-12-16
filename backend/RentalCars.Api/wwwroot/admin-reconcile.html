@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="vi">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Đối soát thanh toán - Rental Cars</title>
+        <link rel="stylesheet" href="./css/style.css?v=43" />
+        <link rel="icon" href="./media/favicon.svg" type="image/svg+xml" />
+        <link rel="stylesheet" href="./css/site.css?v=46" />
+        <link rel="stylesheet" href="./css/app.css?v=46" />
+    </head>
+    <body class="site app">
+        <main class="container container--wide">
+            <div id="mainMenu"></div>
+            <header class="host-head">
+                <div>
+                    <p class="eyebrow">Vận hành</p>
+                    <h1>Đối soát thanh toán</h1>
+                </div>
+            </header>
+            <p class="form-intro" id="reconcileIntro">
+                Mọi khoản tiền của các chuyến trên sàn ở một chỗ. Đối chiếu sao kê ngân hàng theo
+                <strong>nội dung chuyển</strong> rồi xác nhận hoặc từ chối.
+            </p>
+            <p id="marketMessage" role="status" aria-live="polite"></p>
+            <p class="trip-bank" id="reconcileBank"></p>
+            <div class="tl-tabs" id="reconcileTabs" role="tablist" aria-label="Lọc khoản tiền theo trạng thái"></div>
+            <section class="market-panel">
+                <div id="reconcileList"></div>
+            </section>
+            <section class="market-panel" id="unmatchedPanel" hidden>
+                <div class="dash-panel-head">
+                    <h2>Tiền về chưa khớp đơn</h2>
+                    <p class="dash-panel-note">Ngân hàng báo có tiền nhưng nội dung chuyển không khớp khoản nào (sai nội dung, đơn đã hủy…). Liên hệ người chuyển để hoàn hoặc ghi nhận thủ công.</p>
+                </div>
+                <div id="unmatchedList"></div>
+            </section>
+            <p class="host-note" id="legacyPayments"></p>
+        </main>
+        <script src="./js/config.js?v=43"></script>
+        <script src="./js/common.js?v=43"></script>
+        <script src="./js/site.js?v=46"></script>
+        <script src="./js/enhance.js?v=43"></script>
+        <script src="./js/marketplace-api.js?v=43"></script>
+        <script>
+            renderMenu();
+            SiteMotion.start();
+        </script>
+        <script src="./js/trip-actions.js?v=43"></script>
+        <script src="./js/trip-payments.js?v=43"></script>
+        <script src="./js/admin-reconcile.js?v=45"></script>
+        <script src="./js/marketplace-shell.js?v=43"></script>
+    </body>
+</html>

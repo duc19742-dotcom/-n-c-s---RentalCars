@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Fraunces:wght@600;700&display=swap");
+/* Font của giao diện mới nằm trong site.css (tự lưu trong dự án). */
 
 :root {
     --primary: #0f4c81;
@@ -3737,9 +3737,26 @@ button,
     background: #fff2d9;
 }
 
+.table-status--danger {
+    color: #bd403b;
+    background: #fff0ef;
+}
+
+.table-status--neutral {
+    color: #506273;
+    background: #edf3f6;
+}
+
 .table-actions {
     display: flex;
     gap: 5px;
+    white-space: nowrap;
+}
+
+.table-action-note {
+    color: #718294;
+    font-size: 11px;
+    font-weight: 600;
     white-space: nowrap;
 }
 

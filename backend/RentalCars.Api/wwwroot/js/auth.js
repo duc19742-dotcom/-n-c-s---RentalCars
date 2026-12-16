@@ -6,7 +6,7 @@ function showMessage(text, type) {
     message.className = `form-message form-message--${type}`;
 }
 
-loginForm.addEventListener("submit", async event => {
+loginForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     try {
         const response = await fetch(`${API_BASE_URL}/auth/login`, {
@@ -14,8 +14,8 @@ loginForm.addEventListener("submit", async event => {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
                 email: document.getElementById("email").value.trim(),
-                password: document.getElementById("password").value.trim()
-            })
+                password: document.getElementById("password").value.trim(),
+            }),
         });
         const result = await response.json().catch(() => ({}));
         if (!response.ok) {
@@ -25,7 +25,9 @@ loginForm.addEventListener("submit", async event => {
         localStorage.setItem("token", result.token);
         localStorage.setItem("user", JSON.stringify(result.user));
         showMessage("Đăng nhập thành công.", "success");
-        window.location.href = "./cars.html";
+        // Mỗi vai trò vào thẳng nơi làm việc chính của mình.
+        const home = { Admin: "./admin-dashboard.html", Employee: "./staff-today.html" }[result.user?.role] || "./cars.html";
+        window.location.href = home;
     } catch (error) {
         showMessage("Không thể kết nối đến máy chủ.", "error");
         console.error(error);

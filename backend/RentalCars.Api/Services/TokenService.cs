@@ -21,7 +21,8 @@ namespace RentalCars.Api.Services
                 new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
                 new Claim(ClaimTypes.Name, user.FullName),
                 new Claim(ClaimTypes.Email, user.Email),
-                new Claim(ClaimTypes.Role, user.Role)
+                new Claim(ClaimTypes.Role, user.Role),
+                new Claim("token_version", user.TokenVersion.ToString())
             };
 
             var key = new SymmetricSecurityKey(
@@ -34,7 +35,7 @@ namespace RentalCars.Api.Services
                 audience: _configuration["Jwt:Audience"],
                 claims: claims,
                 expires: DateTime.UtcNow.AddHours(2),
-                signingCredentials : credentials
+                signingCredentials: credentials
             );
             return new JwtSecurityTokenHandler().WriteToken(tokenDescriptor);
         }

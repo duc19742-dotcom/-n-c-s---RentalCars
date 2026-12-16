@@ -6,7 +6,7 @@ function showMessage(text, type) {
     message.className = `form-message form-message--${type}`;
 }
 
-registerForm.addEventListener("submit", async event => {
+registerForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     try {
         const response = await fetch(`${API_BASE_URL}/auth/register`, {
@@ -15,8 +15,8 @@ registerForm.addEventListener("submit", async event => {
             body: JSON.stringify({
                 fullName: document.getElementById("fullname").value.trim(),
                 email: document.getElementById("email").value.trim(),
-                password: document.getElementById("password").value.trim()
-            })
+                password: document.getElementById("password").value.trim(),
+            }),
         });
         const result = await response.json().catch(() => ({}));
         if (!response.ok) {
@@ -25,7 +25,9 @@ registerForm.addEventListener("submit", async event => {
         }
         showMessage("Đăng ký thành công. Đang chuyển tới trang đăng nhập...", "success");
         registerForm.reset();
-        setTimeout(() => { window.location.href = "./index.html"; }, 1200);
+        setTimeout(() => {
+            window.location.href = "./login.html";
+        }, 1200);
     } catch (error) {
         showMessage("Không thể kết nối đến máy chủ.", "error");
         console.error(error);

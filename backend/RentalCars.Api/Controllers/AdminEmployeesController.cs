@@ -31,7 +31,10 @@ namespace RentalCars.Api.Controllers
 
             if (!result.Success)
             {
-                return BadRequest(new { message = result.Message });
+                return BadRequest(new
+                {
+                    message = result.Message
+                });
             }
 
             return Ok(new
@@ -48,10 +51,16 @@ namespace RentalCars.Api.Controllers
 
             if (!result.Success)
             {
-                return BadRequest(new { message = result.Message });
+                return BadRequest(new
+                {
+                    message = result.Message
+                });
             }
 
-            return Ok(new { message = result.Message });
+            return Ok(new
+            {
+                message = result.Message
+            });
         }
     }
 }

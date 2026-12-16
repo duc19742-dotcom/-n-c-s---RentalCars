@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="vi">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>Thu nhập & quyết toán - Rental Cars</title>
+        <link rel="stylesheet" href="./css/style.css?v=43" />
+        <link rel="stylesheet" href="./css/marketplace.css?v=43" />
+        <link rel="icon" href="./media/favicon.svg" type="image/svg+xml" />
+        <link rel="stylesheet" href="./css/site.css?v=46" />
+        <link rel="stylesheet" href="./css/app.css?v=46" />
+    </head>
+    <body class="site app">
+        <main class="container container--wide">
+            <div id="mainMenu"></div>
+            <header class="host-head">
+                <div>
+                    <p class="eyebrow">Chủ xe</p>
+                    <h1>Thu nhập</h1>
+                </div>
+            </header>
+            <p id="marketMessage" role="status" aria-live="polite"></p>
+            <p class="form-intro">
+                Chỉ tính khoản đã quyết toán. Khoản chờ chi chưa phải tiền đã chuyển; tiền bảo đảm của khách không thuộc thu nhập chủ xe.
+            </p>
+            <div class="tl-tabs" id="earningTabs" role="tablist" aria-label="Thu nhập">
+                <button type="button" role="tab" data-tab="summary" aria-selected="true">Tổng hợp theo xe</button
+                ><button type="button" role="tab" data-tab="payouts" aria-selected="false">Quyết toán từng chuyến</button>
+            </div>
+            <section data-panel="summary"><div id="revenueReport"></div></section>
+            <section data-panel="payouts" hidden><div id="payoutList"></div></section>
+        </main>
+        <script src="./js/config.js?v=43"></script>
+        <script src="./js/common.js?v=43"></script>
+        <script src="./js/site.js?v=46"></script>
+        <script src="./js/enhance.js?v=43"></script>
+        <script src="./js/marketplace-api.js?v=43"></script>
+        <script>
+            renderMenu();
+            SiteMotion.start();
+        </script>
+        <script src="./js/host-reports.js?v=43"></script>
+        <script src="./js/host-payouts.js?v=43"></script>
+        <script src="./js/marketplace-shell.js?v=43"></script>
+    </body>
+</html>

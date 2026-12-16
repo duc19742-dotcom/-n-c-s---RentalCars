@@ -13,6 +13,19 @@ namespace RentalCars.Api.Services
             _configuration = configuration;
         }
 
+        public async Task SendNotificationEmailAsync(string email, string subject, string body)
+        {
+            using var message = new MailMessage();
+            message.From = new MailAddress(_configuration["EmailSettings:SenderEmail"]!, _configuration["EmailSettings:SenderName"]);
+            message.To.Add(email);
+            message.Subject = subject;
+            message.Body = body;
+            using var client = new SmtpClient(_configuration["EmailSettings:SmtpServer"], int.Parse(_configuration["EmailSettings:Port"] ?? "587"));
+            client.Credentials = new NetworkCredential(_configuration["EmailSettings:Username"], _configuration["EmailSettings:Password"]);
+            client.EnableSsl = true;
+            client.Timeout = 30000;
+            await client.SendMailAsync(message);
+        }
         public async Task SendOtpEmailAsync(string toEmail, string otpCode)
         {
             var smtpServer = _configuration["EmailSettings:SmtpServer"];
@@ -32,7 +45,7 @@ namespace RentalCars.Api.Services
             smtpClient.Credentials = new NetworkCredential(username, password);
             smtpClient.EnableSsl = true;
 
-            await smtpClient.SendMailAsync(message);           
+            await smtpClient.SendMailAsync(message);
         }
         public async Task SendContractEmailAsync(
             string toEmail,
@@ -94,7 +107,7 @@ namespace RentalCars.Api.Services
                         <hr style="border:none;border-top:1px solid #e2e8f0;margin:22px 0;">
 
                         <h2 style="font-size:18px;">Thông tin thanh toán</h2>
-                        <p><strong>Đơn giá:</strong> {booking.Car.PricePerDay:N0} VND/ngày</p>
+                        <p><strong>Đơn giá:</strong> {((booking.TotalPrice - booking.DeliveryFee) / Math.Max(1, rentalDays)):N0} VND/ngày</p>
                         <p><strong>Phí giao xe:</strong> {booking.DeliveryFee:N0} VND</p>
                         <p><strong>Tổng tiền đã thanh toán:</strong> {payment.Amount:N0} VND</p>
                         <p><strong>Mã giao dịch:</strong> {payment.TransactionCode}</p>
@@ -120,6 +133,6 @@ namespace RentalCars.Api.Services
             await smtpClient.SendMailAsync(message);
         }
 
-        
+
     }
 }

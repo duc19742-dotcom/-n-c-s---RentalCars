@@ -1,69 +1,101 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Danh sách xe - Rental Cars</title>
-    <link rel="stylesheet" href="./css/style.css?v=27">
-</head>
-<body class="app-body">
-    <div class="container container--wide cars-page">
-        <div class="links" id="mainMenu"></div>
-        <section class="hero hero--cars">
-            <div class="hero__content">
-                <p class="eyebrow">Đội xe Rental Cars</p>
-                <h1>Chọn chiếc xe phù hợp cho chuyến đi của bạn</h1>
-                <p class="hero__text">So sánh giá thuê theo ngày, địa điểm nhận xe và các dòng xe nổi bật. Mỗi lựa chọn đều có thông tin rõ ràng trước khi bạn quyết định.</p>
-                <div class="home-hero__actions">
-                    <a href="#carList" class="action-link action-link--primary">Xem xe đang có</a>
-                    <a href="./my-bookings.html" class="action-link">Chuyến của tôi</a>
-                </div>
-            </div>
-            <div class="hero__panel">
-                <div class="hero-stat"><span class="hero-stat__label">Đặt xe nhanh</span><strong class="hero-stat__value">Chọn lịch thuê chỉ trong vài phút</strong></div>
-                <div class="hero-stat"><span class="hero-stat__label">Linh hoạt</span><strong class="hero-stat__value">Xe đô thị nhỏ gọn đến SUV gia đình</strong></div>
-                <div class="hero-stat"><span class="hero-stat__label">Minh bạch</span><strong class="hero-stat__value">Biết giá và nơi nhận xe ngay từ đầu</strong></div>
-            </div>
-        </section>
-        <section class="car-search-panel" aria-label="Tìm kiếm xe">
-            <div class="car-search-panel__content">
-                <p class="section-heading__eyebrow">Tìm kiếm nhanh</p>
-                <h2>Tìm chiếc xe phù hợp với bạn</h2>
-                <p class="car-search-panel__text">
-                    Tìm theo tên xe, hãng xe, biển số hoặc địa điểm nhận xe.
-                </p>
-            </div>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Thuê xe tự lái — Rental Cars</title>
+        <meta name="description" content="Lọc xe theo ngày nhận, số chỗ, hộp số và khu vực. Xem giá từng ngày và đặt xe trong vài phút." />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Rental Cars" />
+        <meta property="og:title" content="Tìm xe tự lái — Rental Cars" />
+        <meta property="og:description" content="Lọc xe theo ngày nhận, số chỗ, hộp số và khu vực. Xem giá từng ngày và đặt xe trong vài phút." />
+        <meta property="og:image" content="/media/hero.webp" />
+        <meta property="og:locale" content="vi_VN" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="theme-color" content="#15171a" />
+        <link rel="icon" href="./media/favicon.svg" type="image/svg+xml" />
+        <link rel="stylesheet" href="./css/site.css?v=46" />
+        <script>
+            if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("motion");
+        </script>
+    </head>
+    <body class="site">
+        <div id="mainMenu"></div>
 
-            <div class="car-search-box">
-                <input
-                    id="carSearchInput"
-                    type="search"
-                    placeholder="Nhập tên xe, hãng xe, biển số..."
-                    autocomplete="off">
-                <button id="clearSearchBtn" type="button" class="car-search-clear" hidden>
-                    Xóa
-                </button>
+        <main class="has-header">
+            <div class="wrap">
+                <form id="marketSearchForm" action="./cars.html" method="get" role="search">
+                    <div class="list-head">
+                        <div>
+                            <h1 class="h2" data-split>Thuê xe tự lái</h1>
+                            <p class="muted" id="carCount" style="margin: 8px 0 0">Đang tìm xe phù hợp…</p>
+                        </div>
+                        <div class="search compact">
+                            <label><span>Nhận xe tại</span><input name="city" list="cityOptions" placeholder="Mọi thành phố" /></label>
+                            <label><span>Nhận xe</span><input name="startDate" type="datetime-local" /></label>
+                            <label><span>Trả xe</span><input name="endDate" type="datetime-local" /></label>
+                            <button class="btn btn-clay" type="submit">Tìm xe</button>
+                        </div>
+                        <datalist id="cityOptions">
+                            <option value="Hà Nội"></option>
+                            <option value="TP Hồ Chí Minh"></option>
+                            <option value="Đà Nẵng"></option>
+                        </datalist>
+                    </div>
+
+                    <div class="filters" aria-label="Bộ lọc nhanh">
+                        <input type="hidden" name="seats" />
+                        <input type="hidden" name="transmission" />
+                        <input type="hidden" name="fuelType" />
+                        <input type="hidden" name="instantBook" />
+                        <button class="chip" type="button" data-filter="instantBook" data-value="true" title="Đơn được xác nhận ngay, không chờ chủ xe duyệt">⚡ Đặt nhanh</button>
+                        <span class="sep"></span>
+                        <button class="chip" type="button" data-filter="seats" data-value="">Tất cả</button>
+                        <button class="chip" type="button" data-filter="seats" data-value="4">4 chỗ</button>
+                        <button class="chip" type="button" data-filter="seats" data-value="5">5 chỗ</button>
+                        <button class="chip" type="button" data-filter="seats" data-value="7">7 chỗ</button>
+                        <span class="sep"></span>
+                        <button class="chip" type="button" data-filter="transmission" data-value="Automatic">Số tự động</button>
+                        <button class="chip" type="button" data-filter="transmission" data-value="Manual">Số sàn</button>
+                        <span class="sep"></span>
+                        <button class="chip" type="button" data-filter="fuelType" data-value="Electric">Xe điện</button>
+                        <button class="chip" type="button" data-filter="fuelType" data-value="Diesel">Máy dầu</button>
+                        <details class="more-filters">
+                            <summary>Bộ lọc khác</summary>
+                            <div class="more-panel">
+                                <label class="field">Tên xe, hãng xe<input name="keyword" placeholder="Ví dụ: Mazda" /></label>
+                                <div class="two">
+                                    <label class="field">Giá từ (đ/ngày)<input name="minPrice" type="number" min="0" step="50000" /></label>
+                                    <label class="field">Giá đến (đ/ngày)<input name="maxPrice" type="number" min="0" step="50000" /></label>
+                                </div>
+                                <div class="two">
+                                    <a class="btn btn-ghost" href="./cars.html">Xóa bộ lọc</a>
+                                    <button class="btn btn-dark" type="submit">Áp dụng</button>
+                                </div>
+                            </div>
+                        </details>
+                    </div>
+                </form>
+
+                <p id="marketMessage" role="status"></p>
+                <div id="carList" class="cars-grid" aria-live="polite"></div>
+                <div id="searchPagination" class="pager"></div>
             </div>
-        </section>
-        <section class="filter-bar" aria-label="Ưu điểm">
-            <div class="filter-chip">Sẵn sàng đặt</div>
-            <div class="filter-chip">Giá tốt</div>
-            <div class="filter-chip">5 - 7 chỗ</div>
-            <div class="filter-chip">Số tự động</div>
-            <div class="filter-chip">Nhận xe linh hoạt</div>
-        </section>
-        <section class="section-heading">
-            <div>
-                <p class="section-heading__eyebrow">Danh sách nổi bật</p>
-                <h2>Những chiếc xe đáng xem hôm nay</h2>
-            </div>
-            <p class="section-heading__meta" id="carCount">Đang tải dữ liệu...</p>
-        </section>
-        <div id="carList" class="car-grid"></div>
-    </div>
-    <script src="./js/config.js?v=25"></script>
-    <script src="./js/common.js?v=26"></script>
-    <script src="./js/cars.js?v=24"></script>
-    <script>renderMenu();</script>
-</body>
+        </main>
+
+        <script src="./js/config.js?v=43"></script>
+        <script src="./js/common.js?v=43"></script>
+        <script src="./js/marketplace-api.js?v=43"></script>
+        <script src="./vendor/gsap.min.js"></script>
+        <script src="./vendor/ScrollTrigger.min.js"></script>
+        <script src="./vendor/lenis.min.js"></script>
+        <script src="./js/site.js?v=46"></script>
+        <script src="./js/enhance.js?v=43"></script>
+        <script src="./js/cars.js?v=45"></script>
+        <script>
+            renderMenu();
+            SiteMotion.start();
+        </script>
+        <script src="./js/marketplace-shell.js?v=43"></script>
+    </body>
 </html>

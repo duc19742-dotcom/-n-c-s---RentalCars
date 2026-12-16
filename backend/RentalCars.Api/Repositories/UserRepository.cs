@@ -11,10 +11,10 @@ namespace RentalCars.Api.Repositories
         {
             _context = context;
         }
-        
+
         public async Task<User?> GetByEmailAsync(string email)
         {
-            return await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
+            return await _context.Users.FirstOrDefaultAsync(u => u.Email == email.Trim().ToLower());
         }
 
         public async Task<User> AddAsync(User user)
@@ -44,6 +44,8 @@ namespace RentalCars.Api.Repositories
 
         public async Task DeleteAsync(User user)
         {
+            if (await _context.Bookings.AnyAsync(b => b.UserId == user.Id))
+                throw new RentalCars.Api.Services.BusinessRuleException("Không thể xóa tài khoản đã có lịch sử thuê xe");
             _context.Users.Remove(user);
             await _context.SaveChangesAsync();
         }

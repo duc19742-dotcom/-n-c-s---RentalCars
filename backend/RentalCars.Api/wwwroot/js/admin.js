@@ -14,7 +14,7 @@ function getToken() {
 }
 
 function formatMoney(value) {
-    return Number(value).toLocaleString("vi-VN");
+    return formatVnd(value);
 }
 
 function encodeValue(value) {
@@ -30,12 +30,16 @@ function renderImagePreviews(imageUrls) {
         return;
     }
 
-    imagePreviewList.innerHTML = imageUrls.map((url, index) => `
+    imagePreviewList.innerHTML = imageUrls
+        .map(
+            (url, index) => `
         <div class="admin-image-item">
-            <img src="${url}" alt="Ảnh xe ${index + 1}">
-            ${index === 0 ? '<span>Ảnh đại diện</span>' : ''}
+            <img src="${safeImageUrl(url)}" alt="Ảnh xe ${index + 1}">
+            ${index === 0 ? "<span>Ảnh đại diện</span>" : ""}
         </div>
-    `).join("");
+    `,
+        )
+        .join("");
 }
 
 function resetForm() {
@@ -49,18 +53,19 @@ function resetForm() {
     renderImagePreviews(existingImageUrls);
 
     submitButton.textContent = "Tạo xe";
+    cancelEditButton.hidden = true;
 }
 
 async function uploadImage(file, token) {
     const formData = new FormData();
-    formData.append("file", file);
+    formData.append("file", await shrinkImage(file));
 
     const response = await fetch(`${API_BASE_URL}/uploads`, {
         method: "POST",
         headers: {
-            "Authorization": `Bearer ${token}`
+            Authorization: `Bearer ${token}`,
         },
-        body: formData
+        body: formData,
     });
 
     let result = {};
@@ -84,7 +89,7 @@ document.getElementById("imageFile").addEventListener("change", function (event)
         return;
     }
 
-    const previewUrls = files.map(file => URL.createObjectURL(file));
+    const previewUrls = files.map((file) => URL.createObjectURL(file));
     renderImagePreviews(previewUrls);
 });
 
@@ -109,24 +114,28 @@ async function loadAdminCars() {
                     <tr><th>STT</th><th>Xe</th><th>Biển số</th><th>Giá thuê/ngày</th><th>Địa điểm nhận</th><th>Trạng thái</th><th>Thao tác</th></tr>
                 </thead>
                 <tbody>
-                    ${cars.map((car, index) => `
+                    ${cars
+                        .map(
+                            (car, index) => `
                         <tr>
                             <td>${index + 1}</td>
                             <td>
                                 <div class="car-cell">
-                                    <img src="${car.imageUrl || "https://placehold.co/100x70/eef3f8/1f2937?text=Car"}" alt="${car.model}">
-                                    <div><strong>${car.brand} ${car.model}</strong><small>Mã xe #${car.id}</small></div>
+                                    <img src="${safeImageUrl(car.imageUrl) || "./images/car-placeholder.svg"}" alt="${escapeText(car.model)}">
+                                    <div><strong>${escapeText(car.brand)} ${escapeText(car.model)}</strong><small>Mã xe #${car.id}</small></div>
                                 </div>
                             </td>
-                            <td>${car.licensePlate || "Chưa cập nhật"}</td>
-                            <td class="money-cell">${formatMoney(car.pricePerDay)} VND</td>
-                            <td>${car.rentalLocation || "Chưa cập nhật"}</td>
-                            <td><span class="table-status ${String(car.status).toLowerCase() === "available" ? "table-status--success" : "table-status--warning"}">${car.status}</span></td>
+                            <td>${escapeText(car.licensePlate) || "Chưa cập nhật"}</td>
+                            <td class="money-cell">${formatMoney(car.pricePerDay)}</td>
+                            <td>${escapeText(car.rentalLocation) || "Chưa cập nhật"}</td>
+                            <td><span class="table-status ${String(car.status).toLowerCase() === "available" ? "table-status--success" : "table-status--warning"}">${escapeText(({ Available: "Sẵn sàng", Maintenance: "Bảo trì", Unavailable: "Ngừng cho thuê" })[car.status] || car.status)}</span></td>
                             <td class="table-actions">
                                 <button type="button" class="table-action" onclick="editCar(${car.id})">Sửa</button>
                                 <button type="button" class="table-action table-action--danger" onclick="deleteCar(${car.id})">Xóa</button>
                             </td>
-                        </tr>`).join("")}
+                        </tr>`,
+                        )
+                        .join("")}
                 </tbody>
             </table>
         </div>`;
@@ -160,18 +169,17 @@ window.editCar = async function (id) {
         document.getElementById("rentalLocation").value = car.rentalLocation || "";
 
         existingImageUrls = car.images?.length
-            ? car.images
-                .sort((a, b) => a.sortOrder - b.sortOrder)
-                .map(image => image.imageUrl)
+            ? car.images.sort((a, b) => a.sortOrder - b.sortOrder).map((image) => image.imageUrl)
             : car.imageUrl
-                ? [car.imageUrl]
-                : [];
+              ? [car.imageUrl]
+              : [];
 
         document.getElementById("imageUrl").value = existingImageUrls[0] || "";
         document.getElementById("imageFile").value = "";
         renderImagePreviews(existingImageUrls);
 
         submitButton.textContent = "Cập nhật xe";
+        cancelEditButton.hidden = false;
         message.textContent = `Đang chỉnh sửa xe #${id}`;
         message.style.color = "blue";
     } catch (error) {
@@ -190,7 +198,7 @@ window.deleteCar = async function (id) {
         return;
     }
 
-    const confirmed = confirm(`Bạn có muốn xóa xe #${id} không?`);
+    const confirmed = await UI.confirm(`Xe #${id} sẽ bị xóa khỏi danh sách cho thuê.`, { title: "Xóa xe", okText: "Xóa xe", danger: true });
 
     if (!confirmed) {
         return;
@@ -200,8 +208,8 @@ window.deleteCar = async function (id) {
         const response = await fetch(`${API_BASE_URL}/cars/${id}`, {
             method: "DELETE",
             headers: {
-                "Authorization": `Bearer ${token}`
-            }
+                Authorization: `Bearer ${token}`,
+            },
         });
 
         let result = {};
@@ -243,44 +251,44 @@ createCarForm.addEventListener("submit", async function (event) {
     const id = carIdInput.value;
 
     try {
-const imageFileInput = document.getElementById("imageFile");
-let imageUrls = [...existingImageUrls];
+        const imageFileInput = document.getElementById("imageFile");
+        let imageUrls = [...existingImageUrls];
 
-if (imageFileInput.files.length > 0) {
-    imageUrls = [];
+        if (imageFileInput.files.length > 0) {
+            imageUrls = [];
 
-    for (const file of imageFileInput.files) {
-        const uploadedUrl = await uploadImage(file, token);
-        imageUrls.push(uploadedUrl);
-    }
-}
+            for (const file of imageFileInput.files) {
+                const uploadedUrl = await uploadImage(file, token);
+                imageUrls.push(uploadedUrl);
+            }
+        }
 
-if (!id && imageUrls.length === 0) {
-    message.textContent = "Vui lòng chọn ít nhất một ảnh xe";
-    message.style.color = "red";
-    return;
-}
+        if (!id && imageUrls.length === 0) {
+            message.textContent = "Vui lòng chọn ít nhất một ảnh xe";
+            message.style.color = "red";
+            return;
+        }
 
-if (id && imageUrls.length === 0) {
-    message.textContent = "Xe cần có ít nhất một ảnh.";
-    message.style.color = "red";
-    return;
-}
+        if (id && imageUrls.length === 0) {
+            message.textContent = "Xe cần có ít nhất một ảnh.";
+            message.style.color = "red";
+            return;
+        }
 
-    const carData = {
-        brand: document.getElementById("brand").value.trim(),
-        model: document.getElementById("model").value.trim(),
-        licensePlate: document.getElementById("licensePlate").value.trim(),
-        pricePerDay: Number(document.getElementById("pricePerDay").value),
-        status: document.getElementById("status").value.trim(),
-        imageUrl: imageUrls[0],
-        imageUrls: imageUrls,
-        characteristics: document.getElementById("characteristics").value.trim(),
-        description: document.getElementById("description").value.trim(),
-        amenities: document.getElementById("amenities").value.trim(),
-        policies: document.getElementById("policies").value.trim(),
-        rentalLocation: document.getElementById("rentalLocation").value.trim()
-    };
+        const carData = {
+            brand: document.getElementById("brand").value.trim(),
+            model: document.getElementById("model").value.trim(),
+            licensePlate: document.getElementById("licensePlate").value.trim(),
+            pricePerDay: Number(document.getElementById("pricePerDay").value),
+            status: document.getElementById("status").value.trim(),
+            imageUrl: imageUrls[0],
+            imageUrls: imageUrls,
+            characteristics: document.getElementById("characteristics").value.trim(),
+            description: document.getElementById("description").value.trim(),
+            amenities: document.getElementById("amenities").value.trim(),
+            policies: document.getElementById("policies").value.trim(),
+            rentalLocation: document.getElementById("rentalLocation").value.trim(),
+        };
 
         const isEditMode = id !== "";
         const url = isEditMode ? `${API_BASE_URL}/cars/${id}` : `${API_BASE_URL}/cars`;
@@ -290,9 +298,9 @@ if (id && imageUrls.length === 0) {
             method: method,
             headers: {
                 "Content-Type": "application/json",
-                "Authorization": `Bearer ${token}`
+                Authorization: `Bearer ${token}`,
             },
-            body: JSON.stringify(carData)
+            body: JSON.stringify(carData),
         });
 
         let result = {};
@@ -347,7 +355,7 @@ removeImageButton.addEventListener("click", async function () {
         return;
     }
 
-    const confirmed = confirm("Bạn có muốn xóa ảnh hiện tại không?");
+    const confirmed = await UI.confirm("Ảnh hiện tại của xe sẽ bị xóa.", { title: "Xóa ảnh", okText: "Xóa ảnh", danger: true });
 
     if (!confirmed) {
         return;
@@ -357,8 +365,8 @@ removeImageButton.addEventListener("click", async function () {
         const response = await fetch(`${API_BASE_URL}/cars/${id}/image`, {
             method: "DELETE",
             headers: {
-                "Authorization": `Bearer ${token}`
-            }
+                Authorization: `Bearer ${token}`,
+            },
         });
 
         let result = {};

@@ -31,7 +31,7 @@ namespace RentalCars.Api.Services
             var user = new User
             {
                 FullName = registerDto.FullName,
-                Email = registerDto.Email,
+                Email = registerDto.Email.Trim().ToLowerInvariant(),
                 PasswordHash = BCrypt.Net.BCrypt.HashPassword(registerDto.Password),
                 Role = "User"
             };
@@ -48,6 +48,8 @@ namespace RentalCars.Api.Services
                 return (false, "Invalid email or password", null, null);
             }
 
+            if (!user.IsActive)
+                return (false, "Tài khoản hiện không được phép đăng nhập", null, null);
             var isPasswordValid = BCrypt.Net.BCrypt.Verify(loginDto.Password, user.PasswordHash);
             if (!isPasswordValid)
             {
@@ -85,12 +87,13 @@ namespace RentalCars.Api.Services
                 return (false, "Mật khẩu mới không được trùng với mật khẩu hiện tại");
             }
 
+            user.TokenVersion++;
             user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(changePasswordDto.NewPassword);
 
             await _userRepository.UpdateAsync(user); //luu vao database
 
             return (true, "Đổi mật khẩu thành công");
-            }
+        }
 
         public async Task<(bool Success, string Message)> SendForgotPasswordOtpAsync(SendForgotPasswordOtpDto dto)
         {
@@ -98,20 +101,21 @@ namespace RentalCars.Api.Services
 
             if (user == null)
             {
-                return (false, "Không tìm thấy người dùng với email này");
+                return (false, "Không thể xử lý yêu cầu. Vui lòng kiểm tra email và thông tin xác thực");
             }
 
-            var otpCode = new Random().Next(100000, 999999).ToString();
+            var otpCode = System.Security.Cryptography.RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
 
             var otp = new PasswordResetOtp
             {
-                Email = dto.Email,
-                OtpCode = otpCode,
+                Email = dto.Email.Trim().ToLowerInvariant(),
+                OtpCode = BCrypt.Net.BCrypt.HashPassword(otpCode),
                 ExpireAt = DateTime.UtcNow.AddMinutes(5),
                 IsUsed = false
             };
-            
-            await _passwordResetOtpRepository.AddAsync(otp);
+
+            if (!await _passwordResetOtpRepository.AddAsync(otp))
+                return (false, "Vui lòng chờ ít nhất 60 giây trước khi gửi lại OTP");
             await _emailService.SendOtpEmailAsync(dto.Email, otpCode);
 
             return (true, "Mã OTP đã được gửi đến email của bạn");
@@ -123,7 +127,7 @@ namespace RentalCars.Api.Services
 
             if (user == null)
             {
-                return (false, "Không tìm thấy người dùng với email này");
+                return (false, "Không thể xử lý yêu cầu. Vui lòng kiểm tra email và thông tin xác thực");
             }
 
             if (dto.NewPassword != dto.ConfirmPassword)
@@ -131,19 +135,12 @@ namespace RentalCars.Api.Services
                 return (false, "Mật khẩu mới và mật khẩu xác nhận không khớp");
             }
 
-            var otp = await _passwordResetOtpRepository.GetLatestValidOtpAsync(dto.Email, dto.OtpCode);
-
-            if (otp == null)
-            {
-                return (false, "Mã OTP không hợp lệ hoặc đã hết hạn");
-            }
-
-            user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.NewPassword);
-
-            await _userRepository.UpdateAsync(user);
-            await _passwordResetOtpRepository.MarkAsUsedAsync(otp);
+            var reset = await _passwordResetOtpRepository.ResetPasswordAsync(
+                dto.Email, dto.OtpCode, BCrypt.Net.BCrypt.HashPassword(dto.NewPassword));
+            if (!reset)
+                return (false, "Mã OTP không hợp lệ, hết hạn hoặc vượt quá số lần thử");
 
             return (true, "Đổi mật khẩu thành công");
         }
-        }
     }
+}

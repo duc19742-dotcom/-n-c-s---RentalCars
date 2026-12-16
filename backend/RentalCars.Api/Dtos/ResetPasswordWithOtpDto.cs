@@ -6,9 +6,11 @@ namespace RentalCars.Api.Dtos
     {
         [Required]
         [EmailAddress]
+        [StringLength(254)]
         public string Email { get; set; } = string.Empty;
 
         [Required]
+        [RegularExpression(@"^\d{6}$")]
         public string OtpCode { get; set; } = string.Empty;
 
         [Required]
@@ -17,6 +19,6 @@ namespace RentalCars.Api.Dtos
 
         [Required]
         public string ConfirmPassword { get; set; } = string.Empty;
-    
+
     }
 }

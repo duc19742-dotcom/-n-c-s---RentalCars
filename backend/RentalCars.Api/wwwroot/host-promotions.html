@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="vi">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>Ưu đãi chủ xe</title>
+        <link rel="stylesheet" href="./css/style.css?v=43" />
+        <link rel="stylesheet" href="./css/marketplace.css?v=43" />
+        <link rel="icon" href="./media/favicon.svg" type="image/svg+xml" />
+        <link rel="stylesheet" href="./css/site.css?v=46" />
+        <link rel="stylesheet" href="./css/app.css?v=46" />
+    </head>
+    <body class="site app">
+        <main class="container container--wide">
+            <div id="mainMenu"></div>
+            <h1>Ưu đãi do chủ xe tài trợ</h1>
+            <p id="marketMessage" role="status"></p>
+            <p>Mã chỉ áp dụng cho xe của bạn. Khoản giảm được trừ vào tiền thuê trước khi tính hoa hồng.</p>
+            <form id="promotionForm" class="market-form market-panel">
+                <label>Mã ưu đãi<input name="code" pattern="[A-Z0-9]{4,24}" required /></label
+                ><label>Phần trăm giảm<input name="percent" type="number" min="1" max="50" required /></label
+                ><label>Giảm tối đa<input name="maximumDiscount" type="number" min="1" required /></label
+                ><label>Số lượt<input name="maxUses" type="number" min="1" max="10000" required /></label
+                ><label>Hết hạn (giờ Việt Nam)<input name="expiresAt" type="datetime-local" required /></label
+                ><button>Tạo mã ưu đãi</button>
+            </form>
+            <div id="promotionList"></div>
+        </main>
+        <script src="./js/config.js?v=43"></script>
+        <script src="./js/common.js?v=43"></script>
+        <script src="./js/site.js?v=46"></script>
+        <script src="./js/enhance.js?v=43"></script>
+        <script src="./js/marketplace-api.js?v=43"></script>
+        <script>
+            renderMenu();
+            SiteMotion.start();
+        </script>
+        <script src="./js/host-promotions.js?v=43"></script>
+        <script src="./js/marketplace-shell.js?v=43"></script>
+    </body>
+</html>

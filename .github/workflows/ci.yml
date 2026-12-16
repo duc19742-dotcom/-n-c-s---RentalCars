@@ -1,0 +1,23 @@
+name: Verify Rental Cars
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: dotnet test Rentalcars.slnx --configuration Release
+        env:
+          Jwt__Key: TEST_ONLY_KEY_64_CHARACTERS_ABCDEFGHIJKLMNOPQRSTUVWXYZ_0123456789
+          Jwt__Issuer: Tests
+          Jwt__Audience: Tests
+      - run: npm ci
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser

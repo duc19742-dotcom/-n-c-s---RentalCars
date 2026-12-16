@@ -13,7 +13,7 @@ function formatDate(dateValue) {
     }
 
     const date = new Date(dateValue);
-    return date.toLocaleString("vi-VN");
+    return formatDateTime(date);
 }
 
 function escapeHtml(value) {
@@ -38,8 +38,8 @@ async function loadHandoverReports() {
         const response = await fetch(`${API_BASE_URL}/handoverreports`, {
             method: "GET",
             headers: {
-                "Authorization": `Bearer ${token}`
-            }
+                Authorization: `Bearer ${token}`,
+            },
         });
 
         let reports = [];
@@ -73,12 +73,14 @@ async function loadHandoverReports() {
             return;
         }
 
-        handoverCount.textContent = `${reports.length} biên bản`;
+        handoverCount.textContent = `${(printableReports = reports).length} biên bản`;
 
         handoverList.innerHTML = `<div class="data-table-shell">
             <table class="data-table">
-                <thead><tr><th>Biên bản</th><th>Booking</th><th>Khách hàng</th><th>Xe</th><th>Nhiên liệu</th><th>Tình trạng xe</th><th>Ngày tạo</th><th>Trạng thái</th></tr></thead>
-                <tbody>${reports.map(report => `
+                <thead><tr><th>Biên bản</th><th>Booking</th><th>Khách hàng</th><th>Xe</th><th>Nhiên liệu</th><th>Tình trạng xe</th><th>Ngày tạo</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+                <tbody>${reports
+                    .map(
+                        (report) => `
                     <tr>
                         <td class="cell-title">#${report.id}</td>
                         <td>#${report.bookingId}</td>
@@ -88,7 +90,10 @@ async function loadHandoverReports() {
                         <td class="truncate-cell" title="${escapeHtml(report.carCondition)}">${escapeHtml(report.carCondition)}</td>
                         <td>${formatDate(report.createdAt)}</td>
                         <td><span class="table-status table-status--success">Đã bàn giao</span></td>
-                    </tr>`).join("")}
+                        <td class="table-actions"><button type="button" class="table-action" data-print="${report.id}">In / PDF</button></td>
+                    </tr>`,
+                    )
+                    .join("")}
                 </tbody>
             </table>
         </div>`;
@@ -146,7 +151,7 @@ createHandoverForm.addEventListener("submit", async function (event) {
         bookingId: bookingId,
         fuelLevel: fuelLevel,
         carCondition: carCondition,
-        note: note
+        note: note,
     };
 
     try {
@@ -154,9 +159,9 @@ createHandoverForm.addEventListener("submit", async function (event) {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
-                "Authorization": `Bearer ${token}`
+                Authorization: `Bearer ${token}`,
             },
-            body: JSON.stringify(reportData)
+            body: JSON.stringify(reportData),
         });
 
         let result = {};
@@ -184,3 +189,30 @@ createHandoverForm.addEventListener("submit", async function (event) {
 });
 
 loadHandoverReports();
+
+// In biên bản: dựng bản A4 từ dòng đã tải và mở hộp thoại in.
+var printableReports = [];
+document.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-print]");
+    if (!button) return;
+    const report = printableReports.find((item) => String(item.id) === button.dataset.print);
+    if (!report) return;
+    printDocument({
+        title: "Biên bản bàn giao xe",
+        kind: `Giao xe cho khách thuê · booking #${report.bookingId}`,
+        number: `BB-${report.id}`,
+        rows: [
+            ["Số biên bản", `#${report.id}`],
+            ["Mã booking", `#${report.bookingId}`],
+            ["Khách thuê", report.customerName],
+            ["Xe", report.carName],
+            ["Mức nhiên liệu", report.fuelLevel],
+            ["Thời điểm lập", formatDateTime(report.createdAt)],
+        ],
+        sections: [
+            ["Tình trạng xe", report.carCondition],
+            ["Ghi chú", report.note],
+        ],
+        signatures: ["Đại diện bên cho thuê", "Khách thuê"],
+    });
+});

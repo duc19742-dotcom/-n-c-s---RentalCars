@@ -31,7 +31,7 @@ function requiresDriverLicense(messageText) {
     return value.includes("giấy phép lái xe") || value.includes("giay phep lai xe") || value.includes("gplx");
 }
 
-bookingForm.addEventListener("submit", async event => {
+bookingForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     clearBookingAction();
 
@@ -68,9 +68,9 @@ bookingForm.addEventListener("submit", async event => {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
-                "Authorization": `Bearer ${token}`
+                Authorization: `Bearer ${token}`,
             },
-            body: JSON.stringify({ carId, startDate, endDate })
+            body: JSON.stringify({ carId, startDate, endDate }),
         });
         const result = await response.json().catch(() => ({}));
         const responseMessage = result.message || "";

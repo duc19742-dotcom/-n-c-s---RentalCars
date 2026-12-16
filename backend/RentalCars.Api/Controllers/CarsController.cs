@@ -13,11 +13,13 @@ namespace RentalCars.Api.Controllers
     public class CarsController : ControllerBase
     {
         private readonly ICarService _carService;
+        private readonly RentalCars.Api.Repositories.IHostRepository _hosts;
         private readonly IWebHostEnvironment _environment;
 
-        public CarsController(ICarService carService, IWebHostEnvironment environment)
+        public CarsController(ICarService carService, IWebHostEnvironment environment, RentalCars.Api.Repositories.IHostRepository hosts)
         {
             _carService = carService;
+            _hosts = hosts;
             _environment = environment;
         }
 
@@ -36,23 +38,40 @@ namespace RentalCars.Api.Controllers
         {
             var car = await _carService.GetCarByIdAsync(id);
 
-            if (car == null)
+            if (car == null || car.ListingStatus != "Approved" && !User.IsInRole("Admin") && !(User.Identity?.IsAuthenticated == true && car.OwnerUserId?.ToString() == User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value))
             {
-                return NotFound(new {message = "Car not found"});
+                return NotFound(new
+                {
+                    message = "Car not found"
+                });
             }
+            if (!User.IsInRole("Admin") && car.OwnerUserId?.ToString() != User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value &&
+                (car.OwnerUserId == null || (await _hosts.GetAsync(car.OwnerUserId.Value))?.Status != "Approved"))
+                return NotFound();
             return Ok(car);
         }
-        
+
         [Authorize(Roles = "Admin")]
         [HttpPost]
         public async Task<IActionResult> CreateCar(CreateCarDto createCarDto)
         {
             var car = new Car
             {
+                City = createCarDto.City,
+                Seats = createCarDto.Seats,
+                Year = createCarDto.Year,
+                Transmission = createCarDto.Transmission,
+                FuelType = createCarDto.FuelType,
+                DailyKmLimit = createCarDto.DailyKmLimit,
+                ExtraKmPrice = createCarDto.ExtraKmPrice,
+                SecurityDeposit = createCarDto.SecurityDeposit,
+                InstantBook = createCarDto.InstantBook,
+                DepositMethod = createCarDto.DepositMethod,
+                WeekendPrice = createCarDto.WeekendPrice,
                 Brand = createCarDto.Brand,
                 Model = createCarDto.Model,
                 PricePerDay = createCarDto.PricePerDay,
-                LicensePlate = createCarDto.LicensePlate,
+                LicensePlate = createCarDto.LicensePlate.Trim().ToUpperInvariant(),
                 Status = createCarDto.Status,
                 ImageUrl = createCarDto.ImageUrls.FirstOrDefault() ?? createCarDto.ImageUrl,
                 Characteristics = createCarDto.Characteristics, //Đặc trưng
@@ -60,7 +79,7 @@ namespace RentalCars.Api.Controllers
                 Amenities = createCarDto.Amenities, //Tiện nghi
                 Policies = createCarDto.Policies, //Chính sách
                 RentalLocation = createCarDto.RentalLocation,
-                 //Vị trí
+                //Vị trí
                 Images = createCarDto.ImageUrls
                     .Select((url, index) => new CarImage
                     {
@@ -70,10 +89,13 @@ namespace RentalCars.Api.Controllers
                     })
                     .ToList()
             };
-            
-            
+
+
             var createdCar = await _carService.AddCarAsync(car);
-            return CreatedAtAction(nameof(GetCarById), new {id = createdCar.Id}, createdCar);
+            return CreatedAtAction(nameof(GetCarById), new
+            {
+                id = createdCar.Id
+            }, createdCar);
         }
 
         [Authorize(Roles = "Admin")]
@@ -82,10 +104,19 @@ namespace RentalCars.Api.Controllers
         {
             var updatedCar = new Car
             {
+                City = updateCarDto.City,
+                Seats = updateCarDto.Seats,
+                Year = updateCarDto.Year,
+                Transmission = updateCarDto.Transmission,
+                FuelType = updateCarDto.FuelType,
+                DailyKmLimit = updateCarDto.DailyKmLimit,
+                ExtraKmPrice = updateCarDto.ExtraKmPrice,
+                SecurityDeposit = updateCarDto.SecurityDeposit,
+                WeekendPrice = updateCarDto.WeekendPrice,
                 Brand = updateCarDto.Brand,
                 Model = updateCarDto.Model,
                 PricePerDay = updateCarDto.PricePerDay,
-                LicensePlate = updateCarDto.LicensePlate,
+                LicensePlate = updateCarDto.LicensePlate.Trim().ToUpperInvariant(),
                 Status = updateCarDto.Status,
                 ImageUrl = updateCarDto.ImageUrls.FirstOrDefault() ?? updateCarDto.ImageUrl,
                 Characteristics = updateCarDto.Characteristics, //Đặc trưng
@@ -106,7 +137,10 @@ namespace RentalCars.Api.Controllers
             var result = await _carService.UpdateCarAsync(id, updatedCar);
             if (result == null)
             {
-                return NotFound(new { message = " Car not found"});
+                return NotFound(new
+                {
+                    message = " Car not found"
+                });
             }
             return Ok(result);
         }
@@ -118,9 +152,15 @@ namespace RentalCars.Api.Controllers
             var deleted = await _carService.DeleteCarAsync(id);
             if (!deleted)
             {
-                return NotFound(new { message = "Car not found"});
+                return NotFound(new
+                {
+                    message = "Car not found"
+                });
             }
-            return Ok(new {  message = "Car deleted successfully"});
+            return Ok(new
+            {
+                message = "Car deleted successfully"
+            });
         }
 
         [Authorize(Roles = "Admin")]
@@ -131,14 +171,25 @@ namespace RentalCars.Api.Controllers
 
             if (car == null)
             {
-                return NotFound(new { message = "Car not found" });
+                return NotFound(new
+                {
+                    message = "Car not found"
+                });
             }
 
             if (string.IsNullOrWhiteSpace(car.ImageUrl))
             {
-                return BadRequest(new { message = "Car does not have an image" });
+                return BadRequest(new
+                {
+                    message = "Car does not have an image"
+                });
             }
 
+            if (car.OwnerUserId != null)
+                return BadRequest(new
+                {
+                    message = "Chủ xe quản lý ảnh trong Không gian chủ xe"
+                });
             DeleteLocalUploadFile(car.ImageUrl);
 
             car.ImageUrl = string.Empty;

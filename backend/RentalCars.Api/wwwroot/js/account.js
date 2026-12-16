@@ -46,7 +46,7 @@ function showImage(preview, source) {
 function updatePreview(source = avatarImageUrl) {
     previewName.textContent = fullNameInput.value.trim() || "Khách hàng";
     previewEmail.textContent = emailInput.value.trim() || "Thông tin tài khoản";
-    avatarPreview.src = source || "https://placehold.co/200x200/e9f1f6/103c68?text=RC";
+    avatarPreview.src = source || "./images/avatar-placeholder.svg";
 }
 
 function fillProfileForm(profile) {
@@ -61,14 +61,14 @@ function fillProfileForm(profile) {
     updatePreview();
 }
 
-async function uploadImage(file) {
+async function uploadImage(file, isLicense = false) {
     const formData = new FormData();
-    formData.append("file", file);
+    formData.append("file", await shrinkImage(file, isLicense ? 2400 : 1200, isLicense ? 0.9 : 0.84));
 
-    const response = await fetch(`${API_BASE_URL}/uploads`, {
+    const response = await fetch(`${API_BASE_URL}/uploads?isLicense=${isLicense}`, {
         method: "POST",
-        headers: { "Authorization": `Bearer ${getToken()}` },
-        body: formData
+        headers: { Authorization: `Bearer ${getToken()}` },
+        body: formData,
     });
     const result = await response.json().catch(() => ({}));
 
@@ -100,7 +100,8 @@ function renderDriverLicenseStatus(verification) {
         driverLicenseStatusBadge.textContent = "Bị từ chối";
         driverLicenseStatusBadge.className = "status-badge status-badge--danger";
         submitDriverLicenseButton.textContent = "Gửi lại hồ sơ";
-        driverLicenseReviewNote.textContent = verification.rejectionReason || "Hồ sơ chưa đạt yêu cầu. Vui lòng gửi lại ảnh rõ hơn.";
+        driverLicenseReviewNote.textContent =
+            verification.rejectionReason || "Hồ sơ chưa đạt yêu cầu. Vui lòng gửi lại ảnh rõ hơn.";
     } else {
         driverLicenseStatusBadge.textContent = "Chưa xác minh";
         submitDriverLicenseButton.textContent = "Gửi yêu cầu xác minh";
@@ -108,13 +109,15 @@ function renderDriverLicenseStatus(verification) {
 }
 
 function fillDriverLicenseForm(verification) {
+    document.getElementById("licenseClass").value = verification?.licenseClass || "";
+    document.getElementById("licenseExpiry").value = verification?.expiresOn?.slice(0, 10) || "";
     licenseNumberInput.value = verification?.licenseNumber || "";
     licenseFullNameInput.value = verification?.fullName || "";
     licenseDateOfBirthInput.value = verification?.dateOfBirth ? verification.dateOfBirth.split("T")[0] : "";
     frontImageUrl = verification?.frontImageUrl || "";
     backImageUrl = verification?.backImageUrl || "";
-    showImage(frontLicensePreview, frontImageUrl);
-    showImage(backLicensePreview, backImageUrl);
+    loadPrivateImage(frontLicensePreview, frontImageUrl);
+    loadPrivateImage(backLicensePreview, backImageUrl);
     renderDriverLicenseStatus(verification);
 }
 
@@ -123,7 +126,7 @@ async function loadDriverLicenseVerification() {
 
     try {
         const response = await fetch(`${API_BASE_URL}/driver-license/me`, {
-            headers: { "Authorization": `Bearer ${getToken()}` }
+            headers: { Authorization: `Bearer ${getToken()}` },
         });
         const result = await response.json().catch(() => ({}));
 
@@ -154,7 +157,7 @@ avatarUrlInput?.addEventListener("change", () => {
     if (file) updatePreview(URL.createObjectURL(file));
 });
 
-driverLicenseForm?.addEventListener("submit", async event => {
+driverLicenseForm?.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!getToken()) {
         setMessage(driverLicenseMessage, "Bạn cần đăng nhập trước.", "error");
@@ -175,22 +178,24 @@ driverLicenseForm?.addEventListener("submit", async event => {
     try {
         submitDriverLicenseButton.disabled = true;
         submitDriverLicenseButton.textContent = "Đang gửi...";
-        if (frontFile) frontImageUrl = await uploadImage(frontFile);
-        if (backFile) backImageUrl = await uploadImage(backFile);
+        if (frontFile) frontImageUrl = await uploadImage(frontFile, true);
+        if (backFile) backImageUrl = await uploadImage(backFile, true);
 
         const response = await fetch(`${API_BASE_URL}/driver-license/submit`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
-                "Authorization": `Bearer ${getToken()}`
+                Authorization: `Bearer ${getToken()}`,
             },
             body: JSON.stringify({
+                licenseClass: document.getElementById("licenseClass").value.trim(),
+                expiresOn: document.getElementById("licenseExpiry").value,
                 licenseNumber: licenseNumberInput.value.trim(),
                 fullName: licenseFullNameInput.value.trim(),
                 dateOfBirth: licenseDateOfBirthInput.value,
                 frontImageUrl,
-                backImageUrl
-            })
+                backImageUrl,
+            }),
         });
         const result = await response.json().catch(() => ({}));
 
@@ -219,7 +224,7 @@ async function loadProfile() {
 
     try {
         const response = await fetch(`${API_BASE_URL}/user/me`, {
-            headers: { "Authorization": `Bearer ${getToken()}` }
+            headers: { Authorization: `Bearer ${getToken()}` },
         });
         const result = await response.json().catch(() => ({}));
 
@@ -245,7 +250,7 @@ resetButton.addEventListener("click", () => {
     }
 });
 
-accountForm.addEventListener("submit", async event => {
+accountForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!getToken()) {
         setMessage(message, "Bạn cần đăng nhập trước.", "error");
@@ -262,15 +267,15 @@ accountForm.addEventListener("submit", async event => {
             dateOfBirth: dateOfBirthInput.value || null,
             gender: genderInput.value,
             avatarUrl: avatarImageUrl,
-            address: addressInput.value.trim()
+            address: addressInput.value.trim(),
         };
         const response = await fetch(`${API_BASE_URL}/user/me`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json",
-                "Authorization": `Bearer ${getToken()}`
+                Authorization: `Bearer ${getToken()}`,
             },
-            body: JSON.stringify(profileData)
+            body: JSON.stringify(profileData),
         });
         const result = await response.json().catch(() => ({}));
 
@@ -293,3 +298,20 @@ accountForm.addEventListener("submit", async event => {
 
 loadProfile();
 loadDriverLicenseVerification();
+
+// Khi đổi GPLX, bỏ quyền verified ngay và gửi lại đầy đủ hồ sơ để nhân viên đối chiếu.
+document.getElementById("requestLicenseUpdate")?.addEventListener("click", async () => {
+    if (!(await UI.confirm("Mở lại hồ sơ sẽ cần duyệt lại trước khi đặt hoặc nhận xe.", { title: "Cập nhật giấy phép lái xe", okText: "Mở lại hồ sơ" }))) return;
+    try {
+        const response = await fetch(`${API_BASE_URL}/driver-license/request-update`, {
+            method: "POST",
+            headers: { Authorization: `Bearer ${getToken()}` },
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message || "Không thể mở lại hồ sơ");
+        await loadDriverLicenseVerification();
+        setMessage(driverLicenseMessage, result.message, "success");
+    } catch (error) {
+        setMessage(driverLicenseMessage, error.message, "error");
+    }
+});

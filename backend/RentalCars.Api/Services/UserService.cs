@@ -40,21 +40,21 @@ namespace RentalCars.Api.Services
             var user = await _userRepository.GetByIdAsync(userId);
 
             if (user == null)
-        {
-        return (false, "Không tìm thấy người dùng");
+            {
+                return (false, "Không tìm thấy người dùng");
+            }
+
+            user.FullName = updateProfileDto.FullName;
+            user.PhoneNumber = updateProfileDto.PhoneNumber;
+            user.DateOfBirth = updateProfileDto.DateOfBirth;
+            user.Gender = updateProfileDto.Gender;
+            user.AvatarUrl = updateProfileDto.AvatarUrl;
+            user.Address = updateProfileDto.Address;
+
+            await _userRepository.UpdateAsync(user);
+
+            return (true, "Cập nhật hồ sơ thành công");
         }
-
-    user.FullName = updateProfileDto.FullName;
-    user.PhoneNumber = updateProfileDto.PhoneNumber;
-    user.DateOfBirth = updateProfileDto.DateOfBirth;
-    user.Gender = updateProfileDto.Gender;
-    user.AvatarUrl = updateProfileDto.AvatarUrl;
-    user.Address = updateProfileDto.Address;
-
-    await _userRepository.UpdateAsync(user);
-
-    return (true, "Cập nhật hồ sơ thành công");
-}
 
     }
 }

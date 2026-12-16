@@ -6,6 +6,15 @@ namespace RentalCars.Api.Services
 {
     public class ContractService : IContractService
     {
+        public static readonly string DefaultTerms = """
+                1. Khách hàng sử dụng xe đúng mục đích và tuân thủ quy định pháp luật.
+                2. Khách hàng phải có giấy phép lái xe hợp lệ đã được xác minh.
+                3. Khách hàng không được cho thuê lại, cầm cố hoặc sử dụng xe vào mục đích trái pháp luật.
+                4. Khách hàng có trách nhiệm bảo quản xe trong thời gian thuê.
+                5. Khách hàng chịu trách nhiệm đối với vi phạm giao thông và hư hỏng phát sinh trong thời gian thuê.
+                6. Việc giao xe và trả xe được xác nhận bằng biên bản riêng.
+                """;
+
         private readonly IContractRepository _contractRepository;
         private readonly IBookingRepository _bookingRepository;
 
@@ -24,6 +33,8 @@ namespace RentalCars.Api.Services
                 return (false, "Không tìm thấy booking", null);
             }
 
+            if (booking.Payment?.Status != "Paid" || booking.Status != "Confirmed")
+                return (false, "Chỉ tạo hợp đồng cho booking đã thanh toán và xác nhận", null);
             var existingContract = await _contractRepository.GetByBookingIdAsync(dto.BookingId);
 
             if (existingContract != null)
@@ -67,7 +78,7 @@ namespace RentalCars.Api.Services
         {
             var booking = await _bookingRepository.GetByIdAsync(bookingId);
 
-            if (booking == null)
+            if (booking == null || booking.Payment?.Status != "Paid" || booking.Status != "Confirmed")
             {
                 return null;
             }
@@ -79,21 +90,12 @@ namespace RentalCars.Api.Services
                 return existingContract;
             }
 
-            var defaultTerms = """
-                1. Khách hàng sử dụng xe đúng mục đích và tuân thủ quy định pháp luật.
-                2. Khách hàng phải có giấy phép lái xe hợp lệ đã được xác minh.
-                3. Khách hàng không được cho thuê lại, cầm cố hoặc sử dụng xe vào mục đích trái pháp luật.
-                4. Khách hàng có trách nhiệm bảo quản xe trong thời gian thuê.
-                5. Khách hàng chịu trách nhiệm đối với vi phạm giao thông và hư hỏng phát sinh trong thời gian thuê.
-                6. Việc giao xe và trả xe được xác nhận bằng biên bản riêng.
-                """;
-
             var contract = new Contract
             {
                 BookingId = bookingId,
                 ContractNumber = $"HD-RC-{DateTime.UtcNow:yyyyMMdd}-{bookingId}",
                 CreatedAt = DateTime.UtcNow,
-                Terms = defaultTerms,
+                Terms = DefaultTerms,
                 Status = "Active"
             };
 

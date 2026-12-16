@@ -1,10 +1,84 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Quản lý nhân viên - Rental Cars</title><link rel="stylesheet" href="./css/style.css?v=26"></head>
-<body class="app-body"><div class="container container--wide page-shell admin-page">
-    <div class="links" id="mainMenu"></div>
-    <section class="page-header"><div class="page-header__content"><p class="page-kicker">Nhân viên</p><h1>Đội ngũ vận hành</h1><p class="page-lead">Tạo tài khoản nhân viên và quản lý đội ngũ xử lý thanh toán, bàn giao, trả xe.</p></div><span class="page-badge">Quản trị viên</span></section>
-    <p id="message" class="form-message"></p>
-    <section class="admin-employee-layout"><div class="card employee-form-card"><p class="page-kicker">Tạo nhân viên</p><h2 class="section-title">Thêm tài khoản mới</h2><form id="createEmployeeForm" class="profile-form"><div class="form-group"><label for="fullName">Họ và tên</label><input id="fullName" required></div><div class="form-group"><label for="email">Email</label><input id="email" type="email" required></div><div class="form-group"><label for="password">Mật khẩu</label><input id="password" type="password" required></div><div class="form-group"><label for="phoneNumber">Số điện thoại</label><input id="phoneNumber"></div><div class="form-group"><label for="gender">Giới tính</label><select id="gender"><option value="">Chọn giới tính</option><option value="Nam">Nam</option><option value="Nữ">Nữ</option><option value="Khác">Khác</option></select></div><div class="form-group"><label for="address">Địa chỉ</label><textarea id="address" rows="4" placeholder="Nhập địa chỉ"></textarea></div><button type="submit">Tạo nhân viên</button></form></div><div><section class="section-heading"><div><p class="section-heading__eyebrow">Nhân viên</p><h2>Danh sách hiện có</h2></div><p class="section-heading__meta" id="employeeCount">Đang tải dữ liệu...</p></section><div id="employeeList" class="employee-grid"></div></div></section>
-</div><script src="./js/config.js?v=24"></script><script src="./js/common.js?v=26"></script><script src="./js/admin-employees.js?v=26"></script><script>renderMenu();</script></body>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Quản lý nhân viên - Rental Cars</title>
+        <link rel="stylesheet" href="./css/style.css?v=43" />
+        <link rel="icon" href="./media/favicon.svg" type="image/svg+xml" />
+        <link rel="stylesheet" href="./css/site.css?v=46" />
+        <link rel="stylesheet" href="./css/app.css?v=46" />
+    </head>
+    <body class="site app">
+        <div class="container container--wide page-shell admin-page">
+            <div class="links" id="mainMenu"></div>
+            <section class="page-header">
+                <div class="page-header__content">
+                    <p class="page-kicker">Nhân viên</p>
+                    <h1>Đội ngũ vận hành</h1>
+                    <p class="page-lead">
+                        Tạo tài khoản nhân viên và quản lý đội ngũ xử lý thanh toán, bàn giao, trả xe.
+                    </p>
+                </div>
+                <span class="page-badge">Quản trị viên</span>
+            </section>
+            <p id="message" class="form-message"></p>
+            <section class="admin-employee-layout">
+                <div class="card employee-form-card">
+                    <p class="page-kicker">Tạo nhân viên</p>
+                    <h2 class="section-title">Thêm tài khoản mới</h2>
+                    <form id="createEmployeeForm" class="profile-form">
+                        <div class="form-group">
+                            <label for="fullName">Họ và tên</label><input id="fullName" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email</label><input id="email" type="email" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="password">Mật khẩu</label
+                            ><input id="password" type="password" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="phoneNumber">Số điện thoại</label><input id="phoneNumber" />
+                        </div>
+                        <div class="form-group">
+                            <label for="gender">Giới tính</label
+                            ><select id="gender">
+                                <option value="">Chọn giới tính</option>
+                                <option value="Nam">Nam</option>
+                                <option value="Nữ">Nữ</option>
+                                <option value="Khác">Khác</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="address">Địa chỉ</label
+                            ><textarea id="address" rows="4" placeholder="Nhập địa chỉ"></textarea>
+                        </div>
+                        <button type="submit">Tạo nhân viên</button>
+                    </form>
+                </div>
+                <div>
+                    <section class="section-heading">
+                        <div>
+                            <p class="section-heading__eyebrow">Nhân viên</p>
+                            <h2>Danh sách hiện có</h2>
+                        </div>
+                        <p class="section-heading__meta" id="employeeCount">Đang tải dữ liệu...</p>
+                    </section>
+                    <div id="employeeList" class="employee-grid"></div>
+                </div>
+            </section>
+        </div>
+        <script src="./js/config.js?v=43"></script>
+        <script src="./js/common.js?v=43"></script>
+        <script src="./js/site.js?v=46"></script>
+        <script src="./js/enhance.js?v=43"></script>
+        <script src="./js/admin-employees.js?v=43"></script>
+        <script>
+            renderMenu();
+            SiteMotion.start();
+        </script>
+        <script src="./js/marketplace-api.js?v=43"></script>
+        <script src="./js/marketplace-shell.js?v=43"></script>
+    </body>
 </html>

@@ -1,0 +1,9 @@
+.git
+**/bin
+**/obj
+**/node_modules
+**/appsettings.Local.json
+**/appsettings.Development.json
+**/App_Data
+**/wwwroot/uploads
+.env

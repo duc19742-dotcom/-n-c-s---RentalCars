@@ -18,6 +18,15 @@ namespace RentalCars.Api.Controllers
             _driverLicenseVerificationService = driverLicenseVerificationService;
         }
 
+        [HttpPost("request-update")]
+        public async Task<IActionResult> RequestUpdate()
+        {
+            await _driverLicenseVerificationService.ReopenAsync(int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!));
+            return Ok(new
+            {
+                message = "Đã mở lại hồ sơ. Bạn cần được duyệt lại trước khi thuê chuyến mới hoặc nhận xe."
+            });
+        }
         [HttpGet("me")]
         public async Task<IActionResult> GetMyVerification()
         {
@@ -25,7 +34,10 @@ namespace RentalCars.Api.Controllers
 
             if (userIdClaim == null)
             {
-                return Unauthorized(new { message = "Khong tim thay nguoi dung trong token" });
+                return Unauthorized(new
+                {
+                    message = "Khong tim thay nguoi dung trong token"
+                });
             }
 
             var userId = int.Parse(userIdClaim.Value);
@@ -41,7 +53,10 @@ namespace RentalCars.Api.Controllers
 
             if (userIdClaim == null)
             {
-                return Unauthorized(new { message = "Khong tim thay nguoi dung trong token" });
+                return Unauthorized(new
+                {
+                    message = "Khong tim thay nguoi dung trong token"
+                });
             }
 
             var userId = int.Parse(userIdClaim.Value);
@@ -49,7 +64,10 @@ namespace RentalCars.Api.Controllers
 
             if (!result.Success)
             {
-                return BadRequest(new { message = result.Message });
+                return BadRequest(new
+                {
+                    message = result.Message
+                });
             }
 
             return Ok(new
@@ -69,24 +87,33 @@ namespace RentalCars.Api.Controllers
 
         [Authorize(Roles = "Admin,Employee")]
         [HttpPut("{id}/approve")]
-        public async Task<IActionResult> Approve(int id)
+        public async Task<IActionResult> Approve(int id, ApproveDriverLicenseDto dto)
         {
             var reviewerIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
 
             if (reviewerIdClaim == null)
             {
-                return Unauthorized(new { message = "Khong tim thay nguoi duyet" });
+                return Unauthorized(new
+                {
+                    message = "Khong tim thay nguoi duyet"
+                });
             }
 
             var reviewerUserId = int.Parse(reviewerIdClaim.Value);
-            var result = await _driverLicenseVerificationService.ApproveAsync(id, reviewerUserId);
+            var result = await _driverLicenseVerificationService.ApproveAsync(id, reviewerUserId, dto.ApprovedMaxSeats);
 
             if (!result.Success)
             {
-                return BadRequest(new { message = result.Message });
+                return BadRequest(new
+                {
+                    message = result.Message
+                });
             }
 
-            return Ok(new { message = result.Message });
+            return Ok(new
+            {
+                message = result.Message
+            });
         }
 
         [Authorize(Roles = "Admin,Employee")]
@@ -97,7 +124,10 @@ namespace RentalCars.Api.Controllers
 
             if (reviewerIdClaim == null)
             {
-                return Unauthorized(new { message = "Khong tim thay nguoi duyet" });
+                return Unauthorized(new
+                {
+                    message = "Khong tim thay nguoi duyet"
+                });
             }
 
             var reviewerUserId = int.Parse(reviewerIdClaim.Value);
@@ -105,10 +135,16 @@ namespace RentalCars.Api.Controllers
 
             if (!result.Success)
             {
-                return BadRequest(new { message = result.Message });
+                return BadRequest(new
+                {
+                    message = result.Message
+                });
             }
 
-            return Ok(new { message = result.Message });
+            return Ok(new
+            {
+                message = result.Message
+            });
         }
     }
 }

@@ -25,7 +25,10 @@ namespace RentalCars.Api.Controllers
 
             if (userIdClaim == null)
             {
-                return Unauthorized(new { message = "Không tìm thấy người dùng"});
+                return Unauthorized(new
+                {
+                    message = "Không tìm thấy người dùng"
+                });
             }
 
             var userId = int.Parse(userIdClaim.Value);
@@ -33,21 +36,27 @@ namespace RentalCars.Api.Controllers
 
             if (profile == null)
             {
-                return NotFound(new { message = "Không tìm thấy hồ sơ người dùng"});
+                return NotFound(new
+                {
+                    message = "Không tìm thấy hồ sơ người dùng"
+                });
             }
 
             return Ok(profile);
-            }
+        }
 
 
-            [HttpPut("me")]
-            public async Task<IActionResult> UpdateMyProfile(UpdateProfileDto updateProfileDto)
-            {
+        [HttpPut("me")]
+        public async Task<IActionResult> UpdateMyProfile(UpdateProfileDto updateProfileDto)
+        {
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
 
             if (userIdClaim == null)
             {
-                return Unauthorized(new { message = "Không tìm thấy người dùng"});
+                return Unauthorized(new
+                {
+                    message = "Không tìm thấy người dùng"
+                });
             }
 
             var userId = int.Parse(userIdClaim.Value);
@@ -55,10 +64,16 @@ namespace RentalCars.Api.Controllers
 
             if (!result.Success)
             {
-                return BadRequest(new { message = result.Message});
+                return BadRequest(new
+                {
+                    message = result.Message
+                });
             }
 
-            return Ok(new {message = result.Message});
-        }
+            return Ok(new
+            {
+                message = result.Message
+            });
         }
     }
+}

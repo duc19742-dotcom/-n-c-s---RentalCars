@@ -13,11 +13,11 @@ function formatDate(dateValue) {
     }
 
     const date = new Date(dateValue);
-    return date.toLocaleString("vi-VN");
+    return formatDateTime(date);
 }
 
 function formatMoney(value) {
-    return Number(value || 0).toLocaleString("vi-VN");
+    return formatVnd(value);
 }
 
 function escapeHtml(value) {
@@ -42,8 +42,8 @@ async function loadReturnReports() {
         const response = await fetch(`${API_BASE_URL}/returnreports`, {
             method: "GET",
             headers: {
-                "Authorization": `Bearer ${token}`
-            }
+                Authorization: `Bearer ${token}`,
+            },
         });
 
         let reports = [];
@@ -77,22 +77,27 @@ async function loadReturnReports() {
             return;
         }
 
-        returnCount.textContent = `${reports.length} biên bản`;
+        returnCount.textContent = `${(printableReports = reports).length} biên bản`;
 
         returnList.innerHTML = `<div class="data-table-shell">
             <table class="data-table">
-                <thead><tr><th>Biên bản</th><th>Booking</th><th>Khách hàng</th><th>Xe</th><th>Nhiên liệu</th><th>Phụ phí</th><th>Ngày tạo</th><th>Trạng thái</th></tr></thead>
-                <tbody>${reports.map(report => `
+                <thead><tr><th>Biên bản</th><th>Booking</th><th>Khách hàng</th><th>Xe</th><th>Nhiên liệu</th><th>Phụ phí</th><th>Ngày tạo</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+                <tbody>${reports
+                    .map(
+                        (report) => `
                     <tr>
                         <td class="cell-title">#${report.id}</td>
                         <td>#${report.bookingId}</td>
                         <td>${escapeHtml(report.customerName)}</td>
                         <td>${escapeHtml(report.carName)}</td>
                         <td>${escapeHtml(report.fuelLevel)}</td>
-                        <td class="money-cell">${formatMoney((report.lateFee || 0) + (report.damageFee || 0))} VND</td>
+                        <td class="money-cell">${formatMoney((report.lateFee || 0) + (report.damageFee || 0))}</td>
                         <td>${formatDate(report.createdAt)}</td>
                         <td><span class="table-status table-status--success">Đã trả xe</span></td>
-                    </tr>`).join("")}
+                        <td class="table-actions"><button type="button" class="table-action" data-print="${report.id}">In / PDF</button></td>
+                    </tr>`,
+                    )
+                    .join("")}
                 </tbody>
             </table>
         </div>`;
@@ -160,7 +165,7 @@ createReturnForm.addEventListener("submit", async function (event) {
         carCondition: carCondition,
         lateFee: lateFee,
         damageFee: damageFee,
-        note: note
+        note: note,
     };
 
     try {
@@ -168,9 +173,9 @@ createReturnForm.addEventListener("submit", async function (event) {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
-                "Authorization": `Bearer ${token}`
+                Authorization: `Bearer ${token}`,
             },
-            body: JSON.stringify(reportData)
+            body: JSON.stringify(reportData),
         });
 
         let result = {};
@@ -200,3 +205,33 @@ createReturnForm.addEventListener("submit", async function (event) {
 });
 
 loadReturnReports();
+
+// In biên bản: dựng bản A4 từ dòng đã tải và mở hộp thoại in.
+var printableReports = [];
+document.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-print]");
+    if (!button) return;
+    const report = printableReports.find((item) => String(item.id) === button.dataset.print);
+    if (!report) return;
+    printDocument({
+        title: "Biên bản nhận lại xe",
+        kind: `Khách trả xe cho bên cho thuê · booking #${report.bookingId}`,
+        number: `BB-${report.id}`,
+        rows: [
+            ["Số biên bản", `#${report.id}`],
+            ["Mã booking", `#${report.bookingId}`],
+            ["Khách thuê", report.customerName],
+            ["Xe", report.carName],
+            ["Mức nhiên liệu", report.fuelLevel],
+            ["Thời điểm lập", formatDateTime(report.createdAt)],
+            ["Phí trả trễ", formatVnd(report.lateFee || 0)],
+            ["Phí hư hỏng", formatVnd(report.damageFee || 0)],
+            ["Tổng phụ phí", formatVnd((report.lateFee || 0) + (report.damageFee || 0))],
+        ],
+        sections: [
+            ["Tình trạng xe", report.carCondition],
+            ["Ghi chú", report.note],
+        ],
+        signatures: ["Đại diện bên cho thuê", "Khách thuê"],
+    });
+});

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="vi">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <meta name="robots" content="noindex" />
+        <title>Không tìm thấy trang - Rental Cars</title>
+        <!-- Đường dẫn tuyệt đối: trang này được trả về cho mọi địa chỉ sai, kể cả địa chỉ nhiều cấp. -->
+        <link rel="stylesheet" href="/css/style.css?v=43" />
+        <link rel="icon" href="/media/favicon.svg" type="image/svg+xml" />
+        <link rel="stylesheet" href="/css/site.css?v=46" />
+        <link rel="stylesheet" href="/css/app.css?v=46" />
+    </head>
+    <body class="site app">
+        <main class="container container--wide not-found">
+            <div id="mainMenu"></div>
+            <p class="not-found-code" aria-hidden="true">404</p>
+            <h1>Không tìm thấy trang này</h1>
+            <p class="not-found-lead">
+                Đường dẫn có thể đã đổi hoặc bị gõ nhầm. Bạn thử quay về trang chủ hoặc tìm xe mới nhé.
+            </p>
+            <p class="not-found-path">Địa chỉ đã mở: <code id="notFoundPath"></code></p>
+            <div class="not-found-actions">
+                <a class="btn btn-dark" href="/home.html">Về trang chủ</a>
+                <a class="btn btn-ghost" href="/cars.html">Tìm xe</a>
+                <a class="btn btn-ghost" href="/trips.html">Chuyến của tôi</a>
+            </div>
+        </main>
+        <script src="/js/config.js?v=43"></script>
+        <script src="/js/common.js?v=43"></script>
+        <script src="/js/site.js?v=46"></script>
+        <script>
+            document.getElementById("notFoundPath").textContent = location.pathname;
+            renderMenu();
+            SiteMotion.start();
+        </script>
+    </body>
+</html>
