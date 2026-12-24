@@ -102,14 +102,22 @@ const TripChecklist = (() => {
                 isHandover
                     ? ""
                     : `<fieldset class="ck-block"><legend><span class="ck-num">5</span>Phụ phí (nếu có)</legend>
-                <div class="market-grid"><label>Phí trả trễ (₫)<input name="lateFee" type="number" min="0" step="1000" value="${existing?.lateFee ?? 0}"></label><label>Phí hư hỏng (₫)<input name="damageFee" type="number" min="0" step="1000" value="${existing?.damageFee ?? 0}"></label></div>
-                <p class="ck-hint">Phí vượt km sàn tự tính theo số km. Có phụ phí thì cần ghi căn cứ ở ô ghi chú.</p>
+                <div class="market-grid"><label>Phí trả trễ (₫)<input name="lateFee" type="number" min="0" step="1000" value="${existing?.lateFee ?? b.lateCharge?.amount ?? 0}"${b.lateCharge ? ` max="${Number(b.lateCharge.amount)}"` : ""}><small class="ck-hint">${lateHint(b.lateCharge)}</small></label><label>Phí hư hỏng (₫)<input name="damageFee" type="number" min="0" step="1000" value="${existing?.damageFee ?? 0}"></label></div>
+                <p class="ck-hint">Phí vượt km tự tính theo số km. Phí hư hỏng cần ghi căn cứ ở ô ghi chú.</p>
             </fieldset>`
             }
             <label>Ghi chú${isHandover ? "" : " / căn cứ phụ phí"}<textarea name="note" maxlength="2000" rows="2">${escapeText(existing?.note || "")}</textarea></label>
             ${moneyChecks}
             <button class="primary">${existing ? "Gửi lại biên bản cho khách" : "Gửi biên bản cho khách xác nhận"}</button>
         </form></details>`;
+    }
+
+    // Phí trễ do hệ thống tính theo giờ trả đã hẹn; chủ xe được giảm hoặc miễn, không được thu cao hơn.
+    function lateHint(charge) {
+        if (!charge) return "Theo thỏa thuận trong đơn";
+        if (!Number(charge.amount)) return charge.minutes > 0 ? `Trễ ${charge.minutes} phút, trong ${charge.graceMinutes} phút miễn phí` : "Khách trả đúng giờ";
+        const span = [charge.days ? `${charge.days} ngày` : "", charge.hours ? `${charge.hours} giờ` : ""].filter(Boolean).join(" ");
+        return `Trễ ${span}, tính sẵn theo quy định. Bạn có thể giảm hoặc để 0`;
     }
 
     function shotFiles(form) {
@@ -164,7 +172,7 @@ const TripChecklist = (() => {
         if (!form.reportValidity()) return false;
         if (!data.files.length) throw new Error("Cần ít nhất 1 ảnh bằng chứng. Bấm vào ô ảnh để chụp.");
         if (data.files.length > MAX_PHOTOS) throw new Error(`Tối đa ${MAX_PHOTOS} ảnh, bạn đang chọn ${data.files.length}.`);
-        if ((data.lateFee > 0 || data.damageFee > 0) && !data.note) {
+        if ((data.damageFee > 0 || (data.lateFee > 0 && !form.elements.lateFee.max)) && !data.note) {
             form.elements.note.focus();
             throw new Error("Có phụ phí thì cần ghi căn cứ ở ô Ghi chú.");
         }

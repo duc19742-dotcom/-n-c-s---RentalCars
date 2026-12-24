@@ -1,99 +1,187 @@
-// Tìm kiếm tại server để bộ lọc và phân trang khớp lịch xe thực tế, không tải toàn bộ xe về máy khách.
+// Danh sách xe: lọc, sắp xếp và bản đồ ngay trên trang; trạng thái nằm ở đường dẫn để gửi được cho người khác.
 const carList = document.getElementById("carList");
 const carCount = document.getElementById("carCount");
 const searchForm = document.getElementById("marketSearchForm");
-const searchParams = new URLSearchParams(location.search);
-for (const input of searchForm.elements)
-    if (input.name && searchParams.has(input.name)) input.value = searchParams.get(input.name);
+const results = document.getElementById("results");
+const loadMore = document.getElementById("loadMore");
+const mapToggle = document.getElementById("mapToggle");
+const FILTERS = ["instantBook", "noDeposit", "delivery", "seats", "transmission", "fuelType"];
+const FIELDS = ["city", "startDate", "endDate", "brand", "keyword", "minPrice", "maxPrice", "sort"];
+let params = new URLSearchParams(location.search);
+let cars = [];
+let total = 0;
+let page = 1;
+let sequence = 0;
+let map = null;
 
-// Nút lọc nhanh ghi vào ô ẩn rồi tìm lại; bấm lần nữa để bỏ lọc.
-function syncChips() {
-    searchForm.querySelectorAll("[data-filter]").forEach((chip) => {
-        const value = searchForm.elements[chip.dataset.filter].value;
-        chip.setAttribute("aria-pressed", String(value === chip.dataset.value));
-    });
+// Đưa trạng thái ở đường dẫn lên form và các nút lọc.
+function paintForm() {
+    const dates = CarUI.fillDates(searchForm, params);
+    params.set("startDate", dates.startDate);
+    params.set("endDate", dates.endDate);
+    for (const name of FIELDS) if (!/Date$/.test(name) && searchForm.elements[name]) searchForm.elements[name].value = params.get(name) || "";
+    paintChips();
 }
+function paintChips() {
+    searchForm.querySelectorAll("[data-filter]").forEach((chip) => chip.setAttribute("aria-pressed", String(params.get(chip.dataset.filter) === chip.dataset.value)));
+    const extra = ["brand", "keyword", "minPrice", "maxPrice"].filter((name) => params.get(name)).length;
+    const badge = document.getElementById("moreCount");
+    badge.hidden = !extra;
+    badge.textContent = extra;
+}
+function setParam(name, value) {
+    value ? params.set(name, value) : params.delete(name);
+}
+function apply() {
+    paintChips();
+    history.replaceState(null, "", `?${params}`);
+    return Market.run(loadCars);
+}
+
 searchForm.addEventListener("click", (event) => {
     const chip = event.target.closest("[data-filter]");
     if (!chip) return;
-    const input = searchForm.elements[chip.dataset.filter];
-    input.value = input.value === chip.dataset.value ? "" : chip.dataset.value;
-    syncChips();
-    searchForm.requestSubmit();
+    setParam(chip.dataset.filter, params.get(chip.dataset.filter) === chip.dataset.value ? "" : chip.dataset.value);
+    apply();
 });
-searchForm.addEventListener("submit", () => {
-    for (const input of searchForm.elements) if (input.name && !input.value) input.disabled = true;
-    setTimeout(() => {
-        for (const input of searchForm.elements) input.disabled = false;
-    });
+searchForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    for (const name of FIELDS) setParam(name, searchForm.elements[name].value.trim());
+    CarUI.saveDates(params.get("startDate"), params.get("endDate"));
+    document.getElementById("moreFilters").open = false;
+    apply();
 });
-syncChips();
-if (searchParams.get("keyword") || searchParams.get("minPrice") || searchParams.get("maxPrice"))
-    searchForm.querySelector(".more-filters").open = true;
-
-function createCarCard(car) {
-    const params = new URLSearchParams({ carId: car.id });
-    for (const key of ["startDate", "endDate"]) if (searchParams.get(key)) params.set(key, searchParams.get(key));
-    const name = `${escapeText(car.brand)} ${escapeText(car.model)}`;
-    const specs = SiteFormat.specs(car);
-    const district = SiteFormat.district(car.rentalLocation, car.city);
-    if (district) specs.push([SiteIcons.pin, district]);
-    const weekend = car.weekendPrice && Number(car.weekendPrice) !== Number(car.pricePerDay) ? ` · cuối tuần ${SiteFormat.money(car.weekendPrice)}` : "";
-    return `
-        <a class="car" href="./car-details.html?${escapeText(params.toString())}" data-car-id="${Number(car.id)}" data-reveal>
-            <div class="car-media">
-                <img src="${safeImageUrl(car.imageUrl) || "/images/car-placeholder.svg"}" alt="${name}" loading="lazy" />
-                ${car.licensePlate ? `<span class="plate">${escapeText(car.licensePlate)}</span>` : ""}
-                <span class="car-go">${SiteIcons.arrow}</span>
-            </div>
-            <div class="car-body">
-                <div>
-                    <h2 class="h3">${name}${car.year ? ` · ${Number(car.year)}` : ""}</h2>
-                    <div class="car-meta">${specs.map(([icon, text]) => `<span>${icon}${escapeText(text)}</span>`).join("")}</div>
-                </div>
-                <div class="car-price"><strong>${SiteFormat.money(car.pricePerDay)}</strong><small>/ ngày${weekend}</small></div>
-            </div>
-            <div class="car-foot">
-                <span>${car.instantBook ? '<b class="car-instant">⚡ Đặt nhanh</b> · ' : ""}${car.depositMethod === "None" ? "Không cần cọc" : car.depositMethod === "Motorbike" ? "Cọc xe máy" : `Cọc ${SiteFormat.money(car.securityDeposit)}`}</span>
-                <span>${car.dailyKmLimit ? `Tối đa ${Number(car.dailyKmLimit)} km/ngày` : "Không giới hạn km"}</span>
-            </div>
-        </a>`;
+searchForm.elements.sort.addEventListener("change", (event) => {
+    setParam("sort", event.target.value);
+    apply();
+});
+function clearFilters() {
+    for (const name of [...FILTERS, "brand", "keyword", "minPrice", "maxPrice"]) params.delete(name);
+    document.getElementById("moreFilters").open = false;
+    paintForm();
+    apply();
 }
+document.getElementById("clearFilters").addEventListener("click", clearFilters);
+document.addEventListener("click", (event) => {
+    const panel = document.getElementById("moreFilters");
+    if (panel.open && !panel.contains(event.target) && !event.target.closest(".flatpickr-calendar")) panel.open = false;
+});
 
-const skeleton = '<div class="car car-skeleton" aria-hidden="true"><div class="car-media"></div><div class="bar"></div><div class="bar"></div></div>';
+function emptyResult() {
+    const filtered = [...FILTERS, "brand", "keyword", "minPrice", "maxPrice"].some((name) => params.get(name));
+    return `<div class="empty"><h2 class="h3">Không có xe phù hợp</h2><p>${filtered ? "Thử bỏ bớt bộ lọc hoặc đổi ngày." : "Xe ở đây đã kín lịch trong những ngày này. Thử đổi ngày hoặc thành phố khác."}</p>
+        <div class="empty-actions">${filtered ? '<button type="button" class="btn btn-dark" data-clear>Bỏ hết bộ lọc</button>' : ""}${params.get("city") ? '<button type="button" class="btn btn-ghost" data-any-city>Xem mọi thành phố</button>' : ""}</div></div>`;
+}
+carList.addEventListener("click", (event) => {
+    if (event.target.closest("[data-clear]")) clearFilters();
+    if (event.target.closest("[data-any-city]")) {
+        params.delete("city");
+        paintForm();
+        apply();
+    }
+});
 
-async function loadCars() {
-    carList.innerHTML = skeleton.repeat(4);
+function summary() {
+    const city = params.get("city");
+    return `<strong>${total} xe trống</strong>${city ? ` tại ${escapeText(city)}` : ""}<span> · ${CarUI.shortDate(params.get("startDate"))} đến ${CarUI.shortDate(params.get("endDate"))}</span>`;
+}
+async function loadCars({ more = false } = {}) {
+    const version = ++sequence;
+    page = more ? page + 1 : 1;
+    if (!more) carList.innerHTML = CarUI.skeleton(6);
+    const query = new URLSearchParams(params);
+    query.set("page", page);
+    query.set("pageSize", 12);
     try {
-        const result = await Market.api(`/car-search?${searchParams}`);
-        const items = result.items || [];
-        carList.innerHTML =
-            items.map(createCarCard).join("") ||
-            '<div class="empty"><h3>Không có xe phù hợp</h3><p>Thử đổi ngày, thành phố hoặc bỏ bớt bộ lọc.</p></div>';
-        const total = Number(result.total || 0);
-        const city = searchParams.get("city");
-        carCount.textContent = `${total} xe phù hợp${city ? ` tại ${city}` : ""}`;
-        const page = Number(result.page || 1);
-        const size = Number(result.pageSize || items.length || 1);
-        document.getElementById("searchPagination").innerHTML =
-            total > size
-                ? `${page > 1 ? `<button type="button" data-page="${page - 1}">Trang trước</button>` : ""}<span>Trang ${page} / ${Math.ceil(total / size)}</span>${page * size < total ? `<button type="button" data-page="${page + 1}">Trang sau</button>` : ""}`
-                : "";
+        const result = await Market.api(`/car-search?${query}`, { soft: true });
+        if (version !== sequence) return;
+        cars = more ? [...cars, ...result.items] : result.items;
+        total = Number(result.total || 0);
+        const html = result.items.map((car) => CarUI.card(car, { params, heading: "h2" })).join("");
+        if (more) carList.insertAdjacentHTML("beforeend", html);
+        else carList.innerHTML = html || emptyResult();
+        carCount.innerHTML = summary();
+        loadMore.hidden = cars.length >= total;
+        Market.message("");
+        if (map) map.show(cars);
     } catch (error) {
-        carList.innerHTML = "";
-        carCount.textContent = "Không tải được danh sách xe";
+        if (version !== sequence) return;
+        if (!more) carList.innerHTML = "";
+        carCount.textContent = "Chưa tải được danh sách xe";
+        loadMore.hidden = true;
         throw error;
     } finally {
         if (typeof SiteMotion !== "undefined") SiteMotion.refresh(carList);
     }
 }
-document.getElementById("searchPagination").addEventListener("click", (event) => {
-    const button = event.target.closest("[data-page]");
-    if (button) {
-        searchParams.set("page", button.dataset.page);
-        history.replaceState(null, "", `?${searchParams}`);
-        Market.run(loadCars);
-        window.scrollTo({ top: 0, behavior: "smooth" });
-    }
+loadMore.addEventListener("click", () => Market.run(() => loadCars({ more: true })));
+
+// ---------- Bản đồ ----------
+const shortPrice = (value) => (value >= 1000000 ? `${(value / 1000000).toLocaleString("vi-VN", { maximumFractionDigits: 1 })}tr` : `${Math.round(value / 1000)}k`);
+function loadLeaflet() {
+    if (window.L) return Promise.resolve();
+    const css = document.createElement("link");
+    css.rel = "stylesheet";
+    css.href = "./vendor/leaflet/leaflet.css";
+    document.head.append(css);
+    const load = (src) => new Promise((resolve, reject) => {
+        const script = Object.assign(document.createElement("script"), { src, onload: resolve, onerror: () => reject(new Error("Không tải được bản đồ")) });
+        document.head.append(script);
+    });
+    return load("./vendor/leaflet/leaflet.js").then(() => load("./js/map-common.js?v=61"));
+}
+function createMap() {
+    const leaflet = MapKit.create("carMap");
+    const layer = L.featureGroup().addTo(leaflet);
+    const markers = new Map();
+    const highlight = (id, on) => markers.get(id)?.getElement()?.classList.toggle("is-on", on);
+    carList.addEventListener("mouseover", (event) => highlight(Number(event.target.closest(".car")?.dataset.carId), true));
+    carList.addEventListener("mouseout", (event) => highlight(Number(event.target.closest(".car")?.dataset.carId), false));
+    return {
+        leaflet,
+        show(list) {
+            layer.clearLayers();
+            markers.clear();
+            for (const car of list) {
+                if (car.lat == null) continue;
+                const name = `${escapeText(car.brand)} ${escapeText(car.model)}`;
+                const query = new URLSearchParams({ carId: car.id, startDate: params.get("startDate"), endDate: params.get("endDate") });
+                const marker = L.marker([car.lat, car.lng], { title: `${car.brand} ${car.model}`, icon: L.divIcon({ className: "price-pin", html: `<span>${shortPrice(car.pricePerDay)}</span>`, iconSize: null }) });
+                marker.bindPopup(`<a class="map-card" href="./car-details.html?${escapeText(query.toString())}">${CarUI.image(car.imageUrl, name, "240px")}<strong>${name}</strong><span>${CarUI.reputation(car)}</span><b>${SiteFormat.money(car.quote?.totalPrice || car.pricePerDay)}</b><small>${car.quote ? ` cho ${car.quote.rentalDays} ngày` : " / ngày"}</small></a>`, { minWidth: 220, maxWidth: 240 });
+                marker.addTo(layer);
+                markers.set(car.id, marker);
+            }
+            leaflet.invalidateSize();
+            if (markers.size) leaflet.fitBounds(layer.getBounds().pad(0.2), { maxZoom: 14 });
+        },
+    };
+}
+function paintToggle(on) {
+    mapToggle.setAttribute("aria-pressed", String(on));
+    mapToggle.innerHTML = on ? `${CarIcons.list}Danh sách` : `${CarIcons.map}Bản đồ`;
+    results.classList.toggle("has-map", on);
+    document.body.classList.toggle("map-open", on);
+    document.getElementById("mapPane").hidden = !on;
+}
+mapToggle.addEventListener("click", async () => {
+    const on = mapToggle.getAttribute("aria-pressed") !== "true";
+    paintToggle(on);
+    if (!on) return;
+    await Market.run(async () => {
+        await loadLeaflet();
+        map ||= createMap();
+        map.show(cars);
+    });
 });
+
+paintToggle(false);
+paintForm();
+CarUI.fillCities(searchForm.elements.city, params.get("city") || "")
+    .then((facets) => {
+        const brand = searchForm.elements.brand;
+        brand.insertAdjacentHTML("beforeend", facets.brands.map((item) => `<option value="${escapeText(item.brand)}">${escapeText(item.brand)} (${Number(item.count)})</option>`).join(""));
+        brand.value = params.get("brand") || "";
+    })
+    .catch(() => {});
+Favorites.load();
 Market.run(loadCars);

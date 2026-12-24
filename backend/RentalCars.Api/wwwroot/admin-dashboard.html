@@ -4,33 +4,45 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>Tổng quan quản trị - Rental Cars</title>
-        <link rel="stylesheet" href="./css/style.css?v=43" />
+        <link rel="stylesheet" href="./css/style.css?v=61" />
         <link rel="icon" href="./media/favicon.svg" type="image/svg+xml" />
-        <link rel="stylesheet" href="./css/site.css?v=46" />
-        <link rel="stylesheet" href="./css/app.css?v=46" />
+        <link rel="stylesheet" href="./css/site.css?v=61" />
+        <link rel="stylesheet" href="./css/app.css?v=61" />
     </head>
     <body class="site app">
         <div class="container container--wide page-shell admin-page">
             <div id="mainMenu"></div>
             <section class="page-header">
                 <div class="page-header__content">
-                    <p class="page-kicker">Bảng điều khiển</p>
-                    <h1>Tổng quan hệ thống</h1>
-                    <p class="page-lead">
-                        Theo dõi nhanh số lượng xe, người dùng và các booking đang được xử lý.
-                    </p>
+                    <p class="page-kicker">Quản trị</p>
+                    <h1>Hôm nay</h1>
+                    <p class="page-lead">Việc sàn cần xử lý, số liệu 7 ngày và các đơn mới nhất.</p>
                 </div>
                 <span class="page-badge" id="dashUpdated">Dữ liệu vận hành</span>
             </section>
             <p id="message" class="form-message"></p>
-            <div class="dash-kpis" id="dashboardKpis" aria-live="polite">
+            <section class="market-panel dash-todo">
+                <div class="dash-panel-head">
+                    <h2>Việc cần xử lý</h2>
+                    <p class="dash-panel-note" id="dashTodoNote"></p>
+                </div>
+                <div class="dash-task-grid" id="dashboardTasks"><p class="trip-empty">Đang tải…</p></div>
+            </section>
+            <div class="dash-kpis dash-kpis--3" id="dashboardKpis" aria-live="polite">
                 <div class="dash-kpi"><span>Doanh thu 7 ngày</span><strong>—</strong></div>
                 <div class="dash-kpi"><span>Đơn mới 7 ngày</span><strong>—</strong></div>
                 <div class="dash-kpi"><span>Xe đang chạy</span><strong>—</strong></div>
-                <div class="dash-kpi"><span>Việc chờ xử lý</span><strong>—</strong></div>
             </div>
-            <div class="dash-layout">
-                <div class="dash-main">
+            <section class="market-panel dash-recent">
+                <div class="dash-panel-head">
+                    <h2>Đơn gần đây</h2>
+                    <a class="dash-more" href="./trips.html">Xem tất cả đơn →</a>
+                </div>
+                <div id="recentBookings"></div>
+            </section>
+            <details class="dash-stats" id="dashStats">
+                <summary><span class="dash-stats-title">Số liệu 30 ngày</span><small>Doanh thu, số đơn mỗi ngày và đơn theo trạng thái</small></summary>
+                <div class="dash-stats-grid">
                     <section class="market-panel dash-chart-panel">
                         <div class="dash-panel-head">
                             <h2>Doanh thu 30 ngày</h2>
@@ -45,36 +57,23 @@
                         </div>
                         <div class="dash-chart" id="bookingChart" role="img" aria-label="Biểu đồ số đơn đặt xe theo ngày trong 30 ngày qua"></div>
                     </section>
-                </div>
-                <aside class="dash-side">
-                    <section class="market-panel">
-                        <h2>Việc cần xử lý</h2>
-                        <div id="dashboardTasks"></div>
-                    </section>
                     <section class="market-panel">
                         <h2>Đơn theo trạng thái</h2>
                         <div id="dashboardStatus"></div>
                     </section>
-                </aside>
-            </div>
-            <section class="market-panel dash-recent">
-                <div class="dash-panel-head">
-                    <h2>Đơn gần đây</h2>
-                    <a class="dash-more" href="./trips.html">Xem tất cả đơn →</a>
                 </div>
-                <div id="recentBookings"></div>
-            </section>
+            </details>
         </div>
-        <script src="./js/config.js?v=43"></script>
-        <script src="./js/common.js?v=47"></script>
-        <script src="./js/site.js?v=46"></script>
-        <script src="./js/enhance.js?v=43"></script>
-        <script src="./js/marketplace-api.js?v=47"></script>
+        <script src="./js/config.js?v=61"></script>
+        <script src="./js/common.js?v=61"></script>
+        <script src="./js/site.js?v=61"></script>
+        <script src="./js/enhance.js?v=61"></script>
+        <script src="./js/marketplace-api.js?v=61"></script>
         <script>
             renderMenu();
             SiteMotion.start();
         </script>
-        <script src="./js/admin-dashboard.js?v=43"></script>
-        <script src="./js/marketplace-shell.js?v=43"></script>
+        <script src="./js/admin-dashboard.js?v=61"></script>
+        <script src="./js/marketplace-shell.js?v=61"></script>
     </body>
 </html>

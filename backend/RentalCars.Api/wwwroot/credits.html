@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="vi">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Nguồn ảnh — Rental Cars</title>
+        <meta name="description" content="Tác giả và giấy phép của ảnh dùng trên Rental Cars." />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Rental Cars" />
+        <meta property="og:title" content="Nguồn ảnh — Rental Cars" />
+        <meta property="og:description" content="Tác giả và giấy phép của ảnh dùng trên Rental Cars." />
+        <meta property="og:image" content="/media/hero.webp" />
+        <meta property="og:locale" content="vi_VN" />
+        <meta name="theme-color" content="#15171a" />
+        <link rel="icon" href="./media/favicon.svg" type="image/svg+xml" />
+        <link rel="stylesheet" href="./css/site.css?v=61" />
+        <script>
+            if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("motion");
+        </script>
+    </head>
+    <body class="site">
+        <div id="mainMenu"></div>
+
+        <main class="has-header">
+            <div class="wrap host-page">
+                <h1 class="h2">Nguồn ảnh</h1>
+                <p class="lead">Ảnh xe mẫu và ảnh thành phố lấy từ Wikimedia Commons theo giấy phép tự do, đã thu nhỏ và cắt khung. Ảnh ở trang chủ và trang chủ xe từ Unsplash, video từ Pexels.</p>
+                <div class="credit-list" id="creditList"></div>
+            </div>
+        </main>
+
+        <script src="./js/config.js?v=61"></script>
+        <script src="./js/common.js?v=61"></script>
+        <script src="./js/marketplace-api.js?v=61"></script>
+        <script src="./vendor/gsap.min.js"></script>
+        <script src="./vendor/ScrollTrigger.min.js"></script>
+        <script src="./vendor/lenis.min.js"></script>
+        <script src="./js/site.js?v=61"></script>
+        <script src="./js/enhance.js?v=61"></script>
+        <script src="./js/car-ui.js?v=61"></script>
+        <script>
+            renderMenu();
+            SiteMotion.start();
+        </script>
+        <script src="./js/credits.js?v=61"></script>
+        <script src="./js/marketplace-shell.js?v=61"></script>
+    </body>
+</html>

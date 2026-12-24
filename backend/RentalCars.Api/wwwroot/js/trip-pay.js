@@ -43,7 +43,7 @@ function showPaymentDialog(transaction, context) {
         const copy = (label, value) =>
             `<div class="pay-row"><span>${label}</span><strong>${escapeText(value)}</strong><button type="button" class="pay-copy" data-copy="${escapeText(value)}">Sao chép</button></div>`;
         dialog.innerHTML = `<form method="dialog" class="modal-card">
-            <h2>Chuyển khoản ${Market.money(transaction.amount)}</h2>
+            <h2 tabindex="-1" autofocus>Chuyển khoản ${Market.money(transaction.amount)}</h2>
             <p class="pay-lead">Mở ứng dụng ngân hàng, quét mã bên dưới. Số tiền và nội dung đã điền sẵn.</p>
             ${qr ? `<div class="pay-qr" role="img" aria-label="Mã QR chuyển khoản">${qr}</div>` : ""}
             <div class="pay-info">
@@ -56,7 +56,7 @@ function showPaymentDialog(transaction, context) {
             <p class="pay-note">${auto ? "Hệ thống tự xác nhận trong vài giây sau khi tiền về." : "Sau khi chuyển, bấm “Tôi đã chuyển khoản” để sàn đối soát."} Giữ đúng nội dung chuyển để tiền khớp với đơn.</p>
             <div class="modal-actions">
                 <button type="submit" value="close" class="secondary">Để sau</button>
-                ${simulate ? '<button type="submit" value="simulate" class="secondary" title="Chỉ có ở bản thử nghiệm">Giả lập tiền về (demo)</button>' : ""}
+                ${simulate ? '<button type="submit" value="simulate" class="secondary" title="Chỉ có ở bản thử nghiệm">Giả lập tiền về</button>' : ""}
                 ${auto ? "" : '<button type="submit" value="transferred">Tôi đã chuyển khoản</button>'}
             </div>
         </form>`;

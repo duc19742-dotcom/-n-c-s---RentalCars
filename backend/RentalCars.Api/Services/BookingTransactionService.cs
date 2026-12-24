@@ -123,6 +123,7 @@ namespace RentalCars.Api.Services
                     throw new BusinessRuleException("Giao dịch không thể đánh dấu chuyển tiền");
                 t.Status = "PendingConfirmation";
                 RentalAccess.Event(b, userId, "TransferReported", $"Khách báo đã chuyển giao dịch #{t.Id}");
+                _repository.NotifyStaff(b, $"Khách báo đã chuyển {t.Amount:N0} ₫ cho đơn #{b.Id}, chờ đối soát.", "./admin-reconcile.html");
                 return Task.FromResult(true);
             });
         }
@@ -161,6 +162,7 @@ namespace RentalCars.Api.Services
             {
                 b.Status = "Confirmed";
                 b.HoldExpiresAt = null;
+                _repository.NotifyHost(b, $"Khách đã thanh toán giữ chỗ {b.Car.Brand} {b.Car.Model}. Giao xe lúc {b.StartDate:HH:mm dd/MM}; bạn có thể gọi hoặc nhắn tin cho khách trong trang chuyến.");
                 await _repository.ScheduleRemindersAsync(b);
             }
             if (b.Status is not ("Pending" or "AwaitingDeposit" or "Cancelled" or "Expired"))
@@ -260,6 +262,7 @@ namespace RentalCars.Api.Services
                 if (matched)
                     return "matched";
             }
+            _repository.NotifyUnmatchedTransfer(dto.TransferAmount);
             await _repository.SaveAuditAsync(new PlatformAudit
             {
                 EntityType = "BankTransfer",

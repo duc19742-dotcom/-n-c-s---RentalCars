@@ -1,4 +1,5 @@
 using RentalCars.Api.Dtos;
+using RentalCars.Api.Models;
 namespace RentalCars.Api.Services
 {
     public interface IHostService
@@ -16,8 +17,9 @@ namespace RentalCars.Api.Services
         Task<object> CarsAsync(int userId);
         Task<object> PendingCarsAsync();
         Task<object> DocumentsAsync(int carId, int userId, bool isAdmin);
-        Task<int> SaveCarAsync(int userId, int? carId, HostCarDto dto);
+        Task<Car> SaveCarAsync(int userId, int? carId, HostCarDto dto);
+        Task SuspendCarAsync(int carId, int staffId, bool suspended, string note);
         Task ReviewCarAsync(int carId, int staffId, ReviewHostDto dto);
-        Task<object> PayoutsAsync(int? hostId);
+        Task<List<HostPayoutDto>> PayoutsAsync(int? hostId);
     }
 }

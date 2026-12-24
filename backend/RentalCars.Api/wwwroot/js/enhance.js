@@ -148,11 +148,8 @@
 
     /* ---------- 3. Ngăn trượt cho form thêm/sửa ở trang quản trị ---------- */
     const drawerPages = {
-        "admin-cars.html": { panel: ".admin-form-shell", add: "Thêm xe", title: "Thông tin xe", onNew: () => window.resetForm?.(), edit: '[onclick^="editCar"]', editTitle: "Sửa thông tin xe", cancel: "#cancelEditButton" },
+        "admin-cars.html": { panel: ".admin-form-shell", add: "Thêm xe", title: "Thông tin xe", onNew: () => window.resetForm?.(), edit: "[data-edit-car]", editTitle: "Sửa thông tin xe", cancel: "#cancelEditButton" },
         "admin-employees.html": { panel: ".employee-form-card", add: "Thêm nhân viên", title: "Thêm tài khoản nhân viên" },
-        "admin-contracts.html": { panel: ".contract-form-card", add: "Tạo hợp đồng", title: "Tạo hợp đồng thuê xe" },
-        "admin-handover.html": { panel: ".handover-form-card", add: "Tạo biên bản bàn giao", title: "Biên bản bàn giao xe" },
-        "admin-return.html": { panel: ".return-form-card", add: "Ghi nhận trả xe", title: "Biên bản trả xe" },
     };
     function setupDrawer() {
         const config = drawerPages[page];
@@ -254,7 +251,7 @@
             minuteIncrement: 30,
             dateFormat: withTime ? "Y-m-d\\TH:i" : "Y-m-d",
             altInput: true,
-            altFormat: withTime ? "H:i · d/m/Y" : "d/m/Y",
+            altFormat: !withTime ? "d/m/Y" : input.closest(".search, .dates, .step") ? "H:i · D d/m" : "H:i · d/m/Y",
             minDate: input.min || null,
             maxDate: input.max || null,
             defaultDate: input.value || null,

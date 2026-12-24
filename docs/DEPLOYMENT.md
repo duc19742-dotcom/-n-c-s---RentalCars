@@ -1,4 +1,8 @@
-# Triển khai và nghiệm thu
+# Ghi chú nếu sau này đưa lên mạng
+
+> Đồ án chạy trên máy cá nhân, không cần tài liệu này. Cách chạy nằm ở [README](../README.md).
+>
+> Bản Release cần khóa bản quyền của thư viện ảnh ImageSharp (`sixlabors.lic` hoặc biến `SixLaborsLicenseKey`), nên lệnh publish và Docker bên dưới chỉ chạy được khi đã có khóa.
 
 ## 1. Chuẩn bị cấu hình thật
 
@@ -17,7 +21,7 @@ dotnet ef migrations script --idempotent --project backend/RentalCars.Api --outp
 dotnet ef database update --project backend/RentalCars.Api
 ```
 
-Các migration tăng dần theo nhóm: nền tảng sàn, outbox/thu tiền thực tế, sổ ngân hàng, vận hành/chính sách. Đọc SQL trước khi áp dụng. Migration đầu tiên về dữ liệu trùng sẽ dừng để xử lý, không tự xóa bản ghi. Hồ sơ GPLX cũ thiếu điều kiện mới cần bổ sung. Xe cũ cần gán chủ và duyệt lại; không tự công khai mọi xe.
+Các migration tăng dần theo nhóm: nền tảng sàn, outbox/thu tiền thực tế, sổ ngân hàng, vận hành/chính sách. Đọc SQL trước khi áp dụng. Migration đầu tiên về dữ liệu trùng sẽ dừng để xử lý, không tự xóa bản ghi. Hồ sơ GPLX cũ thiếu điều kiện mới cần bổ sung.
 
 Ứng dụng kiểm tra pending migrations lúc khởi động. Không bật tự migrate theo mỗi request hoặc mỗi replica.
 
@@ -78,4 +82,4 @@ Phải thử RESTORE lên một database thử và khôi phục các file ảnh;
 
 ## 7. Những gì đã kiểm tra trong môi trường hiện tại
 
-Có build, unit/service tests, HTTP tests dùng InMemory, frontend regression và browser smoke với API fixture. Chưa có SQL Server/Docker/SMTP tài khoản thật để xác nhận vận hành đầu cuối. CI trong `.github/workflows/ci.yml` chỉ xác nhận phần tự động tương ứng, không tự xuất bản.
+Xem [VERIFICATION.md](VERIFICATION.md). Chưa thử Docker và chưa đưa lên máy chủ nào.

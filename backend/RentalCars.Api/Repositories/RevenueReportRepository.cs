@@ -19,6 +19,7 @@ namespace RentalCars.Api.Repositories
                 PaidToHosts = await payouts.Where(p => p.Status == "Paid").SumAsync(p => (decimal?)p.Amount) ?? 0,
                 RecognizedCommission = await payouts.Where(p => p.Status == "Paid").SumAsync(p => (decimal?)p.Commission) ?? 0,
                 PendingPayouts = await payouts.CountAsync(p => p.Status == "Pending"),
+                PendingAmount = await payouts.Where(p => p.Status == "Pending").SumAsync(p => (decimal?)p.Amount) ?? 0,
                 CompletedTrips = await _context.Bookings.CountAsync(b => (!hostId.HasValue || b.HostUserId == hostId) && b.Status == "Completed"),
                 Cars = await _context.Cars.Where(c => !hostId.HasValue || c.OwnerUserId == hostId).OrderBy(c => c.Id).Take(500)
                     .Select(c => new CarRevenueDto

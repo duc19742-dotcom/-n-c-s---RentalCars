@@ -60,8 +60,15 @@ namespace RentalCars.Api.Controllers
         [HttpGet("cars")] public async Task<IActionResult> Cars() => Ok(await _service.CarsAsync(UserId));
         [HttpGet("cars/{id:int}/documents")] public async Task<IActionResult> Documents(int id) => Ok(await _service.DocumentsAsync(id, UserId, User.IsInRole("Admin")));
         [HttpGet("cars/pending"), Authorize(Roles = "Admin")] public async Task<IActionResult> PendingCars() => Ok(await _service.PendingCarsAsync());
-        [HttpPost("cars")] public async Task<IActionResult> AddCar(HostCarDto dto) => Ok(new { id = await _service.SaveCarAsync(UserId, null, dto) });
-        [HttpPut("cars/{id:int}")] public async Task<IActionResult> EditCar(int id, HostCarDto dto) => Ok(new { id = await _service.SaveCarAsync(UserId, id, dto) });
+        [HttpPost("cars")] public async Task<IActionResult> AddCar(HostCarDto dto) => Saved(await _service.SaveCarAsync(UserId, null, dto));
+        [HttpPut("cars/{id:int}")] public async Task<IActionResult> EditCar(int id, HostCarDto dto) => Saved(await _service.SaveCarAsync(UserId, id, dto));
+        private OkObjectResult Saved(RentalCars.Api.Models.Car car) => Ok(new { car.Id, car.ListingStatus });
+        [HttpPut("cars/{id:int}/suspension"), Authorize(Roles = "Admin")]
+        public async Task<IActionResult> SuspendCar(int id, ReviewHostDto dto)
+        {
+            await _service.SuspendCarAsync(id, UserId, !dto.Approve, dto.Note);
+            return Ok();
+        }
         [HttpPut("cars/{id:int}/review"), Authorize(Roles = "Admin")]
         public async Task<IActionResult> ReviewCar(int id, ReviewHostDto dto)
         {

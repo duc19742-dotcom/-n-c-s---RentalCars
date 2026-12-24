@@ -45,5 +45,16 @@ namespace RentalCars.Api.Dtos
         {
             get; set;
         }
+        // Điểm giao xe khách chọn trên bản đồ, dùng để tính phí theo km.
+        [Range(-90, 90)]
+        public double? DeliveryLatitude
+        {
+            get; set;
+        }
+        [Range(-180, 180)]
+        public double? DeliveryLongitude
+        {
+            get; set;
+        }
     }
 }

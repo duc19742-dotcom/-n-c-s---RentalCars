@@ -21,7 +21,31 @@ namespace RentalCars.Api.Controllers
         public IActionResult Get() => Ok(new
         {
             business = _business,
-            policy = _policy,
+            // Không trả hoa hồng sàn: đó là thỏa thuận giữa sàn và chủ xe.
+            policy = new
+            {
+                _policy.Version,
+                _policy.HoldMinutes,
+                _policy.HostResponseHours,
+                _policy.HandoverOpenHours,
+                _policy.HandoverAutoConfirmHours,
+                _policy.ReturnAutoConfirmHours,
+                _policy.TurnaroundMinutes,
+                _policy.DepositPercent,
+                _policy.DeliveryFee,
+                _policy.DeliveryFeePerKm,
+                _policy.DeliveryMinFee,
+                _policy.DeliveryMaxKm,
+                _policy.MaxRentalDays,
+                _policy.LateFeePerHour,
+                _policy.LateGraceMinutes,
+                _policy.LateFullDayAfterHours,
+                _policy.FreeCancelMinutes,
+                _policy.NoShowFeePercent,
+                cancelTiers = _policy.EffectiveCancelTiers(),
+                _policy.AcceptBookings,
+                _policy.PoliciesApproved
+            },
             bank = new
             {
                 name = _configuration["BankTransferSettings:BankName"],

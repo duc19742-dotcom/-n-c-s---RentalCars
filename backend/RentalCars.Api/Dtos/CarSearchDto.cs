@@ -25,6 +25,24 @@ namespace RentalCars.Api.Dtos
         {
             get; set;
         }
+        // Chỉ xe không cần đặt cọc; chỉ xe có giao tận nơi.
+        public bool? NoDeposit
+        {
+            get; set;
+        }
+        public bool? Delivery
+        {
+            get; set;
+        }
+        public string? Brand
+        {
+            get; set;
+        }
+        // Đề xuất (mặc định), priceAsc, priceDesc, rating, trips, newest.
+        public string? Sort
+        {
+            get; set;
+        }
         public string? Transmission
         {
             get; set;

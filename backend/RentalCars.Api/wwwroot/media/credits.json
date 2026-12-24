@@ -1,0 +1,506 @@
+[
+  {
+    "file": "/media/cities/ha-noi.webp",
+    "label": "Hà Nội",
+    "title": "Hanoi - Turtle Tower (Tháp Rùa), Hoàn Kiếm Lake.jpg",
+    "author": "P. Hughes",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Hanoi_-_Turtle_Tower_(Th%C3%A1p_R%C3%B9a),_Ho%C3%A0n_Ki%E1%BA%BFm_Lake.jpg"
+  },
+  {
+    "file": "/media/cities/ho-chi-minh.webp",
+    "label": "TP. Hồ Chí Minh",
+    "title": "Ho Chi Minh City panorama 2019 (cropped2).jpg",
+    "author": "Lê Minh Phát",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ho_Chi_Minh_City_panorama_2019_(cropped2).jpg"
+  },
+  {
+    "file": "/media/cities/da-nang.webp",
+    "label": "Đà Nẵng",
+    "title": "Đà Nẵng Dragon Bridge.jpg",
+    "author": "Person-with-No Name",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%C4%90%C3%A0_N%E1%BA%B5ng_Dragon_Bridge.jpg"
+  },
+  {
+    "file": "/media/cities/hai-phong.webp",
+    "label": "Hải Phòng",
+    "title": "Cau-hoang-van-thu-hai-phong.jpg",
+    "author": "HP1992",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Cau-hoang-van-thu-hai-phong.jpg"
+  },
+  {
+    "file": "/media/cities/nha-trang.webp",
+    "label": "Nha Trang",
+    "title": "Nha-trang-3039566.jpg",
+    "author": "Quangpraha",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "page": "https://commons.wikimedia.org/wiki/File:Nha-trang-3039566.jpg"
+  },
+  {
+    "file": "/media/cities/da-lat.webp",
+    "label": "Đà Lạt",
+    "title": "Da Lat - Xuan Huong Lake.jpg",
+    "author": "P. Hughes",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Da_Lat_-_Xuan_Huong_Lake.jpg"
+  },
+  {
+    "file": "/media/cars/accent-1.jpg",
+    "label": "Hyundai Accent 1.4 AT",
+    "title": "2021 Hyundai Accent 1.4 Plus.jpg",
+    "author": "RL GNZLZ",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2021_Hyundai_Accent_1.4_Plus.jpg"
+  },
+  {
+    "file": "/media/cars/camry-1.jpg",
+    "label": "Toyota Camry 2.5Q",
+    "title": "2021 Toyota Camry GR Sport white front.jpg",
+    "author": "Throwawayacc222",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "page": "https://commons.wikimedia.org/wiki/File:2021_Toyota_Camry_GR_Sport_white_front.jpg"
+  },
+  {
+    "file": "/media/cars/camry-2.jpg",
+    "label": "Toyota Camry 2.5Q",
+    "title": "2021 Toyota Camry GR Sport white rear.jpg",
+    "author": "Throwawayacc222",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "page": "https://commons.wikimedia.org/wiki/File:2021_Toyota_Camry_GR_Sport_white_rear.jpg"
+  },
+  {
+    "file": "/media/cars/carnival-1.jpg",
+    "label": "Kia Carnival 2.2D Signature",
+    "title": "0 Kia Carnival (KA4).jpg",
+    "author": "Benespit",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:0_Kia_Carnival_(KA4).jpg"
+  },
+  {
+    "file": "/media/cars/carnival-2.jpg",
+    "label": "Kia Carnival 2.2D Signature",
+    "title": "0 Kia Carnival (KA4) 8.jpg",
+    "author": "Benespit",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:0_Kia_Carnival_(KA4)_8.jpg"
+  },
+  {
+    "file": "/media/cars/cclass-1.jpg",
+    "label": "Mercedes-Benz C 200 Avantgarde",
+    "title": "Mercedes-Benz C 200 AVANTGARDE (W206) front.jpg",
+    "author": "Tokumeigakarinoaoshima",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Mercedes-Benz_C_200_AVANTGARDE_(W206)_front.jpg"
+  },
+  {
+    "file": "/media/cars/cclass-2.jpg",
+    "label": "Mercedes-Benz C 200 Avantgarde",
+    "title": "Mercedes-Benz C 260L front (October 29, 2024).jpg",
+    "author": "メイド理世",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Mercedes-Benz_C_260L_front_(October_29,_2024).jpg"
+  },
+  {
+    "file": "/media/cars/city-1.jpg",
+    "label": "Honda City RS",
+    "title": "Honda City GN2 1.5 RS Platinum White Pearl - front.jpg",
+    "author": "Ethan Llamas",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Honda_City_GN2_1.5_RS_Platinum_White_Pearl_-_front.jpg"
+  },
+  {
+    "file": "/media/cars/city-2.jpg",
+    "label": "Honda City RS",
+    "title": "Honda City GN2 1.5 RS Platinum White Pearl - rear.jpg",
+    "author": "Ethan Llamas",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Honda_City_GN2_1.5_RS_Platinum_White_Pearl_-_rear.jpg"
+  },
+  {
+    "file": "/media/cars/city-3.jpg",
+    "label": "Honda City RS",
+    "title": "Honda City GN2 1.5 V - interior view.jpg",
+    "author": "Ethan Llamas",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Honda_City_GN2_1.5_V_-_interior_view.jpg"
+  },
+  {
+    "file": "/media/cars/civic-1.jpg",
+    "label": "Honda Civic RS 1.5 Turbo",
+    "title": "2022 Honda Civic e-HEV RS.jpg",
+    "author": "Chanokchon",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2022_Honda_Civic_e-HEV_RS.jpg"
+  },
+  {
+    "file": "/media/cars/cross-1.jpg",
+    "label": "Toyota Corolla Cross 1.8V",
+    "title": "2020 Toyota Corolla Cross 1.8 Hybrid (front), West Surabaya.jpg",
+    "author": "Alex Neman",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2020_Toyota_Corolla_Cross_1.8_Hybrid_(front),_West_Surabaya.jpg"
+  },
+  {
+    "file": "/media/cars/cross-2.jpg",
+    "label": "Toyota Corolla Cross 1.8V",
+    "title": "2022 Toyota Corolla Cross 1.8AT High white front view in Brunei.jpg",
+    "author": "AIMHO'S REBELLION 8490s",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2022_Toyota_Corolla_Cross_1.8AT_High_white_front_view_in_Brunei.jpg"
+  },
+  {
+    "file": "/media/cars/crv-1.jpg",
+    "label": "Honda CR-V L",
+    "title": "2023 Honda CR-V EX-L 4WD in Radiant Red Metallic, front left.jpg",
+    "author": "Mr.choppers",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2023_Honda_CR-V_EX-L_4WD_in_Radiant_Red_Metallic,_front_left.jpg"
+  },
+  {
+    "file": "/media/cars/crv-2.jpg",
+    "label": "Honda CR-V L",
+    "title": "2023 Honda CR-V EX-L 4WD in Radiant Red Metallic, rear right.jpg",
+    "author": "Mr.choppers",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2023_Honda_CR-V_EX-L_4WD_in_Radiant_Red_Metallic,_rear_right.jpg"
+  },
+  {
+    "file": "/media/cars/cx5-1.jpg",
+    "label": "Mazda CX-5 2.0 Premium",
+    "title": "Mazda CX-5 (KF) Facelift 1X7A6070.jpg",
+    "author": "Alexander Migl",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Mazda_CX-5_(KF)_Facelift_1X7A6070.jpg"
+  },
+  {
+    "file": "/media/cars/cx5-2.jpg",
+    "label": "Mazda CX-5 2.0 Premium",
+    "title": "Mazda CX-5 XD L Package 4WD (LDA-KF2P) interior.jpg",
+    "author": "Tokumeigakarinoaoshima",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Mazda_CX-5_XD_L_Package_4WD_(LDA-KF2P)_interior.jpg"
+  },
+  {
+    "file": "/media/cars/fortuner-1.jpg",
+    "label": "Toyota Fortuner 2.4 AT",
+    "title": "2022 Toyota Fortuner 2.8 VRZ GR Sport 4x2 GUN166R (20220428).jpg",
+    "author": "オーバードライブ83",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2022_Toyota_Fortuner_2.8_VRZ_GR_Sport_4x2_GUN166R_(20220428).jpg"
+  },
+  {
+    "file": "/media/cars/fortuner-2.jpg",
+    "label": "Toyota Fortuner 2.4 AT",
+    "title": "2021 Toyota Fortuner GR Sport 2.8 4WD.jpg",
+    "author": "Chanokchon",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2021_Toyota_Fortuner_GR_Sport_2.8_4WD.jpg"
+  },
+  {
+    "file": "/media/cars/i10-1.jpg",
+    "label": "Hyundai Grand i10 1.2 AT",
+    "title": "2021 Hyundai Grand i10 sedan 1.2AT Base blue front view in Brunei.jpg",
+    "author": "AIMHO'S REBELLION 8490s",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2021_Hyundai_Grand_i10_sedan_1.2AT_Base_blue_front_view_in_Brunei.jpg"
+  },
+  {
+    "file": "/media/cars/innova-1.jpg",
+    "label": "Toyota Innova 2.0G",
+    "title": "2019 Toyota Innova 2.0 G (107).jpg",
+    "author": "Bindydad123",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2019_Toyota_Innova_2.0_G_(107).jpg"
+  },
+  {
+    "file": "/media/cars/innova-2.jpg",
+    "label": "Toyota Innova 2.0G",
+    "title": "2019 Toyota Innova 2.0 G (14).jpg",
+    "author": "Bindydad123",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2019_Toyota_Innova_2.0_G_(14).jpg"
+  },
+  {
+    "file": "/media/cars/innova-3.jpg",
+    "label": "Toyota Innova 2.0G",
+    "title": "2019 Toyota Innova 2.0 G (19).jpg",
+    "author": "Bindydad123",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2019_Toyota_Innova_2.0_G_(19).jpg"
+  },
+  {
+    "file": "/media/cars/morning-1.jpg",
+    "label": "Kia Morning GT-Line",
+    "title": "2017 Kia Picanto GT-Line S 1.2 Front.jpg",
+    "author": "Vauxford",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2017_Kia_Picanto_GT-Line_S_1.2_Front.jpg"
+  },
+  {
+    "file": "/media/cars/morning-2.jpg",
+    "label": "Kia Morning GT-Line",
+    "title": "2017 Kia Picanto GT-Line S 1.2 Rear.jpg",
+    "author": "Vauxford",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2017_Kia_Picanto_GT-Line_S_1.2_Rear.jpg"
+  },
+  {
+    "file": "/media/cars/p3008-1.jpg",
+    "label": "Peugeot 3008 GT",
+    "title": "2020 Peugeot 3008 GT Premium PureTech Automatic 1.6 facelift.jpg",
+    "author": "Vauxford",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2020_Peugeot_3008_GT_Premium_PureTech_Automatic_1.6_facelift.jpg"
+  },
+  {
+    "file": "/media/cars/p3008-2.jpg",
+    "label": "Peugeot 3008 GT",
+    "title": "2021 Peugeot 3008 facelift Interior.jpg",
+    "author": "Vauxford",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2021_Peugeot_3008_facelift_Interior.jpg"
+  },
+  {
+    "file": "/media/cars/ranger-1.jpg",
+    "label": "Ford Ranger Wildtrak 4x4",
+    "title": "2022 Ford Ranger Wildtrak Double-Cab 2.0L Bi-Turbo 4x4.jpg",
+    "author": "Chanokchon",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2022_Ford_Ranger_Wildtrak_Double-Cab_2.0L_Bi-Turbo_4x4.jpg"
+  },
+  {
+    "file": "/media/cars/santafe-1.jpg",
+    "label": "Hyundai Santa Fe 2.2D Premium",
+    "title": "2022 Hyundai Santa Fe (facelift), front 4.23.22.jpg",
+    "author": "Kevauto",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2022_Hyundai_Santa_Fe_(facelift),_front_4.23.22.jpg"
+  },
+  {
+    "file": "/media/cars/santafe-2.jpg",
+    "label": "Hyundai Santa Fe 2.2D Premium",
+    "title": "2022 Hyundai Santa Fe 2.5T 'Calligraphy', rear 4.23.22.jpg",
+    "author": "Kevauto",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2022_Hyundai_Santa_Fe_2.5T_%27Calligraphy%27,_rear_4.23.22.jpg"
+  },
+  {
+    "file": "/media/cars/seltos-1.jpg",
+    "label": "Kia Seltos 1.4 Turbo",
+    "title": "2020 Kia Seltos SX - Side (cropped).jpg",
+    "author": "Areaseven",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2020_Kia_Seltos_SX_-_Side_(cropped).jpg"
+  },
+  {
+    "file": "/media/cars/seltos-2.jpg",
+    "label": "Kia Seltos 1.4 Turbo",
+    "title": "2020 Kia Seltos SX - Rear (cropped).jpg",
+    "author": "Areaseven",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2020_Kia_Seltos_SX_-_Rear_(cropped).jpg"
+  },
+  {
+    "file": "/media/cars/seltos-3.jpg",
+    "label": "Kia Seltos 1.4 Turbo",
+    "title": "2020 Kia Seltos SX - Interior 2.jpg",
+    "author": "Areaseven",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2020_Kia_Seltos_SX_-_Interior_2.jpg"
+  },
+  {
+    "file": "/media/cars/triton-1.jpg",
+    "label": "Mitsubishi Triton Athlete 4x4",
+    "title": "2019 Mitsubishi Triton Exceed 4x4 2.4 KL1TJ (20190722).jpg",
+    "author": "オーバードライブ83",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2019_Mitsubishi_Triton_Exceed_4x4_2.4_KL1TJ_(20190722).jpg"
+  },
+  {
+    "file": "/media/cars/triton-2.jpg",
+    "label": "Mitsubishi Triton Athlete 4x4",
+    "title": "2019 Mitsubishi Triton Exceed 4x4 2.4 KL1TJ interior (20190722).jpg",
+    "author": "オーバードライブ83",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2019_Mitsubishi_Triton_Exceed_4x4_2.4_KL1TJ_interior_(20190722).jpg"
+  },
+  {
+    "file": "/media/cars/tucson-1.jpg",
+    "label": "Hyundai Tucson 2.0 Đặc biệt",
+    "title": "Hyundai Tucson (NX4) 1X7A0424.jpg",
+    "author": "Alexander Migl",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Hyundai_Tucson_(NX4)_1X7A0424.jpg"
+  },
+  {
+    "file": "/media/cars/tucson-2.jpg",
+    "label": "Hyundai Tucson 2.0 Đặc biệt",
+    "title": "2021 Hyundai Tucson Ultimate T-GDi MHEV 1.6 Front.jpg",
+    "author": "Vauxford",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2021_Hyundai_Tucson_Ultimate_T-GDi_MHEV_1.6_Front.jpg"
+  },
+  {
+    "file": "/media/cars/vf5-1.jpg",
+    "label": "VinFast VF 5 Plus",
+    "title": "NewOne - Sunset orange electric SUV VinFast VF 5 plus in Christmas at Times City 05.jpg",
+    "author": "Newone",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:NewOne_-_Sunset_orange_electric_SUV_VinFast_VF_5_plus_in_Christmas_at_Times_City_05.jpg"
+  },
+  {
+    "file": "/media/cars/vf5-2.jpg",
+    "label": "VinFast VF 5 Plus",
+    "title": "NewOne - Sunset orange electric SUV VinFast VF 5 plus in Christmas at Times City 11.jpg",
+    "author": "Newone",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:NewOne_-_Sunset_orange_electric_SUV_VinFast_VF_5_plus_in_Christmas_at_Times_City_11.jpg"
+  },
+  {
+    "file": "/media/cars/vf5-3.jpg",
+    "label": "VinFast VF 5 Plus",
+    "title": "NewOne - Sunset orange electric SUV VinFast VF 5 plus in Christmas at Times City 10.jpg",
+    "author": "Newone",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:NewOne_-_Sunset_orange_electric_SUV_VinFast_VF_5_plus_in_Christmas_at_Times_City_10.jpg"
+  },
+  {
+    "file": "/media/cars/vf8-1.jpg",
+    "label": "VinFast VF 8 Plus",
+    "title": "Vinfast VF8 3.jpg",
+    "author": "Mliu92",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Vinfast_VF8_3.jpg"
+  },
+  {
+    "file": "/media/cars/vf8-2.jpg",
+    "label": "VinFast VF 8 Plus",
+    "title": "2022 Vinfast VF8 front view.jpg",
+    "author": "m.kienthuc.net.vn",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2022_Vinfast_VF8_front_view.jpg"
+  },
+  {
+    "file": "/media/cars/vios-1.jpg",
+    "label": "Toyota Vios 1.5E CVT",
+    "title": "2021 Toyota Vios 1.5J MT Super White front view in Brunei.jpg",
+    "author": "AIMHO'S REBELLION 8490s",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2021_Toyota_Vios_1.5J_MT_Super_White_front_view_in_Brunei.jpg"
+  },
+  {
+    "file": "/media/cars/vios-2.jpg",
+    "label": "Toyota Vios 1.5E CVT",
+    "title": "ViosNSP151E089FRLibraryKL.jpg",
+    "author": "Celica21gtfour",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:ViosNSP151E089FRLibraryKL.jpg"
+  },
+  {
+    "file": "/media/cars/xl7-1.jpg",
+    "label": "Suzuki XL7 1.5 AT",
+    "title": "2020 Suzuki XL7 GLX.jpg",
+    "author": "Chanokchon",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2020_Suzuki_XL7_GLX.jpg"
+  },
+  {
+    "file": "/media/cars/xl7-2.jpg",
+    "label": "Suzuki XL7 1.5 AT",
+    "title": "2020 Suzuki XL7 GLX (Rear).jpg",
+    "author": "Chanokchon",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2020_Suzuki_XL7_GLX_(Rear).jpg"
+  },
+  {
+    "file": "/media/cars/xl7-3.jpg",
+    "label": "Suzuki XL7 1.5 AT",
+    "title": "MIAS 2025 - Suzuki XL7 03.jpg",
+    "author": "Ethan Llamas",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:MIAS_2025_-_Suzuki_XL7_03.jpg"
+  },
+  {
+    "file": "/media/cars/xpander-1.jpg",
+    "label": "Mitsubishi Xpander Cross",
+    "title": "2022 Mitsubishi Xpander Cross (Indonesia) front view.jpg",
+    "author": "Andra Febrian",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2022_Mitsubishi_Xpander_Cross_(Indonesia)_front_view.jpg"
+  },
+  {
+    "file": "/media/cars/xpander-2.jpg",
+    "label": "Mitsubishi Xpander Cross",
+    "title": "2022 Mitsubishi Xpander Cross (Indonesia) rear view.jpg",
+    "author": "Andra Febrian",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2022_Mitsubishi_Xpander_Cross_(Indonesia)_rear_view.jpg"
+  },
+  {
+    "file": "/media/cars/xpander-3.jpg",
+    "label": "Mitsubishi Xpander Cross",
+    "title": "2022 Mitsubishi Xpander Cross (Indonesia) interior.jpg",
+    "author": "Andra Febrian",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2022_Mitsubishi_Xpander_Cross_(Indonesia)_interior.jpg"
+  }
+]

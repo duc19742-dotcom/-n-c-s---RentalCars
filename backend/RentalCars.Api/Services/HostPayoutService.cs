@@ -124,6 +124,7 @@ namespace RentalCars.Api.Services
                 payout.PaidAt = DateTime.UtcNow;
                 payout.PaidByUserId = staffId;
                 RentalAccess.Event(b, staffId, "PayoutPaid", $"Đã chuyển {payout.Amount:N0} VND cho chủ xe");
+                _repository.NotifyHost(b, $"Sàn đã chuyển {payout.Amount:N0} ₫ tiền chuyến #{b.Id} vào tài khoản của bạn.");
                 return true;
             });
         }

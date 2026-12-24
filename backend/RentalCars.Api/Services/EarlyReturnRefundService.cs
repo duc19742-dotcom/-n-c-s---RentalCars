@@ -47,6 +47,9 @@ namespace RentalCars.Api.Services
                         b.Payment.Amount = b.TotalPrice;
                     b.Transactions.Add(new BookingTransaction { Kind = "RefundRental", Amount = request.Amount, ExpectedAmount = request.Amount, Status = "PendingRefund", Note = "Hoàn trả sớm được hai bên đồng ý" });
                 }
+                _repository.NotifyHost(b, accept ? $"Khách đồng ý khoản hoàn trả sớm {request.Amount:N0} ₫." : "Khách chưa đồng ý khoản hoàn trả sớm bạn đề xuất.");
+                if (accept)
+                    _repository.NotifyStaff(b, $"Cần hoàn {request.Amount:N0} ₫ do trả xe sớm, đơn #{b.Id}.", "./admin-reconcile.html");
                 RentalAccess.Event(b, userId, "EarlyReturnRefundDecided", accept ? "Khách đồng ý khoản hoàn trả sớm" : "Khách chưa chấp nhận đề xuất hoàn");
                 return true;
             });

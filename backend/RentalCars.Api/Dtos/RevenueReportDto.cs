@@ -14,6 +14,10 @@ namespace RentalCars.Api.Dtos
         {
             get; set;
         }
+        public decimal PendingAmount
+        {
+            get; set;
+        }
         public int CompletedTrips
         {
             get; set;

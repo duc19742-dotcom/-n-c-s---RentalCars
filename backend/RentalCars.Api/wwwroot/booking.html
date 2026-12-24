@@ -3,87 +3,55 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Đặt xe - Rental Cars</title>
-        <link rel="stylesheet" href="./css/style.css?v=43" />
+        <title>Đặt xe — Rental Cars</title>
+        <meta name="description" content="Chọn lịch, gửi giấy phép lái xe và trả trước để giữ xe." />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Rental Cars" />
+        <meta property="og:title" content="Đặt xe — Rental Cars" />
+        <meta property="og:description" content="Chọn lịch, gửi giấy phép lái xe và trả trước để giữ xe." />
+        <meta property="og:image" content="/media/hero.webp" />
+        <meta property="og:locale" content="vi_VN" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="theme-color" content="#15171a" />
         <link rel="icon" href="./media/favicon.svg" type="image/svg+xml" />
-        <link rel="stylesheet" href="./css/site.css?v=46" />
-        <link rel="stylesheet" href="./css/app.css?v=46" />
+        <link rel="stylesheet" href="./css/site.css?v=61" />
+        <script>
+            if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("motion");
+        </script>
     </head>
-    <body class="site app">
-        <div class="container container--wide page-shell">
-            <div class="links" id="mainMenu"></div>
-            <section class="page-header page-header--split">
-                <div class="page-header__content">
-                    <p class="page-kicker">Đặt xe trực tuyến</p>
-                    <h1>Lên lịch cho chuyến đi của bạn</h1>
-                    <p class="page-lead">
-                        Chọn ngày nhận và trả xe, hệ thống sẽ kiểm tra lịch xe trước khi ghi nhận booking.
-                    </p>
+    <body class="site">
+        <div id="mainMenu"></div>
+
+        <main class="has-header">
+            <div class="wrap">
+                <a class="crumb" href="./cars.html" id="backToCar"><span aria-hidden="true">←</span> <span>Quay lại xe</span></a>
+                <div class="checkout">
+                    <div>
+                        <h1 id="bookingTitle">Đặt xe</h1>
+                        <a class="book-glance" id="tripGlance" href="#tripSummary"></a>
+                        <ol class="stepper" id="stepper" aria-label="Các bước đặt xe"></ol>
+                        <div id="stepBox" class="step" tabindex="-1"></div>
+                    </div>
+                    <aside class="book-sum" id="tripSummary" aria-label="Tóm tắt chuyến"></aside>
                 </div>
-                <span class="page-badge">Quy trình an toàn</span>
-            </section>
-
-            <div class="booking-layout">
-                <section class="surface surface--soft booking-form-card">
-                    <p class="page-kicker">Thông tin thuê xe</p>
-                    <h2 class="section-title">Gửi yêu cầu đặt xe</h2>
-                    <p class="section-subtitle">
-                        Bạn cần xác minh giấy phép lái xe thành công trước khi đặt xe.
-                    </p>
-                    <form id="bookingForm">
-                        <div class="form-group">
-                            <label for="carId">Mã xe</label>
-                            <input id="carId" type="number" required />
-                        </div>
-                        <div class="form-group">
-                            <label for="startDate">Ngày nhận xe</label>
-                            <input id="startDate" type="date" required />
-                        </div>
-                        <div class="form-group">
-                            <label for="endDate">Ngày trả xe</label>
-                            <input id="endDate" type="date" required />
-                        </div>
-                        <button type="submit">Gửi booking</button>
-                    </form>
-                    <p id="message" class="form-message"></p>
-                    <div id="bookingAction" class="booking-action"></div>
-                </section>
-
-                <aside class="booking-summary">
-                    <section class="summary-card">
-                        <p class="page-kicker">Quy trình</p>
-                        <h3>3 bước đơn giản</h3>
-                        <div class="summary-list">
-                            <div><span>Bước 1</span><strong>Chọn xe và lịch thuê</strong></div>
-                            <div><span>Bước 2</span><strong>Xác minh GPLX</strong></div>
-                            <div><span>Bước 3</span><strong>Gửi yêu cầu đặt xe</strong></div>
-                        </div>
-                    </section>
-                    <section class="summary-card summary-card--accent">
-                        <p class="page-kicker">Lưu ý</p>
-                        <h3>Giấy phép lái xe</h3>
-                        <p class="section-subtitle">
-                            Nếu chưa xác minh, bạn có thể gửi ảnh GPLX ngay trong trang tài khoản và theo dõi
-                            trạng thái duyệt.
-                        </p>
-                        <a class="action-link" href="./account.html#driver-license-section"
-                            >Tới trang xác minh</a
-                        >
-                    </section>
-                </aside>
             </div>
-        </div>
-        <script src="./js/config.js?v=43"></script>
-        <script src="./js/common.js?v=47"></script>
-        <script src="./js/site.js?v=46"></script>
-        <script src="./js/enhance.js?v=43"></script>
-        <script src="./js/booking.js?v=43"></script>
+        </main>
+
+        <script src="./js/config.js?v=61"></script>
+        <script src="./js/common.js?v=61"></script>
+        <script src="./js/marketplace-api.js?v=61"></script>
+        <script src="./vendor/gsap.min.js"></script>
+        <script src="./vendor/ScrollTrigger.min.js"></script>
+        <script src="./vendor/lenis.min.js"></script>
+        <script src="./js/site.js?v=61"></script>
+        <script src="./js/enhance.js?v=61"></script>
+        <script src="./js/car-ui.js?v=61"></script>
+        <script src="./js/place-picker.js?v=61"></script>
+        <script src="./js/booking.js?v=61"></script>
         <script>
             renderMenu();
             SiteMotion.start();
         </script>
-        <script src="./js/booking-redirect.js?v=43"></script>
-        <script src="./js/marketplace-api.js?v=47"></script>
-        <script src="./js/marketplace-shell.js?v=43"></script>
+        <script src="./js/marketplace-shell.js?v=61"></script>
     </body>
 </html>

@@ -11,10 +11,12 @@ namespace RentalCars.Api.Repositories
         private readonly ICarSearchRepository _search;
         private readonly RentalCars.Api.Services.IPromotionService _promotions;
         private readonly RentalCars.Api.Options.RentalPolicyOptions _policy;
+        private readonly RentalCars.Api.Services.INotifier _notifier;
 
-        public BookingRepository(AppDbContext context, RentalCars.Api.Services.IQuoteService quotes, ICarSearchRepository search, Microsoft.Extensions.Options.IOptions<RentalCars.Api.Options.RentalPolicyOptions> policy, RentalCars.Api.Services.IPromotionService promotions)
+        public BookingRepository(AppDbContext context, RentalCars.Api.Services.IQuoteService quotes, ICarSearchRepository search, Microsoft.Extensions.Options.IOptions<RentalCars.Api.Options.RentalPolicyOptions> policy, RentalCars.Api.Services.IPromotionService promotions, RentalCars.Api.Services.INotifier notifier)
         {
             _context = context;
+            _notifier = notifier;
             _quotes = quotes;
             _search = search;
             _policy = policy.Value;
@@ -42,7 +44,7 @@ namespace RentalCars.Api.Repositories
                 throw new RentalCars.Api.Services.BusinessRuleException("Bạn cần gửi ảnh GPLX trước khi đặt xe (sàn duyệt trước giờ nhận xe)");
             if (car.Seats == null || (!licensePending && !await _context.DriverLicenseVerifications.AnyAsync(v => v.UserId == booking.UserId && v.Status == "Approved" && v.ExpiresOn >= booking.EndDate.Date && v.ApprovedMaxSeats >= car.Seats)))
                 throw new RentalCars.Api.Services.BusinessRuleException("GPLX chưa đủ điều kiện hoặc hết hạn trước ngày kết thúc thuê; vui lòng cập nhật hồ sơ");
-            var quote = _quotes.Calculate(car, booking.StartDate, booking.EndDate, booking.PickupMethod);
+            var quote = _quotes.Calculate(car, booking.StartDate, booking.EndDate, booking.PickupMethod, booking.DeliveryLatitude, booking.DeliveryLongitude);
             await _promotions.ApplyAsync(quote, car.OwnerUserId.Value, booking.PromotionCode, reserve: true);
             quote.Fingerprint = RentalCars.Api.Services.QuoteFingerprint.Calculate(quote);
             if (booking.AcceptedQuoteFingerprint != quote.Fingerprint || booking.ExpectedTotal != quote.TotalPrice || booking.AcceptedPolicyVersion != quote.PolicyVersion)
@@ -50,6 +52,7 @@ namespace RentalCars.Api.Repositories
             booking.TotalPrice = quote.TotalPrice;
             booking.RentalSubtotal = quote.RentalSubtotal;
             booking.DeliveryFee = quote.DeliveryFee;
+            booking.DeliveryKm = quote.DeliveryKm ?? 0;
             booking.DepositRequired = quote.DepositRequired;
             booking.SecurityDepositRequired = quote.SecurityDepositRequired;
             booking.HostUserId = car.OwnerUserId;
@@ -98,131 +101,19 @@ namespace RentalCars.Api.Repositories
             var hostMessage = car.InstantBook
                 ? $"Xe {car.Brand} {car.Model} vừa được đặt nhanh. Khách đang thanh toán, bạn không cần duyệt."
                 : $"Có yêu cầu thuê xe {car.Brand} {car.Model}. Vui lòng trả lời trước {booking.HoldExpiresAt.Value.AddHours(7):HH:mm dd/MM}.";
-            var hostNotification = new UserNotification { UserId = car.OwnerUserId.Value, Message = hostMessage };
-            _context.UserNotifications.Add(hostNotification);
-            var hostEmail = await _context.Users.Where(u => u.Id == car.OwnerUserId).Select(u => u.Email).FirstAsync();
-            _context.EmailOutboxes.Add(new EmailOutbox { Recipient = hostEmail, Subject = car.InstantBook ? "Rental Cars - xe của bạn vừa được đặt" : "Rental Cars - có yêu cầu thuê xe", Body = hostMessage + " Đăng nhập mục Đơn thuê xe để xem chi tiết." });
+            var customerMessage = car.InstantBook
+                ? $"Đã giữ {car.Brand} {car.Model} cho bạn. Thanh toán trước {booking.HoldExpiresAt.Value.AddHours(7):HH:mm dd/MM} để xác nhận chuyến."
+                : $"Đã gửi yêu cầu thuê {car.Brand} {car.Model}. Chủ xe sẽ trả lời trước {booking.HoldExpiresAt.Value.AddHours(7):HH:mm dd/MM}, bạn chưa phải thanh toán.";
             _context.Bookings.Add(booking);
             await _context.SaveChangesAsync();
-            // Mã đơn chỉ có sau khi lưu: gắn vào thông báo để chủ xe bấm là mở đúng đơn.
-            hostNotification.BookingId = booking.Id;
+            // Mã đơn chỉ có sau khi lưu: gắn vào thông báo để bấm là mở đúng đơn.
+            _notifier.ToUser(car.OwnerUserId.Value, hostMessage, booking.Id);
+            _notifier.ToUser(booking.UserId, customerMessage, booking.Id);
+            if (licensePending)
+                _notifier.ToStaff($"{user.FullName} đã đặt xe nhưng GPLX còn chờ duyệt. Cần duyệt trước {booking.StartDate:HH:mm dd/MM}.", booking.Id, "./admin-driver-license.html");
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();
             return booking;
         }
-
-        public async Task<List<Booking>> GetByUserIdAsync(int userId)
-        {
-            return await _context.Bookings.Include(b => b.Car).Include(b => b.Payment).Where(b => b.UserId == userId).ToListAsync();
-        }
-
-        public async Task<List<Booking>> GetAllAsync() // trả toàn bộ booking
-        {
-            return await _context.Bookings // Truy vấn
-                .Include(b => b.Car) // lấy thông tin xe
-                .Include(b => b.User) // lấy thông tin user
-                .OrderByDescending(b => b.Id)
-                .ToListAsync(); // chuyển kq thành dsach
-        }
-
-        public async Task<Booking?> UpdateStatusAsync(int id, string status)
-        {
-            var booking = await _context.Bookings
-                .Include(b => b.Car)
-                .Include(b => b.Contract)
-                .Include(b => b.Payment)
-                .Include(b => b.HandoverReport)
-                .Include(b => b.ReturnReport)
-                .FirstOrDefaultAsync(b => b.Id == id);
-
-            if (booking == null)
-            {
-                return null;
-            }
-
-            if (!string.IsNullOrEmpty(booking.QuoteSnapshot))
-                return null;
-            if (booking.Status != "Pending" || (status != "Confirmed" && status != "Cancelled"))
-                return null;
-            if (status == "Cancelled" && booking.Payment != null &&
-                booking.Payment.Status != "PendingTransfer" && booking.Payment.Status != "Rejected")
-                return null;
-            booking.Status = status;
-
-            await _context.SaveChangesAsync();
-            return booking;
-        }
-
-        public async Task<Booking?> CancelByUserAsync(int bookingId, int userId)
-        {
-            var booking = await _context.Bookings
-                .Include(b => b.Car)
-                .Include(b => b.Payment)
-                .FirstOrDefaultAsync(b => b.Id == bookingId && b.UserId == userId);
-
-            if (booking == null)
-            {
-                return null;
-            }
-
-            if (!string.IsNullOrEmpty(booking.QuoteSnapshot))
-                return null;
-            if (booking.Status == "Cancelled")
-            {
-                return booking;
-            }
-
-            if (booking.Status != "Pending" && booking.Status != "Confirmed")
-                return null;
-            if (booking.Payment != null && booking.Payment.Status != "PendingTransfer" && booking.Payment.Status != "Rejected")
-                return null;
-            booking.Status = "Cancelled";
-
-            await _context.SaveChangesAsync();
-            return booking;
-        }
-
-        public async Task<bool> HasOverlappingBookingAsync(int carId, DateTime startDate, DateTime endDate)
-        {
-            return await _context.Bookings.AnyAsync(b =>
-                b.CarId == carId && //check đúng xe đó
-                b.Status != "Cancelled" && b.Status != "Completed" && b.Status != "Expired" && //xe nào đã hủy thì không tính
-                startDate < b.EndDate &&
-                endDate > b.StartDate
-                );// Công thức trùng lịch đặt xe
-        }
-
-        public async Task<Booking?> GetByIdAsync(int id)
-        {
-            return await _context.Bookings
-                .Include(b => b.User)
-                .Include(b => b.Car)
-                .Include(b => b.Contract)
-                .Include(b => b.Payment)
-                .Include(b => b.HandoverReport)
-                .Include(b => b.ReturnReport)
-                .FirstOrDefaultAsync(b => b.Id == id);
-        }
-
-        public async Task<bool> DeleteCancelledAsync(int id)
-        {
-            var booking = await _context.Bookings
-                .FirstOrDefaultAsync(b => b.Id == id);
-
-            if (booking == null || !string.IsNullOrEmpty(booking.QuoteSnapshot) || booking.Status != "Cancelled" ||
-                await _context.Payments.AnyAsync(p => p.BookingId == id) ||
-                await _context.Contracts.AnyAsync(c => c.BookingId == id) ||
-                await _context.HandoverReports.AnyAsync(r => r.BookingId == id) ||
-                await _context.ReturnReports.AnyAsync(r => r.BookingId == id))
-            {
-                return false;
-            }
-
-            _context.Bookings.Remove(booking);
-            await _context.SaveChangesAsync();
-
-            return true;
-        }
-
     }
 }

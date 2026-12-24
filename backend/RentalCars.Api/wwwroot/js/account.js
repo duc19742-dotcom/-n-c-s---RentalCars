@@ -49,7 +49,30 @@ function updatePreview(source = avatarImageUrl) {
     avatarPreview.src = source || "./images/avatar-placeholder.svg";
 }
 
+// Hồ sơ hiện dạng tóm tắt; form chỉ mở khi bấm "Sửa thông tin" (giảm 14 ô nhập luôn mở sẵn trên trang).
+function renderProfileSummary(profile) {
+    const facts = [
+        ["Họ và tên", profile.fullName],
+        ["Email / tên đăng nhập", profile.email],
+        ["Số điện thoại", profile.phoneNumber],
+        ["Ngày sinh", profile.dateOfBirth ? formatDateOnly(profile.dateOfBirth) : ""],
+        ["Giới tính", profile.gender],
+        ["Địa chỉ", profile.address],
+    ];
+    document.getElementById("profileFacts").innerHTML = facts
+        .map(([label, value]) => `<div><dt>${label}</dt><dd>${value ? escapeText(value) : '<span class="trip-muted">Chưa có</span>'}</dd></div>`)
+        .join("");
+    document.getElementById("summaryAvatar").src = profile.avatarUrl || "./images/avatar-placeholder.svg";
+}
+function setProfileEditing(editing) {
+    document.getElementById("profileEdit").hidden = !editing;
+    document.getElementById("profileSummary").hidden = editing;
+    if (editing) fullNameInput.focus();
+}
+document.getElementById("editProfile").addEventListener("click", () => setProfileEditing(true));
+
 function fillProfileForm(profile) {
+    renderProfileSummary(profile);
     fullNameInput.value = profile.fullName || "";
     emailInput.value = profile.email || "";
     phoneNumberInput.value = profile.phoneNumber || "";
@@ -119,6 +142,23 @@ function fillDriverLicenseForm(verification) {
     loadPrivateImage(frontLicensePreview, frontImageUrl);
     loadPrivateImage(backLicensePreview, backImageUrl);
     renderDriverLicenseStatus(verification);
+    const status = verification?.status || "NotSubmitted";
+    const locked = ["Approved", "Pending"].includes(status);
+    driverLicenseForm.hidden = locked;
+    document.querySelector(".license-intro").hidden = locked;
+    document.getElementById("requestLicenseUpdate").hidden = status !== "Approved";
+    const facts = document.getElementById("licenseFacts");
+    facts.hidden = !locked;
+    facts.innerHTML = locked
+        ? [
+              ["Hạng", verification.licenseClass],
+              ["Số GPLX", verification.licenseNumber],
+              ["Họ tên trên GPLX", verification.fullName],
+              ["Hết hạn", verification.expiresOn ? formatDateOnly(verification.expiresOn) : ""],
+          ]
+              .map(([label, value]) => `<div><dt>${label}</dt><dd>${escapeText(value || "—")}</dd></div>`)
+              .join("")
+        : "";
 }
 
 async function loadDriverLicenseVerification() {
@@ -246,8 +286,9 @@ fullNameInput.addEventListener("input", () => updatePreview());
 resetButton.addEventListener("click", () => {
     if (originalProfile) {
         fillProfileForm(originalProfile);
-        setMessage(message, "Đã đặt lại theo dữ liệu ban đầu.", "info");
+        setMessage(message, "");
     }
+    setProfileEditing(false);
 });
 
 accountForm.addEventListener("submit", async (event) => {
@@ -290,6 +331,9 @@ accountForm.addEventListener("submit", async (event) => {
         localStorage.setItem("user", JSON.stringify(currentUser));
         originalProfile = { ...originalProfile, ...profileData, email: emailInput.value };
         fillProfileForm(originalProfile);
+        setProfileEditing(false);
+        setMessage(message, "");
+        setMessage(document.getElementById("profileSaved"), result.message || "Cập nhật hồ sơ thành công.", "success");
     } catch (error) {
         setMessage(message, error.message || "Không thể kết nối đến máy chủ.", "error");
         console.error(error);

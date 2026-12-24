@@ -1,33 +1,53 @@
-# Phạm vi triển khai
+# Chức năng và giới hạn
 
-## Mô hình đã chốt
+## Vai trò
 
-Sàn nhiều chủ xe, không phải website của một đội xe duy nhất. Tài khoản User có thể đăng ký thêm hồ sơ chủ xe. Chủ xe chỉ quản lý tài sản/đơn của mình; Admin quản lý sàn; Employee đối soát và hỗ trợ theo quyền.
+Một tài khoản khách có thể đăng ký thêm làm chủ xe. Chủ xe chỉ quản lý xe và đơn của mình. Nhân viên duyệt giấy phép lái xe, đối soát tiền và trả lời hỗ trợ. Quản trị làm được mọi việc của nhân viên, thêm duyệt chủ xe, duyệt xe, chi tiền cho chủ xe, quản lý tài khoản.
 
-## Các nhóm chức năng đã có mã nguồn và giao diện
+## Khách thuê
 
-1. **Tìm xe/báo giá**: thông số có cấu trúc, địa điểm/lịch/bộ lọc, phân trang, giá cuối tuần, báo giá server, chính sách snapshot và dấu xác nhận, mã ưu đãi do chủ xe tài trợ.
-2. **Chủ xe/xe đăng bán**: đăng ký, kiểm duyệt, giấy tờ riêng tư, ngân hàng nhận tiền, khóa/mở, gán xe cũ, rowversion, nhật ký tác nhân; xe mới cần đủ thông số và giấy tờ.
-3. **Lịch/đơn**: chặn bảo trì/đơn ngoài, khoảng vệ sinh, chủ xe nhận/từ chối, hạn giữ chỗ và worker hết hạn; kiểm tra GPLX còn hạn và điều kiện loại xe đã được nhân viên đối chiếu.
-4. **Tiền/hoa hồng**: nhiều giao dịch, tiền thuê/bảo đảm/phụ phí riêng; nhận thiếu/thừa; sổ biên lai duy nhất; hợp đồng sau giữ chỗ; quyết toán chủ xe và báo cáo tiền đã thực chi.
-5. **Ngoại lệ**: yêu cầu hủy, sàn duyệt, hoàn tiền thực tế, no-show phải xác minh, gia hạn kiểm tra lại lịch, trả sớm hoàn theo thỏa thuận hai bên, đổi ngân hàng qua ticket.
-6. **Giao nhận/chứng từ**: ảnh riêng tư, số km/xăng/pin/phụ kiện, hai bên xác nhận, phí km theo snapshot, hoàn bảo đảm, hợp đồng HTML in/lưu PDF và phụ lục.
-7. **Chăm sóc/tiếp thị**: ticket hỗ trợ/tranh chấp/quyền dữ liệu, thông báo trong app, email outbox có retry và nhắc lịch, đánh giá từ chuyến thật, trang xe HTML server, sitemap theo tên miền thật.
-8. **Vận hành**: thu hồi token sau đổi mật khẩu, proxy tin cậy, health endpoints, no-store cho API, giới hạn auth/upload; Docker/compose mẫu, CI và tài liệu sao lưu/nghiệm thu.
+- **Tìm xe**: theo thành phố và ngày giờ, lọc theo hãng, số chỗ, giá, hộp số, nhiên liệu; sắp xếp theo giá, sao, số chuyến; xem trên bản đồ; lưu xe yêu thích.
+- **Trang xe**: ảnh, lịch trống, phụ phí, giấy tờ cần có, chính sách hủy, đánh giá, trang riêng của chủ xe, xe tương tự.
+- **Đặt xe ba bước**: lịch và nơi nhận, giấy tờ, thanh toán. Tự đến lấy hoặc giao tận nơi tính theo km. Đăng nhập giữa chừng không mất thông tin.
+- **Thanh toán**: quét mã VietQR, trả trước 30% hoặc trả hết. Có nút giả lập tiền về khi trình diễn.
+- **Trong chuyến**: nhắn tin với chủ xe, xem liên hệ sau khi xác nhận, xác nhận biên bản, xin gia hạn, hủy và biết ngay số tiền được hoàn, in hợp đồng, đánh giá.
 
-## Các phần cần đơn vị vận hành cung cấp hoặc thực hiện bên ngoài code
+## Chủ xe
 
-- Danh tính công ty/hộ kinh doanh, tên miền, chính sách được duyệt, thông tin thuế/hóa đơn và thủ tục sàn thương mại điện tử hiện hành.
-- Hồ sơ chủ xe/xe, loại GPLX được chấp nhận, bảo hiểm và quy trình xử lý sự cố thực tế. Kiểm tra kỹ thuật không chứng minh giấy tờ là thật.
-- SQL Server, SMTP, HTTPS/reverse proxy, nơi lưu bền vững, backup và nhân sự đối soát/hỗ trợ.
-- Nếu cần tự động đối soát/chi tiền, SMS, định danh điện tử, ký số, hóa đơn: chọn nhà cung cấp và tài khoản hợp lệ trước khi tích hợp. Bản này vận hành thủ công có sổ đối soát, không có webhook giả.
-- Kiểm thử tải, đồng thời và phục hồi trên môi trường triển khai thật.
+- Đăng ký, đăng xe kèm giấy tờ và vị trí trên bản đồ, đặt giá thường, cuối tuần, ngày lễ.
+- Nhận hoặc từ chối đơn, bật đặt nhanh, chặn ngày trên lịch, tạo mã ưu đãi.
+- Lập biên bản giao và nhận xe có ảnh; phí trễ và phí vượt km tính sẵn.
+- Xem thu nhập, khoản đang chờ và lịch sử chi trả.
 
-## Giới hạn đã chủ động đặt
+## Nhân viên và quản trị
 
-- Phiên bản hiện hỗ trợ xe tự lái tối đa 9 chỗ; không có tài xế/điều phối tài xế.
-- Một chuyến không quá MaxRentalDays; tổng báo giá tối đa 1 tỷ VND để thống nhất giới hạn giao dịch.
-- Một số hàng đợi quản trị và lịch sử hiển thị tối đa 100 bản ghi gần nhất; báo cáo đội xe tối đa 500 xe. Cần mở phân trang đầy đủ khi mở rộng quy mô.
-- Xác nhận trên web và hợp đồng HTML không tự trở thành chữ ký số. Hoạt động pháp lý/nghiệp vụ phải được đơn vị vận hành rà soát.
-- Thời hạn lưu dữ liệu là chính sách dự kiến; chưa tự xóa chứng từ/GPLX theo lịch khi còn nghĩa vụ hợp đồng hoặc tranh chấp. Yêu cầu quyền dữ liệu được nhân viên xử lý qua ticket.
-- Email dùng cơ chế ít nhất một lần: retry sau sự cố có thể gây nhận lặp. Thông báo trong app là nguồn trạng thái chính xác.
+- Việc hôm nay: xe cần giao, cần nhận, hàng chờ cần xử lý.
+- Duyệt giấy phép, chủ xe, xe; đối soát tiền vào, hoàn tiền, chi tiền cho chủ xe theo từng khoản hoặc nhiều khoản một lần.
+- Trả lời hỗ trợ và khiếu nại; xem hợp đồng; quản lý xe, khách hàng, nhân viên.
+- Cảnh báo giao dịch bất thường và giấy tờ dùng lại.
+- Bản đồ xe đang chạy, vùng theo dõi, hành trình GPS từ điện thoại.
+
+## Mức phí đang áp dụng
+
+| Khoản | Mức |
+| --- | --- |
+| Trả trước để giữ xe | 30% tiền thuê, hoặc trả hết |
+| Hoa hồng của sàn | 10% tiền thuê, trừ khi chi cho chủ xe |
+| Giao xe tận nơi | 15.000 ₫/km, tối thiểu 50.000 ₫, tối đa 20 km |
+| Trả trễ | Dưới 30 phút miễn phí; sau đó 70.000 ₫/giờ; từ 5 giờ tính một ngày |
+| Hủy trong 60 phút sau khi thanh toán | Hoàn đủ |
+| Hủy trước 7 ngày | Giữ 10% tiền giữ chỗ |
+| Hủy trước 2 đến 7 ngày | Giữ 50% tiền giữ chỗ |
+| Hủy dưới 2 ngày, hoặc không đến nhận | Giữ toàn bộ tiền giữ chỗ |
+| Chủ xe hủy | Khách được hoàn đủ |
+
+Chủ xe có thể đặt mức phí giao xe và phí trễ riêng cho từng xe. Mức chung sửa ở `RentalPolicy` trong `appsettings.json`.
+
+## Giới hạn
+
+- Chỉ có xe tự lái, tối đa 9 chỗ. Một chuyến tối đa 90 ngày.
+- Tiền chưa tự về từ ngân hàng thật: hệ thống có sẵn đường nhận báo có, nhưng chưa nối với tài khoản nào. Khi trình diễn dùng nút giả lập hoặc nhân viên đối soát tay.
+- Hoàn tiền và chi tiền là chuyển khoản tay rồi ghi mã giao dịch vào web.
+- Điện thoại chỉ gửi được GPS khi trang mở bằng HTTPS hoặc trên chính máy chạy web, và cần giữ màn hình bật.
+- Một số danh sách quản trị hiện tối đa 100 đến 200 bản ghi gần nhất.
+- Thư có thể gửi lặp khi mất mạng đúng lúc gửi; thông báo trên web luôn đúng.

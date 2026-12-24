@@ -13,72 +13,54 @@
         <meta property="og:locale" content="vi_VN" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="theme-color" content="#15171a" />
-        <link rel="stylesheet" href="./css/style.css?v=43" />
+        <link rel="stylesheet" href="./css/style.css?v=61" />
         <link rel="icon" href="./media/favicon.svg" type="image/svg+xml" />
-        <link rel="stylesheet" href="./css/site.css?v=46" />
-        <link rel="stylesheet" href="./css/app.css?v=46" />
+        <link rel="stylesheet" href="./css/site.css?v=61" />
+        <link rel="stylesheet" href="./css/app.css?v=61" />
     </head>
     <body class="site app auth">
         <div id="mainMenu"></div>
         <div class="container container--wide auth-page">
             <div class="auth-layout">
                 <section class="auth-side">
-                    <p class="page-kicker">Bắt đầu hành trình</p>
-                    <h1>Tạo tài khoản và đặt chiếc xe phù hợp</h1>
-                    <p class="auth-side__lead">
-                        Lưu hành trình, quản lý booking và theo dõi các bước thuê xe một cách gọn gàng.
-                    </p>
-                    <div class="auth-highlights">
-                        <div class="highlight-card">
-                            <strong>Theo dõi booking</strong
-                            ><span>Nắm rõ lịch thuê và trạng thái đặt xe.</span>
-                        </div>
-                        <div class="highlight-card">
-                            <strong>Xác minh GPLX</strong
-                            ><span>Gửi hồ sơ trực tuyến để sẵn sàng thuê xe.</span>
-                        </div>
-                        <div class="highlight-card">
-                            <strong>Thanh toán dễ dàng</strong
-                            ><span>Thông tin chuyển khoản hiển thị rõ ràng.</span>
-                        </div>
-                    </div>
+                    <h1>Một tài khoản để thuê xe và cho thuê xe</h1>
+                    <p class="auth-side__lead">Mất chưa đến một phút. Giấy phép lái xe bạn gửi sau, khi đặt chuyến đầu tiên.</p>
                 </section>
                 <section class="auth-panel">
-                    <p class="page-kicker">Đăng ký</p>
-                    <h2 class="section-title">Tạo tài khoản mới</h2>
-                    <p class="section-subtitle">Điền thông tin cơ bản để bắt đầu.</p>
-                    <div class="links">
-                        <a href="./login.html">Quay lại đăng nhập</a><a href="./cars.html">Xem xe</a>
-                    </div>
+                    <h2 class="section-title">Tạo tài khoản</h2>
+                    <p id="message" class="form-message" role="status"></p>
                     <form id="registerForm">
                         <div class="form-group">
                             <label for="fullname">Họ và tên</label
-                            ><input id="fullname" type="text" placeholder="Nhập họ và tên" required />
+                            ><input id="fullname" type="text" autocomplete="name" maxlength="150" required />
                         </div>
                         <div class="form-group">
                             <label for="email">Email</label
-                            ><input id="email" type="email" placeholder="Nhập email" required />
+                            ><input id="email" type="email" autocomplete="email" required />
                         </div>
                         <div class="form-group">
                             <label for="password">Mật khẩu</label
-                            ><input id="password" type="password" placeholder="Nhập mật khẩu" required />
+                            ><input id="password" type="password" autocomplete="new-password" minlength="6" required />
+                            <small>Ít nhất 6 ký tự</small>
                         </div>
                         <button type="submit">Tạo tài khoản</button>
                     </form>
-                    <p id="message" class="form-message"></p>
+                    <div class="auth-panel__links">
+                        <div class="links"><a href="./login.html" data-keep-next>Đã có tài khoản? Đăng nhập</a></div>
+                    </div>
                 </section>
             </div>
         </div>
-        <script src="./js/config.js?v=43"></script>
-        <script src="./js/common.js?v=47"></script>
-        <script src="./js/site.js?v=46"></script>
-        <script src="./js/enhance.js?v=43"></script>
+        <script src="./js/config.js?v=61"></script>
+        <script src="./js/common.js?v=61"></script>
+        <script src="./js/site.js?v=61"></script>
+        <script src="./js/enhance.js?v=61"></script>
         <script>
             renderMenu();
             SiteMotion.start();
         </script>
-        <script src="./js/register.js?v=43"></script>
-        <script src="./js/marketplace-api.js?v=47"></script>
-        <script src="./js/marketplace-shell.js?v=43"></script>
+        <script src="./js/register.js?v=61"></script>
+        <script src="./js/marketplace-api.js?v=61"></script>
+        <script src="./js/marketplace-shell.js?v=61"></script>
     </body>
 </html>

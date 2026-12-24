@@ -12,6 +12,18 @@ const Market = {
         }
     },
     staff: () => ["Admin", "Employee"].includes(Market.user()?.role),
+    // Chuyến đã qua giờ hẹn mà chưa sang bước sau: đã xác nhận nhưng chưa giao xe, hoặc đang thuê nhưng chưa trả xe.
+    // Trạng thái vẫn giữ nguyên (sàn không tự hủy), nên giao diện phải báo rõ để hai bên xử lý.
+    // Đã có yêu cầu hủy / báo khách không đến đang chờ sàn thì coi như đã có người xử lý, không báo trễ nữa.
+    late(b, now = Date.now()) {
+        if ((b?.cancellations || []).some((c) => c.status === "Pending")) return null;
+        const kind = b?.status === "Confirmed" ? "pickup" : b?.status === "InProgress" ? "return" : "";
+        const due = kind && toVietnamDate(kind === "pickup" ? b.startDate : b.endDate);
+        if (!due || due.getTime() > now) return null;
+        const minutes = Math.floor((now - due.getTime()) / 60000);
+        const span = minutes >= 1440 ? `${Math.floor(minutes / 1440)} ngày` : minutes >= 60 ? `${Math.floor(minutes / 60)} giờ` : `${Math.max(1, minutes)} phút`;
+        return { kind, span };
+    },
     async api(path, options = {}) {
         const headers = { ...options.headers };
         if (localStorage.getItem("token")) headers.Authorization = `Bearer ${localStorage.getItem("token")}`;
@@ -20,7 +32,8 @@ const Market = {
         const result = await response.json().catch(() => ({}));
         if (!response.ok) {
             if (response.status === 401) {
-                if (typeof goToLogin === "function") goToLogin();
+                // soft: phần phụ của trang công khai (ví dụ xe yêu thích) không được đẩy khách sang trang đăng nhập.
+                if (!options.soft && typeof goToLogin === "function") goToLogin();
                 throw new Error("Vui lòng đăng nhập để tiếp tục.");
             }
             throw new Error(
@@ -59,6 +72,8 @@ const Market = {
             Market.message(error.message, true);
         }
     },
+    // Trạng thái hồ sơ chủ xe và tin đăng: bên duyệt là sàn, không phải chủ xe.
+    approval: (value) => (value === "Pending" ? "Chờ sàn duyệt" : Market.status(value)),
     status(value) {
         return (
             {

@@ -60,6 +60,35 @@ namespace RentalCars.Api.Models
         {
             get; set;
         }
+        // Giá ngày lễ (Tết, 30/4, Quốc khánh...). Null: dùng giá cuối tuần hoặc giá ngày thường.
+        public decimal? HolidayPrice
+        {
+            get; set;
+        }
+        // Phí trả xe trễ mỗi giờ. Null: dùng mức chung của sàn (RentalPolicy:LateFeePerHour).
+        public decimal? LateFeePerHour
+        {
+            get; set;
+        }
+        // Giao xe tận nơi: chủ xe bật/tắt, tự đặt đơn giá mỗi km và khoảng cách tối đa. Null: dùng mức chung của sàn.
+        public bool DeliveryEnabled { get; set; } = true;
+        public decimal? DeliveryFeePerKm
+        {
+            get; set;
+        }
+        public int? DeliveryMaxKm
+        {
+            get; set;
+        }
+        // Tọa độ chính xác của điểm giao nhận. Khách chỉ thấy vị trí gần đúng cho tới khi đơn được xác nhận.
+        public double? Latitude
+        {
+            get; set;
+        }
+        public double? Longitude
+        {
+            get; set;
+        }
         public string Brand { get; set; } = string.Empty;
         public string Model { get; set; } = string.Empty;
         public string LicensePlate { get; set; } = string.Empty; // Biển số

@@ -14,6 +14,10 @@ namespace RentalCars.Api.Services
             _configuration = configuration;
         }
 
+        // Khách và chủ xe giữ đăng nhập 14 ngày; quản trị và nhân viên 12 giờ.
+        // Đổi mật khẩu hoặc khóa tài khoản làm token_version không khớp nên phiên cũ mất hiệu lực ngay.
+        public static TimeSpan Lifetime(string role) => role is "Admin" or "Employee" ? TimeSpan.FromHours(12) : TimeSpan.FromDays(14);
+
         public string CreateToken(User user)
         {
             var claims = new List<Claim>
@@ -34,7 +38,7 @@ namespace RentalCars.Api.Services
                 issuer: _configuration["Jwt:Issuer"],
                 audience: _configuration["Jwt:Audience"],
                 claims: claims,
-                expires: DateTime.UtcNow.AddHours(2),
+                expires: DateTime.UtcNow.Add(Lifetime(user.Role)),
                 signingCredentials: credentials
             );
             return new JwtSecurityTokenHandler().WriteToken(tokenDescriptor);

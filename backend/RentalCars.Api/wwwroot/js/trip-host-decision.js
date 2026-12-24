@@ -5,7 +5,7 @@ TripFeatureActions.register(["accept", "decline"], async (action, id, context) =
     switch (action) {
         case "accept":
         case "decline":
-            note = await UI.prompt("Ghi chú cho khách", { title: action === "accept" ? "Nhận đơn thuê" : "Từ chối đơn thuê", multiline: true, required: false, danger: action === "decline", okText: action === "accept" ? "Nhận đơn" : "Từ chối" });
+            note = await UI.prompt(action === "accept" ? "Lời nhắn cho khách" : "Lý do từ chối", { title: action === "accept" ? "Nhận đơn thuê" : "Từ chối đơn thuê", multiline: true, required: action === "decline", danger: action === "decline", okText: action === "accept" ? "Nhận đơn" : "Từ chối" });
             if (note === null) return false;
             await Market.post(`/rental-bookings/${context.bookingId}/host-decision`, {
                 approve: action === "accept",

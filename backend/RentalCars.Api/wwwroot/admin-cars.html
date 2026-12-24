@@ -4,10 +4,10 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>Quản lý xe - Rental Cars</title>
-        <link rel="stylesheet" href="./css/style.css?v=43" />
+        <link rel="stylesheet" href="./css/style.css?v=61" />
         <link rel="icon" href="./media/favicon.svg" type="image/svg+xml" />
-        <link rel="stylesheet" href="./css/site.css?v=46" />
-        <link rel="stylesheet" href="./css/app.css?v=46" />
+        <link rel="stylesheet" href="./css/site.css?v=61" />
+        <link rel="stylesheet" href="./css/app.css?v=61" />
     </head>
     <body class="site app">
         <div class="container container--wide page-shell admin-page">
@@ -15,132 +15,74 @@
             <section class="page-header">
                 <div class="page-header__content">
                     <p class="page-kicker">Đội xe</p>
-                    <h1>Quản lý xe cho thuê</h1>
-                    <p class="page-lead">Thêm xe, cập nhật hình ảnh và thông tin hiển thị tới khách hàng.</p>
+                    <h1>Danh sách xe</h1>
+                    <p class="page-lead">Toàn bộ xe trên sàn, của mọi chủ xe.</p>
                 </div>
                 <span class="page-badge">Danh mục xe</span>
             </section>
             <div class="admin-layout">
                 <section class="surface surface--soft admin-form-shell">
                     <h2 class="section-title">Biên tập xe</h2>
-                    <p class="section-subtitle">Tạo mới hoặc chỉnh sửa xe hiện có.</p>
-                    <form id="createCarForm">
-                        <input id="carId" type="hidden" />
-                        <div class="form-group">
-                            <label for="brand">Hãng xe</label>
-                            <input id="brand" required />
+                    <p class="section-subtitle">Xe mới giao cho chủ xe nào thì chủ xe đó bổ sung giấy tờ rồi gửi duyệt.</p>
+                    <form id="createCarForm" class="market-form">
+                        <input name="id" type="hidden" />
+                        <div class="form-row">
+                            <label>Hãng xe<input name="brand" required placeholder="Ví dụ: Toyota" /></label>
+                            <label>Dòng xe<input name="model" required placeholder="Ví dụ: Vios 1.5E" /></label>
                         </div>
-                        <div class="form-group">
-                            <label for="model">Dòng xe</label>
-                            <input id="model" required />
+                        <div class="form-row">
+                            <label>Biển số<input name="licensePlate" required maxlength="32" placeholder="74A-123.45" /></label>
+                            <label>Năm sản xuất<input name="year" type="number" min="1990" max="2100" required /></label>
                         </div>
-
-                        <div class="form-group">
-                            <label for="licensePlate">Biển số xe</label>
-                            <input id="licensePlate" placeholder="Ví dụ: 74A-123.45" required />
+                        <div class="form-row">
+                            <label>Số chỗ<input name="seats" type="number" min="2" max="9" required /></label>
+                            <label>Hộp số<select name="transmission"><option value="Automatic">Tự động</option><option value="Manual">Số sàn</option></select></label>
                         </div>
-
-                        <div class="form-group">
-                            <label for="pricePerDay">Giá thuê mỗi ngày</label>
-                            <input id="pricePerDay" type="number" required />
+                        <div class="form-row">
+                            <label>Nhiên liệu<select name="fuelType"><option value="Petrol">Xăng</option><option value="Diesel">Dầu</option><option value="Electric">Điện</option><option value="Hybrid">Hybrid</option></select></label>
+                            <label>Trạng thái<select name="status"><option value="Available">Sẵn sàng</option><option value="Maintenance">Bảo trì</option><option value="Unavailable">Ngừng cho thuê</option></select></label>
                         </div>
-
-                        <div class="form-group">
-                            <label for="status">Trạng thái</label>
-                            <select id="status" required>
-                                <option value="Available">Sẵn sàng</option>
-                                <option value="Maintenance">Bảo trì</option>
-                                <option value="Unavailable">Ngừng cho thuê</option>
-                            </select>
+                        <div class="form-row">
+                            <label>Giá ngày thường (₫)<input name="pricePerDay" type="number" min="1" required /></label>
+                            <label>Giá cuối tuần (₫)<input name="weekendPrice" type="number" min="1" /></label>
                         </div>
-
-                        <div class="form-group">
-                            <label for="imageFile">Ảnh xe</label>
-                            <input id="imageFile" type="file" accept="image/*" multiple />
-                            <input id="imageUrl" type="hidden" />
-                            <div id="imagePreviewList" class="admin-image-gallery"></div>
+                        <div class="form-row">
+                            <label>Giá ngày lễ (₫)<input name="holidayPrice" type="number" min="1" /></label>
+                            <label>Tiền cọc (₫)<input name="securityDeposit" type="number" min="0" value="0" /></label>
                         </div>
-
-                        <div class="form-group">
-                            <label for="characteristics">Đặc điểm nổi bật</label>
-                            <textarea
-                                id="characteristics"
-                                rows="4"
-                                placeholder="Mỗi dòng là một đặc điểm&#10;Số tự động&#10;7 chỗ"
-                            ></textarea>
+                        <div class="form-row">
+                            <label>Thành phố<input name="city" required placeholder="Hà Nội" /></label>
+                            <label>Nơi nhận xe<input name="rentalLocation" required placeholder="Số nhà, đường, quận" /></label>
                         </div>
-
-                        <div class="form-group">
-                            <label for="description">Mô tả</label>
-                            <textarea
-                                id="description"
-                                rows="5"
-                                placeholder="Viết mô tả rõ ràng cho trang chi tiết xe"
-                            ></textarea>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="amenities">Tiện nghi</label>
-                            <textarea
-                                id="amenities"
-                                rows="4"
-                                placeholder="Bluetooth&#10;GPS&#10;Cổng USB"
-                            ></textarea>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="policies">Chính sách</label>
-                            <textarea
-                                id="policies"
-                                rows="4"
-                                placeholder="Không hút thuốc trong xe"
-                            ></textarea>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="rentalLocation">Địa điểm nhận xe</label>
-                            <textarea
-                                id="rentalLocation"
-                                rows="3"
-                                placeholder="Nhập khu vực nhận hoặc giao xe"
-                            ></textarea>
-                        </div>
-
-                        <div class="form-group">
-                            <img
-                                id="imagePreview"
-                                class="admin-image-preview"
-                                src=""
-                                alt="Xem trước ảnh xe"
-                            />
-                        </div>
-                        <div class="form-actions">
-                            <button id="removeImageButton" type="button" class="secondary">Xóa ảnh</button>
-                            <button id="submitButton" type="submit">Tạo xe</button>
-                            <button id="cancelEditButton" type="button" class="secondary">
-                                Hủy chỉnh sửa
-                            </button>
-                        </div>
+                        <label>Ảnh xe<input name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple /></label>
+                        <div id="imagePreviewList" class="admin-image-gallery"></div>
+                        <label>Đặc điểm nổi bật<textarea name="characteristics" rows="3" placeholder="Mỗi dòng một mục"></textarea></label>
+                        <label>Mô tả<textarea name="description" rows="4"></textarea></label>
+                        <label>Tiện nghi<textarea name="amenities" rows="3" placeholder="Bluetooth&#10;Camera lùi"></textarea></label>
+                        <label>Điều kiện riêng<textarea name="policies" rows="2" placeholder="Không hút thuốc trong xe"></textarea></label>
+                        <label id="ownerField">Giao cho chủ xe<select name="ownerUserId"></select></label>
+                        <div class="form-actions"><button id="submitButton" type="submit">Tạo xe</button><button id="cancelEditButton" type="button" class="secondary">Đóng</button></div>
                     </form>
                     <p id="message" class="form-message"></p>
                 </section>
                 <section class="surface admin-list-shell">
                     <h2 class="section-title">Danh sách xe hiện có</h2>
-                    <p class="section-subtitle">Chọn sửa để cập nhật thông tin hiển thị.</p>
+                    <p class="section-subtitle">Chủ xe tự sửa giá và thông tin. Sàn có thể tạm ẩn xe vi phạm.</p>
                     <div id="adminCarList"></div>
                 </section>
             </div>
         </div>
-        <script src="./js/config.js?v=43"></script>
-        <script src="./js/common.js?v=47"></script>
-        <script src="./js/site.js?v=46"></script>
-        <script src="./js/enhance.js?v=43"></script>
-        <script src="./js/admin.js?v=43"></script>
+        <script src="./js/config.js?v=61"></script>
+        <script src="./js/common.js?v=61"></script>
+        <script src="./js/site.js?v=61"></script>
+        <script src="./js/enhance.js?v=61"></script>
+        <script src="./js/marketplace-api.js?v=61"></script>
+        <script src="./js/car-ui.js?v=61"></script>
+        <script src="./js/admin.js?v=61"></script>
         <script>
             renderMenu();
             SiteMotion.start();
         </script>
-        <script src="./js/marketplace-api.js?v=47"></script>
-        <script src="./js/marketplace-shell.js?v=43"></script>
+        <script src="./js/marketplace-shell.js?v=61"></script>
     </body>
 </html>

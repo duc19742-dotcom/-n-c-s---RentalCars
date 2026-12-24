@@ -9,8 +9,10 @@ namespace RentalCars.Api.Services
         private readonly PrivateDocumentValidator _documents;
         private readonly ISupportRepository _support;
         private readonly IFraudDetectionService _fraud;
-        public HostService(IHostRepository repository, PrivateDocumentValidator documents, ISupportRepository support, IFraudDetectionService fraud)
+        private readonly INotifier _notifier;
+        public HostService(IHostRepository repository, PrivateDocumentValidator documents, ISupportRepository support, IFraudDetectionService fraud, INotifier notifier)
         {
+            _notifier = notifier;
             _repository = repository;
             _documents = documents;
             _support = support;
@@ -50,16 +52,26 @@ namespace RentalCars.Api.Services
             car.ListingStatus = "Pending";
             await _repository.SaveCarAsync(car, staffId);
         }
-        // Hồ sơ công khai chỉ có tên và thời gian tham gia; tuyệt đối không trả ngân hàng/giấy tờ.
+        // Hồ sơ công khai chỉ có tên, thời gian tham gia và số liệu tổng hợp; tuyệt đối không trả ngân hàng/giấy tờ/số điện thoại.
         public async Task<object?> PublicProfileAsync(int userId)
         {
             var host = await _repository.GetAsync(userId);
-            return host?.Status == "Approved" ? new
+            if (host?.Status != "Approved")
+                return null;
+            var stats = await _repository.StatsAsync(userId);
+            return new
             {
                 host.UserId,
                 host.DisplayName,
-                host.CreatedAt
-            } : null;
+                host.CreatedAt,
+                stats.Cars,
+                stats.Trips,
+                stats.ReviewCount,
+                rating = stats.Rating == null ? (double?)null : Math.Round(stats.Rating.Value, 1),
+                stats.ResponseRate,
+                stats.ResponseMinutes,
+                stats.ApprovalRate
+            };
         }
         public async Task<object?> ProfileAsync(int userId) => await _repository.GetAsync(userId);
         // Khách gửi hồ sơ chủ xe; chỉ hồ sơ mới hoặc bị từ chối được gửi lại.
@@ -78,6 +90,7 @@ namespace RentalCars.Api.Services
             profile.IdentityDocumentUrl = dto.IdentityDocumentUrl;
             profile.Status = "Pending";
             profile.ReviewNote = "";
+            _notifier.ToStaff($"{profile.DisplayName} đăng ký làm chủ xe, chờ duyệt.", null, "./admin-marketplace.html", adminOnly: true);
             await _repository.SaveProfileAsync(profile, userId, "HostRegistration");
             await _fraud.OnHostRegisteredAsync(userId, profile.IdentityDocumentUrl, profile.BankAccount);
         }
@@ -92,6 +105,7 @@ namespace RentalCars.Api.Services
                 throw new BusinessRuleException("Hồ sơ không còn chờ duyệt");
             profile.Status = dto.Approve ? "Approved" : "Rejected";
             profile.ReviewNote = dto.Note;
+            _notifier.ToUser(userId, dto.Approve ? "Hồ sơ chủ xe đã được duyệt. Bạn có thể đăng xe ngay." : $"Hồ sơ chủ xe chưa được duyệt: {dto.Note}", null, dto.Approve ? "./host-car.html" : "./host.html");
             await _repository.SaveProfileAsync(profile, staffId, "HostReviewed");
         }
         public async Task<object> CarsAsync(int userId) => await _repository.CarsAsync(userId);
@@ -110,9 +124,8 @@ namespace RentalCars.Api.Services
             };
         }
         public async Task<object> PendingCarsAsync() => await _repository.CarsAsync(null, true);
-        // Chủ xe chỉ sửa xe của mình. Mọi thay đổi thông tin đều phải được sàn kiểm duyệt lại.
-        // Chủ xe tạo/sửa xe của mình; kiểm tra giấy tờ và đưa về hàng chờ kiểm duyệt.
-        public async Task<int> SaveCarAsync(int userId, int? carId, HostCarDto dto)
+        // Chủ xe tạo/sửa xe của mình. Đổi thông tin xe, ảnh hoặc giấy tờ thì về hàng chờ duyệt; chỉ đổi giá, cọc, giao xe thì xe vẫn hiển thị.
+        public async Task<Car> SaveCarAsync(int userId, int? carId, HostCarDto dto)
         {
             if ((await _repository.GetAsync(userId))?.Status != "Approved")
                 throw new BusinessRuleException("Bạn chưa được duyệt làm chủ xe");
@@ -128,8 +141,12 @@ namespace RentalCars.Api.Services
                 throw new BusinessRuleException("Cần khai báo đầy đủ thông số xe");
             if (dto.InspectionExpiresOn.Date < RentalClock.VietnamNow.Date || dto.InsuranceExpiresOn.Date < RentalClock.VietnamNow.Date)
                 throw new BusinessRuleException("Đăng kiểm hoặc bảo hiểm đã hết hạn");
-            if (new[] { dto.RegistrationDocumentUrl, dto.InspectionDocumentUrl, dto.InsuranceDocumentUrl }.Any(url => !_documents.BelongsTo(url, userId)))
-                throw new BusinessRuleException("Giấy tờ xe phải được tải bằng tài khoản chủ xe");
+            // Chỉ đổi giá, cọc, giao xe hay trạng thái thì xe vẫn hiển thị; đổi thông tin xe, ảnh, giấy tờ thì sàn duyệt lại.
+            var keepListing = car.ListingStatus == "Approved" && SameListing(car, dto);
+            if (!keepListing && new[] { dto.RegistrationDocumentUrl, dto.InspectionDocumentUrl, dto.InsuranceDocumentUrl }.Any(url => !_documents.BelongsTo(url, userId)))
+                throw new BusinessRuleException("Cần tải đủ ảnh đăng ký xe, đăng kiểm và bảo hiểm để sàn duyệt");
+            if (dto.HolidayPrice <= 0 || (dto.Latitude == null) != (dto.Longitude == null) || dto.Latitude != null && !GeoMath.IsValidCoordinate(dto.Latitude.Value, dto.Longitude!.Value))
+                throw new BusinessRuleException("Giá ngày lễ hoặc vị trí xe trên bản đồ không hợp lệ");
             if (dto.PricePerDay <= 0 || dto.WeekendPrice <= 0 || dto.SecurityDeposit < 0 || dto.ExtraKmPrice < 0 || dto.DailyKmLimit <= 0 || dto.ImageUrls.Count > 12)
                 throw new BusinessRuleException("Giá, giới hạn km hoặc số ảnh không hợp lệ");
             if (car.Id != 0 && await _repository.HasActiveBookingAsync(car.Id) &&
@@ -140,6 +157,13 @@ namespace RentalCars.Api.Services
             car.LicensePlate = dto.LicensePlate.Trim().ToUpperInvariant();
             car.PricePerDay = dto.PricePerDay;
             car.WeekendPrice = dto.WeekendPrice;
+            car.HolidayPrice = dto.HolidayPrice;
+            car.LateFeePerHour = dto.LateFeePerHour;
+            car.DeliveryEnabled = dto.DeliveryEnabled;
+            car.DeliveryFeePerKm = dto.DeliveryFeePerKm;
+            car.DeliveryMaxKm = dto.DeliveryMaxKm;
+            car.Latitude = dto.Latitude;
+            car.Longitude = dto.Longitude;
             car.Status = dto.Status;
             car.City = dto.City;
             car.Seats = dto.Seats;
@@ -158,19 +182,52 @@ namespace RentalCars.Api.Services
             car.Policies = dto.Policies;
             car.ImageUrl = dto.ImageUrls.FirstOrDefault() ?? dto.ImageUrl;
             // Ảnh cũ được giữ trong lịch sử file; thay collection để tránh nhân bản ảnh trong DB.
-            car.Images.Clear();
-            foreach (var url in dto.ImageUrls)
-                car.Images.Add(new CarImage { ImageUrl = url });
+            if (!keepListing)
+            {
+                car.Images.Clear();
+                foreach (var (url, index) in dto.ImageUrls.Select((url, index) => (url, index)))
+                    car.Images.Add(new CarImage { ImageUrl = url, IsCover = index == 0, SortOrder = index });
+            }
             car.RegistrationDocumentUrl = dto.RegistrationDocumentUrl;
             car.InspectionDocumentUrl = dto.InspectionDocumentUrl;
             car.InsuranceDocumentUrl = dto.InsuranceDocumentUrl;
             car.InspectionExpiresOn = dto.InspectionExpiresOn.Date;
             car.InsuranceExpiresOn = dto.InsuranceExpiresOn.Date;
+            if (keepListing)
+            {
+                await _repository.SaveCarAsync(car, userId);
+                return car;
+            }
             car.ListingStatus = "Pending";
             car.ListingReviewNote = "";
+            _notifier.ToStaff($"Xe {car.Brand} {car.Model} ({car.City}) vừa được {(carId.HasValue ? "cập nhật" : "đăng")}, chờ duyệt.", null, "./admin-marketplace.html", adminOnly: true);
             await _repository.SaveCarAsync(car, userId);
             await _fraud.OnCarDocumentsSavedAsync(userId, car.RegistrationDocumentUrl, car.InspectionDocumentUrl, car.InsuranceDocumentUrl);
-            return car.Id;
+            return car;
+        }
+        private static bool SameListing(Car car, HostCarDto dto) =>
+            car.Brand == dto.Brand && car.Model == dto.Model && car.LicensePlate == dto.LicensePlate.Trim().ToUpperInvariant() &&
+            car.Seats == dto.Seats && car.Year == dto.Year && car.Transmission == dto.Transmission && car.FuelType == dto.FuelType &&
+            car.City == dto.City && car.RentalLocation == dto.RentalLocation && car.Latitude == dto.Latitude && car.Longitude == dto.Longitude &&
+            Text(car.Description) == Text(dto.Description) && Text(car.Characteristics) == Text(dto.Characteristics) && Text(car.Amenities) == Text(dto.Amenities) && Text(car.Policies) == Text(dto.Policies) &&
+            car.Images.OrderBy(i => i.SortOrder).ThenBy(i => i.Id).Select(i => i.ImageUrl).SequenceEqual(dto.ImageUrls) &&
+            car.RegistrationDocumentUrl == dto.RegistrationDocumentUrl && car.InspectionDocumentUrl == dto.InspectionDocumentUrl && car.InsuranceDocumentUrl == dto.InsuranceDocumentUrl &&
+            car.InspectionExpiresOn?.Date == dto.InspectionExpiresOn.Date && car.InsuranceExpiresOn?.Date == dto.InsuranceExpiresOn.Date;
+        // Ô nhiều dòng trên trình duyệt gửi "\r\n", dữ liệu cũ lưu "\n": coi như nhau.
+        private static string Text(string? value) => (value ?? "").Replace("\r\n", "\n").Trim();
+        // Admin tạm ẩn xe vi phạm hoặc mở lại; đơn đã nhận không bị ảnh hưởng.
+        public async Task SuspendCarAsync(int carId, int staffId, bool suspended, string note)
+        {
+            var car = await _repository.CarAsync(carId) ?? throw new BusinessRuleException("Không tìm thấy xe");
+            if (car.ListingStatus != (suspended ? "Approved" : "Suspended"))
+                throw new BusinessRuleException(suspended ? "Chỉ tạm ẩn được xe đang hiển thị" : "Xe không ở trạng thái tạm ẩn");
+            if (suspended && string.IsNullOrWhiteSpace(note))
+                throw new BusinessRuleException("Cần ghi lý do tạm ẩn để chủ xe biết cách xử lý");
+            car.ListingStatus = suspended ? "Suspended" : "Approved";
+            car.ListingReviewNote = note;
+            if (car.OwnerUserId != null)
+                _notifier.ToUser(car.OwnerUserId.Value, suspended ? $"{car.Brand} {car.Model} bị tạm ẩn khỏi sàn: {note}" : $"{car.Brand} {car.Model} đã hiển thị trở lại.", null, "./host-cars.html");
+            await _repository.SaveCarAsync(car, staffId);
         }
         // Admin đối chiếu đúng phiên bản xe đã xem rồi mới công khai.
         public async Task ReviewCarAsync(int carId, int staffId, ReviewHostDto dto)
@@ -182,12 +239,52 @@ namespace RentalCars.Api.Services
                 throw new BusinessRuleException("Xe đã được cập nhật. Tải lại hồ sơ trước khi kiểm duyệt.");
             if (car.ListingStatus != "Pending" || car.OwnerUserId == null || (await _repository.GetAsync(car.OwnerUserId.Value))?.Status != "Approved")
                 throw new BusinessRuleException("Xe hoặc chủ xe chưa đủ điều kiện duyệt");
+            if (dto.Approve && (car.InspectionExpiresOn == null || car.InsuranceExpiresOn == null || new[] { car.RegistrationDocumentUrl, car.InspectionDocumentUrl, car.InsuranceDocumentUrl }.Any(string.IsNullOrWhiteSpace)))
+                throw new BusinessRuleException("Chủ xe chưa tải đủ đăng ký xe, đăng kiểm và bảo hiểm");
             if (dto.Approve && (car.InspectionExpiresOn < RentalClock.VietnamNow.Date || car.InsuranceExpiresOn < RentalClock.VietnamNow.Date))
                 throw new BusinessRuleException("Giấy tờ xe đã hết hạn");
             car.ListingStatus = dto.Approve ? "Approved" : "Rejected";
             car.ListingReviewNote = dto.Note;
+            _notifier.ToUser(car.OwnerUserId.Value, dto.Approve ? $"{car.Brand} {car.Model} đã được duyệt và đang hiển thị cho khách." : $"{car.Brand} {car.Model} chưa được duyệt: {dto.Note}", null, dto.Approve ? $"./car-details.html?carId={car.Id}" : $"./host-car.html?id={car.Id}");
             await _repository.SaveCarAsync(car, staffId);
         }
-        public async Task<object> PayoutsAsync(int? hostId) => await _repository.PayoutsAsync(hostId);
+        public async Task<List<HostPayoutDto>> PayoutsAsync(int? hostId)
+        {
+            var rows = await _repository.PayoutsAsync(hostId);
+            return rows.Select(r =>
+            {
+                var bank = BankOf(r.Payout.BankAccountSnapshot);
+                return new HostPayoutDto
+                {
+                    Id = r.Payout.Id,
+                    BookingId = r.Payout.BookingId,
+                    HostUserId = r.Payout.HostUserId,
+                    HostName = r.HostName,
+                    CarName = r.CarName,
+                    GrossRental = r.Payout.GrossRental,
+                    Commission = r.Payout.Commission,
+                    CashCollected = Math.Max(0, r.Payout.GrossRental - r.Payout.Commission - r.Payout.Amount),
+                    Amount = r.Payout.Amount,
+                    Status = r.Payout.Status,
+                    BankReference = r.Payout.BankReference,
+                    BankName = bank.GetValueOrDefault("BankName", ""),
+                    BankAccount = bank.GetValueOrDefault("BankAccount", ""),
+                    BankAccountHolder = bank.GetValueOrDefault("BankAccountHolder", ""),
+                    CreatedAt = r.Payout.CreatedAt,
+                    PaidAt = r.Payout.PaidAt
+                };
+            }).ToList();
+        }
+        private static Dictionary<string, string> BankOf(string snapshot)
+        {
+            try
+            {
+                return System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(snapshot) ?? [];
+            }
+            catch (System.Text.Json.JsonException)
+            {
+                return [];
+            }
+        }
     }
 }

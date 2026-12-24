@@ -424,4 +424,27 @@ public class MarketplaceFinanceTests
         });
         await Assert.ThrowsAsync<BusinessRuleException>(() => new BookingTransactionService(Repository(b).Object).MarkTransferredAsync(1, 7, 2));
     }
+    // Khách thuê không được thấy hoa hồng và các bước sàn chi tiền cho chủ xe; chủ xe vẫn thấy đủ.
+    [Fact]
+    public async Task CustomerTripDetailsHideHostPayoutEventsAndCommission()
+    {
+        var b = Trip();
+        b.Events.Add(new BookingEvent { Id = 1, Action = "Created", Description = "Đặt xe" });
+        b.Events.Add(new BookingEvent { Id = 2, Action = "PayoutCreated", Description = "Quyết toán chủ xe, hoa hồng sàn 100 VND" });
+        b.Events.Add(new BookingEvent { Id = 3, Action = "PayoutPaid", Description = "Đã chuyển 900 VND cho chủ xe" });
+        b.Events.Add(new BookingEvent { Id = 4, Action = "HandoverRevision", Description = "{\"Odometer\":1}" });
+        var service = new RentalBookingService(Repository(b).Object, Options.Create(new RentalPolicyOptions()));
+
+        using var customer = System.Text.Json.JsonDocument.Parse(System.Text.Json.JsonSerializer.Serialize(await service.DetailsAsync(1, 2, false)));
+        var trip = customer.RootElement.GetProperty("booking");
+        var actions = trip.GetProperty("timeline").EnumerateArray().Select(e => e.GetProperty("Action").GetString()).ToList();
+        Assert.Equal(new[] { "Created", "HandoverRevision" }, actions);
+        Assert.Equal(System.Text.Json.JsonValueKind.Null, trip.GetProperty("commissionAmount").ValueKind);
+        Assert.DoesNotContain("Odometer", trip.GetProperty("timeline")[1].GetProperty("Description").GetString());
+
+        using var host = System.Text.Json.JsonDocument.Parse(System.Text.Json.JsonSerializer.Serialize(await service.DetailsAsync(1, 3, false)));
+        var hostTrip = host.RootElement.GetProperty("booking");
+        Assert.Equal(4, hostTrip.GetProperty("timeline").GetArrayLength());
+        Assert.Equal(100, hostTrip.GetProperty("commissionAmount").GetDecimal());
+    }
 }

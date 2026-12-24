@@ -10,11 +10,13 @@ namespace RentalCars.Api.Services
         private readonly IUserRepository _userRepository;
         private readonly IWebHostEnvironment _environment;
         private readonly IFraudDetectionService _fraud;
+        private readonly INotifier _notifier;
 
         public DriverLicenseVerificationService(
             IDriverLicenseVerificationRepository verificationRepository,
-            IUserRepository userRepository, IWebHostEnvironment environment, IFraudDetectionService fraud)
+            IUserRepository userRepository, IWebHostEnvironment environment, IFraudDetectionService fraud, INotifier notifier)
         {
+            _notifier = notifier;
             _verificationRepository = verificationRepository;
             _userRepository = userRepository;
             _environment = environment;
@@ -40,7 +42,7 @@ namespace RentalCars.Api.Services
 
             if (user == null)
             {
-                return (false, "Khong tim thay nguoi dung", null);
+                return (false, "Không tìm thấy tài khoản", null);
             }
 
             var existingVerification = await _verificationRepository.GetByUserIdAsync(userId);
@@ -61,6 +63,7 @@ namespace RentalCars.Api.Services
                 return (false, "GPLX đã hết hạn hoặc chưa khai báo hạn sử dụng", null);
             user.IsDriverLicenseVerified = false;
             user.DriverLicenseStatus = "Pending";
+            _notifier.ToStaff($"{user.FullName} vừa gửi giấy phép lái xe, chờ duyệt.", null, "./admin-driver-license.html");
             if (existingVerification == null)
             {
                 existingVerification = new DriverLicenseVerification
@@ -104,7 +107,7 @@ namespace RentalCars.Api.Services
 
             var verification = await _verificationRepository.GetByUserIdAsync(userId);
 
-            return (true, "Gui xac thuc GPLX thanh cong", verification == null ? null : MapToDto(verification));
+            return (true, "Đã gửi giấy phép lái xe. Nhân viên thường duyệt trong ngày; bạn vẫn đặt xe được trong lúc chờ.", verification == null ? null : MapToDto(verification));
         }
 
         public async Task<DriverLicenseVerificationDto?> GetMyVerificationAsync(int userId)
@@ -135,14 +138,14 @@ namespace RentalCars.Api.Services
 
             if (verification == null)
             {
-                return (false, "Khong tim thay ho so GPLX");
+                return (false, "Không tìm thấy hồ sơ GPLX");
             }
 
             var user = await _userRepository.GetByIdAsync(verification.UserId);
 
             if (user == null)
             {
-                return (false, "Khong tim thay nguoi dung");
+                return (false, "Không tìm thấy tài khoản");
             }
 
             if (verification.Status != "Pending")
@@ -157,10 +160,11 @@ namespace RentalCars.Api.Services
 
             user.IsDriverLicenseVerified = true;
             user.DriverLicenseStatus = "Approved";
+            _notifier.ToUser(user.Id, $"Giấy phép lái xe của bạn đã được duyệt, thuê được xe đến {approvedMaxSeats} chỗ.", null, "./account.html#gplx");
 
             await _verificationRepository.UpdateAsync(verification);
 
-            return (true, "Duyet GPLX thanh cong");
+            return (true, "Đã duyệt giấy phép lái xe");
         }
 
         public async Task<(bool Success, string Message)> RejectAsync(int id, int reviewerUserId, string reason)
@@ -169,14 +173,14 @@ namespace RentalCars.Api.Services
 
             if (verification == null)
             {
-                return (false, "Khong tim thay ho so GPLX");
+                return (false, "Không tìm thấy hồ sơ GPLX");
             }
 
             var user = await _userRepository.GetByIdAsync(verification.UserId);
 
             if (user == null)
             {
-                return (false, "Khong tim thay nguoi dung");
+                return (false, "Không tìm thấy tài khoản");
             }
 
             if (verification.Status != "Pending")
@@ -188,10 +192,11 @@ namespace RentalCars.Api.Services
 
             user.IsDriverLicenseVerified = false;
             user.DriverLicenseStatus = "Rejected";
+            _notifier.ToUser(user.Id, $"Giấy phép lái xe chưa được duyệt: {reason}. Vui lòng gửi lại ảnh.", null, "./account.html#gplx");
 
             await _verificationRepository.UpdateAsync(verification);
 
-            return (true, "Tu choi GPLX thanh cong");
+            return (true, "Đã từ chối hồ sơ giấy phép lái xe");
         }
 
         private static DriverLicenseVerificationDto MapToDto(DriverLicenseVerification verification)

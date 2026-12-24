@@ -4,10 +4,10 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>Tài khoản của tôi - Rental Cars</title>
-        <link rel="stylesheet" href="./css/style.css?v=43" />
+        <link rel="stylesheet" href="./css/style.css?v=61" />
         <link rel="icon" href="./media/favicon.svg" type="image/svg+xml" />
-        <link rel="stylesheet" href="./css/site.css?v=46" />
-        <link rel="stylesheet" href="./css/app.css?v=46" />
+        <link rel="stylesheet" href="./css/site.css?v=61" />
+        <link rel="stylesheet" href="./css/app.css?v=61" />
     </head>
     <body class="site app">
         <div class="page-shell account-page">
@@ -17,7 +17,7 @@
                 <div>
                     <p class="eyebrow">Hồ sơ cá nhân</p>
                     <h1>Tài khoản của tôi</h1>
-                    <p>Quản lý thông tin liên hệ và xác minh giấy phép lái xe để sẵn sàng đặt chuyến.</p>
+                    <p>Thông tin liên hệ và giấy phép lái xe của bạn.</p>
                 </div>
             </header>
 
@@ -27,7 +27,8 @@
                     <nav class="account-side-nav" aria-label="Quản lý tài khoản">
                         <a class="is-active" href="#profile-section">Thông tin cá nhân</a>
                         <a href="#driver-license-section">Giấy phép lái xe</a>
-                        <a href="./my-bookings.html">Chuyến của tôi</a>
+                        <a href="./trips.html">Chuyến của tôi</a>
+                        <a href="./favorites.html">Xe yêu thích</a>
                         <a href="./change-password.html">Đổi mật khẩu</a>
                         <button type="button" onclick="logout()">Đăng xuất</button>
                     </nav>
@@ -42,7 +43,13 @@
                             </div>
                         </div>
 
-                        <div class="profile-grid">
+                        <div class="account-summary" id="profileSummary">
+                            <img id="summaryAvatar" alt="" width="72" height="72" />
+                            <dl class="trip-facts" id="profileFacts"></dl>
+                            <button type="button" class="secondary" id="editProfile">Sửa thông tin</button>
+                        </div>
+                        <p id="profileSaved" class="form-message" role="status"></p>
+                        <div class="profile-grid" id="profileEdit" hidden>
                             <form id="accountForm" class="form-card profile-form">
                                 <div class="form-row">
                                     <div>
@@ -83,7 +90,7 @@
                                 <input id="avatarUrl" type="file" accept="image/*" />
                                 <div class="button-row">
                                     <button type="submit">Lưu thay đổi</button>
-                                    <button type="button" class="secondary" id="resetButton">Đặt lại</button>
+                                    <button type="button" class="secondary" id="resetButton">Hủy</button>
                                 </div>
                                 <p id="message" class="form-message"></p>
                             </form>
@@ -101,18 +108,19 @@
                         <div class="section-heading">
                             <div>
                                 <p class="eyebrow">Điều kiện thuê xe</p>
-                                <h2>Giấy phép lái xe</h2>
+                                <h2 id="gplx">Giấy phép lái xe</h2>
                             </div>
                             <span id="driverLicenseStatusBadge" class="status-badge status-badge--neutral"
                                 >Chưa gửi xác minh</span
                             >
                         </div>
                         <p class="license-intro">
-                            Bạn cần giấy phép lái xe được nhân viên hoặc quản trị viên duyệt trước khi đặt xe.
+                            Gửi ảnh GPLX là đặt được xe ngay. Chúng tôi duyệt trước giờ nhận xe và báo bạn khi xong.
                         </p>
                         <p id="driverLicenseReviewNote" class="review-note"></p>
 
-                        <button type="button" id="requestLicenseUpdate">
+                        <dl class="trip-facts account-license-facts" id="licenseFacts" hidden></dl>
+                        <button type="button" class="secondary" id="requestLicenseUpdate" hidden>
                             Mở lại hồ sơ GPLX đã duyệt để cập nhật
                         </button>
                         <form id="driverLicenseForm" class="license-form">
@@ -169,16 +177,16 @@
                 </main>
             </div>
         </div>
-        <script src="./js/config.js?v=43"></script>
-        <script src="./js/common.js?v=47"></script>
-        <script src="./js/site.js?v=46"></script>
-        <script src="./js/enhance.js?v=43"></script>
-        <script src="./js/account.js?v=43"></script>
+        <script src="./js/config.js?v=61"></script>
+        <script src="./js/common.js?v=61"></script>
+        <script src="./js/site.js?v=61"></script>
+        <script src="./js/enhance.js?v=61"></script>
+        <script src="./js/account.js?v=61"></script>
         <script>
             renderMenu();
             SiteMotion.start();
         </script>
-        <script src="./js/marketplace-api.js?v=47"></script>
-        <script src="./js/marketplace-shell.js?v=43"></script>
+        <script src="./js/marketplace-api.js?v=61"></script>
+        <script src="./js/marketplace-shell.js?v=61"></script>
     </body>
 </html>

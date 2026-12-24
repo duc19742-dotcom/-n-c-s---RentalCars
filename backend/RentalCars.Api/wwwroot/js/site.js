@@ -59,7 +59,7 @@ function renderSiteMenu(menu, user, pathname) {
         // Nhãn mục chủ xe đổi theo việc người dùng đã là chủ xe hay chưa (xem siteHostStatus).
         const host = siteHostCached(user);
         links = [["./cars.html", "Thuê xe"], ["./trips.html", "Chuyến của tôi"], ["./host.html", host ? "Chủ xe" : "Cho thuê xe"], ["./support.html", "Hỗ trợ"]];
-        right = siteUserMenu(user, [["./account.html", "Tài khoản & GPLX"], ["./trips.html", "Chuyến của tôi"], ["./host.html", host ? "Không gian chủ xe" : "Đăng ký cho thuê xe"], ["./change-password.html", "Đổi mật khẩu"]]);
+        right = siteUserMenu(user, [["./account.html", "Tài khoản & GPLX"], ["./trips.html", "Chuyến của tôi"], ["./favorites.html", "Xe yêu thích"], ["./host.html", host ? "Không gian chủ xe" : "Đăng ký cho thuê xe"], ["./change-password.html", "Đổi mật khẩu"]]);
     }
     let nav = links
         .map(([href, label]) => `<a href="${href}"${href.endsWith(page) ? ' class="is-active" aria-current="page"' : ""}>${label}</a>`)
@@ -157,12 +157,14 @@ const SiteNotes = {
     api(path, options = {}) {
         return fetch(`${API_BASE_URL}${path}`, { ...options, headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } });
     },
-    // Thông báo không gắn đơn thì đoán trang theo nội dung.
+    // Máy chủ gửi kèm trang cần mở; thông báo cũ chưa có thì đoán theo nội dung.
     href(item) {
+        if (/^\.\/[a-z0-9-]+\.html([?#][^\s]*)?$/i.test(item.link || "")) return item.link;
         if (item.bookingId) return `./trip.html?id=${item.bookingId}`;
         const text = String(item.message || "");
-        if (/GPLX|giấy phép lái/i.test(text)) return "./account.html";
-        if (/tin đăng|hồ sơ chủ xe|xe của bạn đã được duyệt/i.test(text)) return "./host.html";
+        if (/GPLX|giấy phép lái/i.test(text)) return "./account.html#gplx";
+        if (/tin đăng|xe của bạn đã được duyệt/i.test(text)) return "./host-cars.html";
+        if (/hồ sơ chủ xe/i.test(text)) return "./host.html";
         if (/hỗ trợ|khiếu nại/i.test(text)) return "./support.html";
         if (/yêu cầu thuê|vừa được đặt/i.test(text)) return "./trips.html?mode=host";
         return "./notifications.html";
@@ -300,10 +302,10 @@ const SiteSearch = (() => {
         const staff = ["Admin", "Employee"].includes(user.role);
         const host = siteHostCached(user);
         let list = [["./cars.html", "Thuê xe · tìm xe"]];
-        if (staff) list = list.concat(SiteSections[user.role].filter(([href]) => href !== "#"));
+        if (staff) list = list.concat(siteSectionLinks(SiteSections[user.role]));
         else {
             list.push(["./trips.html", "Chuyến của tôi"]);
-            list = list.concat(host ? SiteSections.Host.map(([href, label]) => [href, `Chủ xe · ${label}`]) : [["./host.html", "Đăng ký cho thuê xe"]]);
+            list = list.concat(host ? [...siteSectionLinks(SiteSections.Host), ["./host-car.html", "Đăng xe mới"]].map(([href, label]) => [href, `Chủ xe · ${label}`]) : [["./host.html", "Đăng ký cho thuê xe"]]);
         }
         list.push(["./notifications.html", "Thông báo"], ["./account.html", staff ? "Tài khoản" : "Tài khoản & GPLX"], ["./change-password.html", "Đổi mật khẩu"], ["./support.html", "Hỗ trợ / khiếu nại"], ["./policies.html", "Chính sách & điều kiện thuê"]);
         const seen = new Set();
@@ -322,8 +324,6 @@ const SiteSearch = (() => {
             api("/car-search?pageSize=48"),
             host ? api("/hosts/cars") : null,
         ]);
-        const plates = new Map();
-        for (const car of [...(catalog?.items || []), ...(ownCars || [])]) if (car.licensePlate) plates.set(car.id, car.licensePlate);
         const trips = new Map();
         for (const b of [...(mine || []), ...(hosted || [])]) trips.set(b.id, b);
         const tripItems = [...trips.values()].map((b) => {
@@ -336,12 +336,12 @@ const SiteSearch = (() => {
                 title: `#${b.id} · ${car}`,
                 sub: `${who} · ${formatDateTime(b.startDate)} · ${statusText(b.status)}`,
                 live: !["Completed", "Cancelled", "Expired"].includes(b.status),
-                text: fold([b.id, car, plates.get(b.carId), b.customer?.fullName, b.customer?.phoneNumber, statusText(b.status), b.car?.city].join(" ")),
+                text: fold([b.id, car, b.car?.licensePlate, b.customer?.fullName, b.customer?.phoneNumber, statusText(b.status), b.car?.city].join(" ")),
             };
         });
         const carItems = new Map();
         for (const car of catalog?.items || [])
-            carItems.set(car.id, { kind: "car", href: `./car-details.html?carId=${car.id}`, title: `${car.brand} ${car.model}${car.year ? ` · ${car.year}` : ""}`, sub: [car.licensePlate, car.city, formatVnd(car.pricePerDay) + "/ngày"].filter(Boolean).join(" · "), text: fold([car.brand, car.model, car.licensePlate, car.city, car.year].join(" ")) });
+            carItems.set(car.id, { kind: "car", href: `./car-details.html?carId=${car.id}`, title: `${car.brand} ${car.model}${car.year ? ` · ${car.year}` : ""}`, sub: [car.area || car.city, formatVnd(car.pricePerDay) + "/ngày"].filter(Boolean).join(" · "), text: fold([car.brand, car.model, car.area, car.city, car.year].join(" ")) });
         for (const car of ownCars || [])
             carItems.set(car.id, { kind: "car", href: `./host-car.html?id=${car.id}`, title: `${car.brand} ${car.model} · xe của bạn`, sub: [car.licensePlate, statusText(car.listingStatus)].filter(Boolean).join(" · "), text: fold([car.brand, car.model, car.licensePlate, car.city, "xe cua toi"].join(" ")) });
         data = { trips: tripItems.sort((a, b) => b.id - a.id), cars: [...carItems.values()], pages: pages() };
@@ -474,17 +474,29 @@ const SiteSearch = (() => {
     return { bind, open, fold, search };
 })();
 
-// Dòng đường dẫn "Quản trị › Quản lý xe" trên các trang có thanh điều hướng bên.
+// Dòng đường dẫn "Quản trị › Duyệt › GPLX" và hàng tab của khu (nếu khu có nhiều trang) trên các trang có thanh bên.
 function siteBreadcrumb(user, page) {
     const side = document.querySelector(".side");
     const content = document.querySelector(".container, .page-shell");
-    if (!side || !content || content.querySelector(".crumbs")) return;
-    const active = side.querySelector("a.is-active");
-    const first = side.querySelector("nav a");
-    const title = side.querySelector(".side-title")?.textContent || "";
-    const current = active?.textContent || document.querySelector("h1")?.dataset.crumb || document.querySelector("h1")?.textContent?.trim() || "";
-    const parts = [`<a href="${first?.getAttribute("href") || "./index.html"}">${escapeText(title)}</a>`, `<span aria-current="page">${escapeText(current)}</span>`];
-    content.insertAdjacentHTML("afterbegin", `<nav class="crumbs" aria-label="Đường dẫn">${parts.join('<span aria-hidden="true">›</span>')}</nav>`);
+    if (!side || !content) return;
+    const found = siteCurrentSection(user, page);
+    let crumbs = content.querySelector(".crumbs");
+    if (!crumbs) {
+        const first = side.querySelector("nav a");
+        const title = side.querySelector(".side-title")?.textContent || "";
+        const h1 = document.querySelector("h1");
+        const heading = h1?.dataset.crumb || h1?.textContent?.trim() || "";
+        const parts = [`<a href="${first?.getAttribute("href") || "./index.html"}">${escapeText(title)}</a>`];
+        if (found) {
+            // own: đang ở trang chính của mục / tab. Trang con (chi tiết chuyến, sửa xe…) thêm tiêu đề trang ở cuối.
+            const leaf = found.own ? found.tab?.label || "" : heading;
+            if (leaf) parts.push(`<a href="${siteItemHref(found.item)}">${escapeText(found.item.label)}</a>`, `<span aria-current="page">${escapeText(leaf)}</span>`);
+            else parts.push(`<span aria-current="page">${escapeText(found.item.label)}</span>`);
+        } else parts.push(`<span aria-current="page">${escapeText(heading)}</span>`);
+        content.insertAdjacentHTML("afterbegin", `<nav class="crumbs" aria-label="Đường dẫn">${parts.join('<span aria-hidden="true">›</span>')}</nav>`);
+        crumbs = content.querySelector(".crumbs");
+    }
+    siteSectionTabs(found, page, crumbs);
 }
 
 // Hàng tab dạng "?mode=…" (ví dụ trang chuyến đi): đánh dấu tab đang xem; không có tham số thì tab đầu tiên.
@@ -497,101 +509,154 @@ function markQueryTabs() {
     });
 }
 
-// Mục ["#", "Tên nhóm"] là tiêu đề nhóm; nhóm "Lưu trữ" là các trang cũ, chỉ còn dùng cho đơn đặt trước khi có sàn.
-// Phần tử thứ ba (nếu có) là khóa badge đếm việc chờ (xem siteSideBadges).
+// Menu bên theo vai trò, khoảng 5–7 khu (như thanh điều hướng của Airbnb / Turo). Khu có nhiều trang thì các trang
+// hiện thành hàng tab ngay dưới đường dẫn, nên menu chỉ có 2 tầng: khu → tab.
+//   { label, href }                    khu một trang
+//   { label, tabs: [{ href, label }] }  khu nhiều trang; link của khu là tab đầu tiên
+//   badge: khóa đếm việc chờ (xem siteSideBadges), "a+b" là tổng hai khóa
+//   pages: các trang con thuộc khu / tab (sáng mục nhưng không có tab riêng)
 const SiteSections = {
     Admin: [
-        ["./admin-dashboard.html", "Tổng quan"],
-        ["#", "Vận hành"],
-        ["./trips.html", "Đơn trên sàn"],
-        ["./admin-reconcile.html", "Đối soát thanh toán", "reconcile"],
-        ["./support.html", "Hỗ trợ khách", "support"],
-        ["./admin-contracts.html", "Hợp đồng"],
-        ["./host-payouts.html", "Báo cáo & quyết toán"],
-        ["./fleet-map.html", "Bản đồ xe"],
-        ["#", "Kiểm duyệt"],
-        ["./admin-marketplace.html", "Chủ xe & tin đăng"],
-        ["./admin-driver-license.html", "Duyệt GPLX", "license"],
-        ["./risk-alerts.html", "Cảnh báo rủi ro", "risk"],
-        ["#", "Danh mục"],
-        ["./admin-cars.html", "Xe của sàn"],
-        ["./admin-users.html", "Khách hàng"],
-        ["./admin-employees.html", "Nhân viên"],
-        ["#", "Lưu trữ đơn cũ"],
-        ["./admin-bookings.html", "Booking cũ"],
-        ["./admin-payments.html", "Thanh toán cũ"],
-        ["./admin-handover.html", "Bàn giao cũ"],
-        ["./admin-return.html", "Trả xe cũ"],
+        { label: "Hôm nay", href: "./admin-dashboard.html", pages: ["staff-today.html"] },
+        {
+            label: "Đơn thuê",
+            pages: ["trip.html", "tracking.html"],
+            tabs: [
+                { href: "./trips.html", label: "Tất cả đơn" },
+                { href: "./admin-contracts.html", label: "Hợp đồng" },
+            ],
+        },
+        {
+            label: "Tiền",
+            badge: "reconcile",
+            tabs: [
+                { href: "./admin-reconcile.html", label: "Tiền vào", badge: "reconcile" },
+                { href: "./host-payouts.html", label: "Chi cho chủ xe", pages: ["host-reports.html"] },
+            ],
+        },
+        {
+            label: "Duyệt",
+            badge: "license+risk",
+            tabs: [
+                { href: "./admin-driver-license.html", label: "GPLX", badge: "license" },
+                { href: "./admin-marketplace.html", label: "Chủ xe & xe" },
+                { href: "./risk-alerts.html", label: "Rủi ro", badge: "risk" },
+            ],
+        },
+        { label: "Hỗ trợ", href: "./support.html", badge: "support" },
+        {
+            label: "Danh mục",
+            tabs: [
+                { href: "./admin-cars.html", label: "Xe" },
+                { href: "./admin-users.html", label: "Khách hàng" },
+                { href: "./admin-employees.html", label: "Nhân viên" },
+            ],
+        },
+        { label: "Bản đồ xe", href: "./fleet-map.html" },
     ],
     Employee: [
-        ["./staff-today.html", "Việc hôm nay"],
-        ["#", "Vận hành"],
-        ["./trips.html", "Đơn trên sàn"],
-        ["./admin-reconcile.html", "Đối soát thanh toán", "reconcile"],
-        ["./support.html", "Hỗ trợ khách", "support"],
-        ["./admin-contracts.html", "Hợp đồng"],
-        ["./fleet-map.html", "Bản đồ xe"],
-        ["#", "Kiểm duyệt"],
-        ["./admin-driver-license.html", "Duyệt GPLX", "license"],
-        ["./risk-alerts.html", "Cảnh báo rủi ro", "risk"],
-        ["#", "Lưu trữ đơn cũ"],
-        ["./admin-payments.html", "Thanh toán cũ"],
-        ["./admin-handover.html", "Bàn giao cũ"],
-        ["./admin-return.html", "Trả xe cũ"],
+        { label: "Hôm nay", href: "./staff-today.html" },
+        {
+            label: "Đơn thuê",
+            pages: ["trip.html", "tracking.html"],
+            tabs: [
+                { href: "./trips.html", label: "Tất cả đơn" },
+                { href: "./admin-contracts.html", label: "Hợp đồng" },
+            ],
+        },
+        { label: "Tiền vào", href: "./admin-reconcile.html", badge: "reconcile" },
+        {
+            label: "Duyệt",
+            badge: "license+risk",
+            tabs: [
+                { href: "./admin-driver-license.html", label: "GPLX", badge: "license" },
+                { href: "./risk-alerts.html", label: "Rủi ro", badge: "risk" },
+            ],
+        },
+        { label: "Hỗ trợ", href: "./support.html", badge: "support" },
+        { label: "Bản đồ xe", href: "./fleet-map.html" },
     ],
     Host: [
-        ["./host.html", "Tổng quan"],
-        ["./trips.html?mode=host", "Đơn thuê xe", "hostPending"],
-        ["./host-car.html", "Đăng xe mới"],
-        ["./host-calendar.html", "Chặn lịch xe"],
-        ["./host-promotions.html", "Ưu đãi"],
-        ["./host-payouts.html", "Thu nhập"],
-        ["./fleet-map.html", "Bản đồ xe & vùng"],
+        { label: "Hôm nay", href: "./host.html" },
+        { label: "Đơn thuê", href: "./trips.html?mode=host", badge: "hostPending" },
+        { label: "Lịch", href: "./host-calendar.html" },
+        {
+            label: "Xe của tôi",
+            tabs: [
+                { href: "./host-cars.html", label: "Danh sách xe", pages: ["host-car.html"] },
+                { href: "./host-promotions.html", label: "Ưu đãi" },
+                { href: "./fleet-map.html", label: "Bản đồ & vùng" },
+            ],
+        },
+        { label: "Thu nhập", href: "./host-payouts.html", pages: ["host-reports.html"] },
     ],
 };
-// Trang không có mục riêng trên menu thì sáng mục gần nhất.
-const SiteSideAliases = { "host-reports.html": "host-payouts.html" };
 function siteStaffHome(user) {
     return user?.role === "Admin" ? "./admin-dashboard.html" : "./staff-today.html";
 }
-
+function siteSections(user) {
+    if (!user) return null;
+    return ["Admin", "Employee"].includes(user.role) ? SiteSections[user.role] : SiteSections.Host;
+}
+function siteItemHref(item) {
+    return item.href || item.tabs[0].href;
+}
+// "./trips.html?mode=host" chỉ khớp trang trips.html có ?mode=host; link không có tham số khớp mọi tham số.
+function siteHrefMatches(href, page, mode) {
+    const [file, query] = href.slice(2).split("?");
+    if (file !== page) return false;
+    return query ? query === `mode=${mode}` : true;
+}
+// Khu (và tab) chứa trang đang xem: { item, tab, own } hoặc null. own = trang chính của mục / tab, không phải trang con.
+function siteCurrentSection(user, page, mode = new URLSearchParams(window.location.search).get("mode")) {
+    for (const item of siteSections(user) || []) {
+        if (item.href && siteHrefMatches(item.href, page, mode)) return { item, tab: null, own: true };
+        for (const tab of item.tabs || []) {
+            if (siteHrefMatches(tab.href, page, mode)) return { item, tab, own: true };
+            if ((tab.pages || []).includes(page)) return { item, tab, own: false };
+        }
+        if ((item.pages || []).includes(page)) return { item, tab: null, own: false };
+    }
+    return null;
+}
+// Mọi trang của menu theo vai trò, dạng [href, nhãn] (dùng cho tìm nhanh).
+function siteSectionLinks(items) {
+    return items.flatMap((item) =>
+        item.tabs
+            ? item.tabs.map((tab) => [tab.href, `${item.label} · ${tab.label}`])
+            : [[item.href, item.label]],
+    );
+}
+function siteNavLink(href, label, { active = false, own = true, badge = "" } = {}) {
+    const current = active ? ` class="is-active" aria-current="${own ? "page" : "true"}"` : "";
+    return `<a href="${href}" data-label="${escapeText(label)}"${current}>${label}${badge ? `<span class="side-badge" data-side-badge="${badge}" hidden></span>` : ""}</a>`;
+}
 
 function siteSideNav(user, page) {
     if (!user) return "";
     const staff = ["Admin", "Employee"].includes(user.role);
-    const mode = new URLSearchParams(window.location.search).get("mode");
-    let title;
-    let links;
-    page = SiteSideAliases[page] || page;
-    if (staff) {
-        links = SiteSections[user.role];
-        const staffPages = links.map(([href]) => href.slice(2)).concat(["trip.html", "tracking.html", "car-details.html", "admin-dashboard.html", "staff-today.html"]);
-        if (!staffPages.includes(page) && !page.startsWith("admin-")) return "";
-        title = user.role === "Admin" ? "Quản trị" : "Nhân viên";
-    } else {
-        links = SiteSections.Host;
-        const hostPage = page.startsWith("host") || page === "fleet-map.html" || (page === "trips.html" && mode === "host");
-        if (!hostPage) return "";
-        title = "Chủ xe";
-    }
-    const isActive = (href) => {
-        const [file, query] = href.slice(2).split("?");
-        if (file !== page) return false;
-        return query ? query === `mode=${mode}` : !(page === "trips.html" && mode === "host" && !staff);
-    };
-    const items = links
-        .map(([href, label, badge]) =>
-            href === "#"
-                ? `<p class="side-group${/Lưu trữ/.test(label) ? " is-archive" : ""}">${label}</p>`
-                : `<a href="${href}"${isActive(href) ? ' class="is-active" aria-current="page"' : ""}>${label}${badge ? `<span class="side-badge" data-side-badge="${badge}" hidden></span>` : ""}</a>`,
-        )
+    const found = siteCurrentSection(user, page);
+    // Nhân viên: giữ thanh bên ở mọi trang admin-* và trang xe; khách: chỉ ở các trang thuộc khu chủ xe.
+    if (!found && !(staff && (page.startsWith("admin-") || page === "car-details.html"))) return "";
+    const title = staff ? (user.role === "Admin" ? "Quản trị" : "Nhân viên") : "Chủ xe";
+    const items = siteSections(user)
+        .map((item) => siteNavLink(siteItemHref(item), item.label, { active: found?.item === item, own: !!found?.own && !found.tab, badge: item.badge }))
         .join("");
     return `<aside class="side"><p class="side-title">${title}</p><nav aria-label="Điều hướng ${title.toLowerCase()}">${items}</nav></aside>`;
 }
 
-// Badge đếm việc chờ trên thanh bên: chỉ gọi API cho những badge đang hiện trên trang.
+// Hàng tab của khu (ví dụ Duyệt: GPLX · Chủ xe & xe · Rủi ro), đặt ngay dưới đường dẫn.
+function siteSectionTabs(found, page, after) {
+    if (!found?.tab || !after || document.querySelector(".sec-tabs")) return;
+    const html = `<nav class="sec-tabs" aria-label="${escapeText(found.item.label)}">${found.item.tabs
+        .map((tab) => siteNavLink(tab.href, tab.label, { active: tab === found.tab, own: found.own, badge: tab.badge }))
+        .join("")}</nav>`;
+    after.insertAdjacentHTML("afterend", html);
+}
+
+// Badge đếm việc chờ trên thanh bên và hàng tab: chỉ gọi API cho những badge đang hiện trên trang.
 async function siteSideBadges(menu, user) {
-    const slots = [...menu.querySelectorAll("[data-side-badge]")];
+    const slots = [...document.querySelectorAll("[data-side-badge]")];
     if (!user || !slots.length || typeof fetch !== "function") return;
     const api = async (path) => {
         const response = await fetch(`${API_BASE_URL}${path}`, { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } });
@@ -599,7 +664,8 @@ async function siteSideBadges(menu, user) {
         const text = await response.text();
         return text ? JSON.parse(text) : null;
     };
-    const wanted = new Set(slots.map((slot) => slot.dataset.sideBadge));
+    const keys = (slot) => slot.dataset.sideBadge.split("+");
+    const wanted = new Set(slots.flatMap(keys));
     const counts = {};
     const jobs = [];
     if (wanted.has("reconcile"))
@@ -611,10 +677,10 @@ async function siteSideBadges(menu, user) {
     if (wanted.has("support")) jobs.push(api("/support-tickets").then((list) => (counts.support = (list || []).filter((t) => t.status === "Open" && !t.staffReply).length)));
     await Promise.allSettled(jobs);
     for (const slot of slots) {
-        const count = counts[slot.dataset.sideBadge];
+        const count = keys(slot).reduce((total, key) => total + (counts[key] || 0), 0);
         slot.hidden = !count;
         slot.textContent = count > 99 ? "99+" : count || "";
-        if (count) slot.parentElement.setAttribute("aria-label", `${slot.parentElement.firstChild.textContent} (${count} việc chờ)`);
+        if (count) slot.parentElement.setAttribute("aria-label", `${slot.parentElement.dataset.label || ""} (${count} việc chờ)`);
     }
 }
 
@@ -712,20 +778,20 @@ const SiteMotion = (() => {
     // Chuyển trang: ảnh xe "bay" từ danh sách sang trang chi tiết (trình duyệt hỗ trợ View Transitions).
     function carLinks() {
         document.addEventListener("click", (event) => {
-            const link = event.target.closest("a.car[data-car-id]");
+            const link = event.target.closest(".car[data-car-id] a.car-link");
             if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
-            document.querySelectorAll("a.car img").forEach((img) => (img.style.viewTransitionName = ""));
+            document.querySelectorAll(".car img").forEach((img) => (img.style.viewTransitionName = ""));
             const img = link.querySelector(".car-media img");
             if (!img) return;
             img.style.viewTransitionName = "car-photo";
             try {
-                sessionStorage.setItem("vt-car", JSON.stringify({ id: link.dataset.carId, src: img.currentSrc || img.src, alt: img.alt }));
+                sessionStorage.setItem("vt-car", JSON.stringify({ id: link.closest(".car").dataset.carId, src: img.currentSrc || img.src, alt: img.alt }));
             } catch {
                 /* Bộ nhớ phiên bị chặn: vẫn chuyển trang bình thường. */
             }
         });
         window.addEventListener("pageshow", () =>
-            document.querySelectorAll("a.car img").forEach((img) => (img.style.viewTransitionName = "")),
+            document.querySelectorAll(".car img").forEach((img) => (img.style.viewTransitionName = "")),
         );
     }
 
@@ -785,19 +851,6 @@ const SiteMotion = (() => {
         const trigger = { trigger: hero, start: "top top", end: "bottom top", scrub: true };
         gsap.to(".hero-media", { scale: 1.14, yPercent: 12, ease: "none", scrollTrigger: trigger });
         gsap.to(".hero-copy", { yPercent: -40, opacity: 0, ease: "none", scrollTrigger: { ...trigger, end: "70% top" } });
-        gsap.to(".hero-scroll", { opacity: 0, ease: "none", scrollTrigger: { ...trigger, end: "20% top" } });
-    }
-
-    function expand() {
-        document.querySelectorAll("[data-expand]").forEach((section) => {
-            const media = section.querySelector(".expand-media");
-            const small = window.innerWidth < 860;
-            gsap.fromTo(
-                media,
-                { clipPath: small ? "inset(6% 5% 6% 5% round 6px)" : "inset(12% 18% 12% 18% round 6px)" },
-                { clipPath: "inset(0% 0% 0% 0% round 0px)", ease: "none", scrollTrigger: { trigger: section, start: "top 92%", end: "top 8%", scrub: true } },
-            );
-        });
     }
 
     function parallax() {
@@ -807,7 +860,7 @@ const SiteMotion = (() => {
         });
     }
 
-    // Phần GPS: vẽ lộ trình theo độ cuộn, đếm quãng đường, báo ra khỏi vùng và mất tín hiệu.
+    // Phần GPS: vẽ lộ trình khi cuộn tới, đếm quãng đường, báo ra khỏi vùng và mất tín hiệu.
     function gps(animate) {
         const section = document.querySelector("[data-gps]");
         if (!section) return;
@@ -861,14 +914,12 @@ const SiteMotion = (() => {
         }
         render(0);
         const state = { p: 0 };
-        const desktop = window.matchMedia("(min-width: 1081px)").matches;
         gsap.to(state, {
             p: 1,
-            ease: "none",
+            duration: 7,
+            ease: "sine.inOut",
             onUpdate: () => render(state.p),
-            scrollTrigger: desktop
-                ? { trigger: section, start: "top top", end: "+=140%", pin: true, scrub: 0.6, anticipatePin: 1 }
-                : { trigger: card, start: "top 85%", end: "top 20%", scrub: 0.6 },
+            scrollTrigger: { trigger: card, start: "top 75%", once: true },
         });
     }
 
@@ -900,7 +951,6 @@ const SiteMotion = (() => {
             });
         }
         heroScroll();
-        expand();
         parallax();
         gps(true);
         reveals();

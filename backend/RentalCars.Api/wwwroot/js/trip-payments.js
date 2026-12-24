@@ -35,7 +35,13 @@ TripFeatureActions.register(
                 });
                 break;
             case "refund":
-                reference = await UI.prompt("Mã giao dịch hoàn tiền thực tế", { title: "Ghi nhận đã hoàn tiền", okText: "Ghi nhận" });
+                const refund = context.booking.transactions.find((t) => t.id === id);
+                const account = context.booking.refundAccount;
+                if (!account) {
+                    UI.toast("Khách chưa cho biết tài khoản nhận hoàn. Nhắn khách trong trang chuyến để xin số tài khoản.", "error");
+                    return false;
+                }
+                reference = await UI.prompt("Mã giao dịch ngân hàng", { title: `Hoàn ${Market.money(refund?.amount)}`, message: `Chuyển vào ${account.bank} ${account.account}, chủ tài khoản ${account.holder}. Chuyển xong thì nhập mã giao dịch.`, okText: "Đã hoàn" });
                 if (!reference) return false;
                 await Market.post(`/rental-bookings/${context.bookingId}/transactions/${id}/refund`, {
                     approve: true,

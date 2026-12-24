@@ -13,6 +13,7 @@ function showMessage(text, type) {
     showMessage(params.get("reason") === "expired" ? "Phiên đăng nhập đã hết hạn. Đăng nhập lại để quay về trang bạn đang xem." : "Vui lòng đăng nhập để tiếp tục.", "info");
 })();
 
+keepNextLinks();
 loginForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     try {
@@ -29,13 +30,7 @@ loginForm.addEventListener("submit", async (event) => {
             showMessage(result.message || "Đăng nhập thất bại.", "error");
             return;
         }
-        localStorage.setItem("token", result.token);
-        localStorage.setItem("user", JSON.stringify(result.user));
-        showMessage("Đăng nhập thành công.", "success");
-        // Mỗi vai trò vào thẳng nơi làm việc chính của mình.
-        const home = { Admin: "./admin-dashboard.html", Employee: "./staff-today.html" }[result.user?.role] || "./cars.html";
-        // Vào từ một trang cần đăng nhập thì quay lại đúng trang đó.
-        window.location.href = safeNextPage(new URLSearchParams(window.location.search).get("next")) || home;
+        enterApp(result);
     } catch (error) {
         showMessage("Không thể kết nối đến máy chủ.", "error");
         console.error(error);

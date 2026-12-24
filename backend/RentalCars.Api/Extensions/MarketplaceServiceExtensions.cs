@@ -11,10 +11,13 @@ namespace RentalCars.Api.Extensions
         {
             services.Configure<BusinessOptions>(configuration.GetSection("Business"));
             services.AddOptions<RentalPolicyOptions>().Bind(configuration.GetSection("RentalPolicy"))
-                .Validate(p => p.HoldMinutes >= 5 && p.HoldMinutes <= 1440 && p.HostResponseHours is >= 1 and <= 72 && p.HandoverOpenHours is >= 0 and <= 48 &&
+                .Validate(p => p.HoldMinutes >= 5 && p.HoldMinutes <= 1440 && p.HostResponseHours is >= 1 and <= 72 && p.HandoverOpenHours is >= 0 and <= 8760 &&
                     p.HandoverAutoConfirmHours is >= 1 and <= 72 && p.ReturnAutoConfirmHours is >= 1 and <= 168 && p.TurnaroundMinutes >= 0 && p.MaxRentalDays > 0 &&
                     p.DepositPercent > 0 && p.DepositPercent <= 100 && p.CommissionPercent >= 0 && p.CommissionPercent <= 100 &&
-                    p.NoShowFeePercent >= 0 && p.NoShowFeePercent <= 100 && p.CancellationFeePercent >= 0 && p.CancellationFeePercent <= 100 && p.DeliveryFee >= 0, "Cấu hình chính sách không hợp lệ").ValidateOnStart();
+                    p.NoShowFeePercent >= 0 && p.NoShowFeePercent <= 100 && p.CancellationFeePercent >= 0 && p.CancellationFeePercent <= 100 && p.DeliveryFee >= 0 &&
+                    p.DeliveryFeePerKm >= 0 && p.DeliveryMinFee >= 0 && p.DeliveryMaxKm is >= 1 and <= 200 && p.RoadFactor is >= 1 and <= 3 &&
+                    p.LateFeePerHour >= 0 && p.LateGraceMinutes is >= 0 and <= 180 && p.LateFullDayAfterHours is >= 1 and <= 24 && p.FreeCancelMinutes is >= 0 and <= 1440 &&
+                    p.EffectiveCancelTiers().All(t => t.HoursBefore >= 0 && t.FeePercent is >= 0 and <= 100), "Cấu hình chính sách không hợp lệ").ValidateOnStart();
             services.Configure<BankWebhookOptions>(configuration.GetSection("BankWebhook"));
             services.AddScoped<IQuoteService, QuoteService>();
             services.AddScoped<ICarSearchRepository, CarSearchRepository>();
@@ -22,7 +25,11 @@ namespace RentalCars.Api.Extensions
             services.AddScoped<IHostRepository, HostRepository>();
             services.AddScoped<IHostService, HostService>();
             services.AddScoped<PrivateDocumentValidator>();
+            services.AddScoped<INotifier, Notifier>();
+            services.AddScoped<IFavoriteRepository, FavoriteRepository>();
             services.AddScoped<IRentalRepository, RentalRepository>();
+            services.AddScoped<IBookingMessageRepository, BookingMessageRepository>();
+            services.AddScoped<IBookingMessageService, BookingMessageService>();
             services.AddScoped<IRentalBookingService, RentalBookingService>();
             services.AddScoped<IBookingTransactionService, BookingTransactionService>();
             services.AddScoped<ICancellationService, CancellationService>();

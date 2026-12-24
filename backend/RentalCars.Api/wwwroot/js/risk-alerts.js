@@ -40,7 +40,7 @@ function profileCard(p) {
            <figure><img data-private-image="${escapeText(p.license.backImageUrl)}" alt="GPLX mặt sau"><figcaption>GPLX mặt sau</figcaption></figure></div>`
         : '<p class="market-muted">Chưa nộp GPLX.</p>';
     const host = p.host
-        ? `<p>Chủ xe: ${escapeText(p.host.displayName)} · ${escapeText(Market.status(p.host.status))} · ĐT ${escapeText(p.host.phoneNumber)} · TK ngân hàng ****${escapeText(p.host.bankAccountTail)}</p>
+        ? `<p>Chủ xe: ${escapeText(p.host.displayName)} · ${escapeText(Market.approval(p.host.status))} · ĐT ${escapeText(p.host.phoneNumber)} · TK ngân hàng ****${escapeText(p.host.bankAccountTail)}</p>
            <div class="doc-compare"><figure><img data-private-image="${escapeText(p.host.identityDocumentUrl)}" alt="Giấy tờ chủ xe"><figcaption>Giấy tờ định danh chủ xe</figcaption></figure></div>`
         : "";
     return `<article class="market-panel"><h3>${p.isSubject ? "Tài khoản bị cảnh báo" : "Tài khoản liên quan"}: #${p.id} · ${escapeText(p.fullName)}</h3>

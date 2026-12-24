@@ -91,6 +91,16 @@ namespace Rentalcars.api.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<decimal>("DeliveryKm")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<double?>("DeliveryLatitude")
+                        .HasColumnType("float");
+
+                    b.Property<double?>("DeliveryLongitude")
+                        .HasColumnType("float");
+
                     b.Property<string>("DepositMethod")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -268,6 +278,40 @@ namespace Rentalcars.api.Migrations
                     b.ToTable("BookingEvents");
                 });
 
+            modelBuilder.Entity("RentalCars.Api.Models.BookingMessage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int>("BookingId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ReadAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("SenderUserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SenderUserId");
+
+                    b.HasIndex("BookingId", "Id");
+
+                    b.ToTable("BookingMessages");
+                });
+
             modelBuilder.Entity("RentalCars.Api.Models.BookingTransaction", b =>
                 {
                     b.Property<int>("Id")
@@ -349,6 +393,9 @@ namespace Rentalcars.api.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<bool>("AutoApproved")
+                        .HasColumnType("bit");
+
                     b.Property<int>("BookingId")
                         .HasColumnType("int");
 
@@ -360,6 +407,10 @@ namespace Rentalcars.api.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<decimal>("Fee")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("FeePercent")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
@@ -414,9 +465,22 @@ namespace Rentalcars.api.Migrations
 
                     b.Property<string>("City")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<int?>("DailyKmLimit")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("DeliveryEnabled")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<decimal?>("DeliveryFeePerKm")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("DeliveryMaxKm")
                         .HasColumnType("int");
 
                     b.Property<string>("DepositMethod")
@@ -434,6 +498,10 @@ namespace Rentalcars.api.Migrations
                     b.Property<string>("FuelType")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("HolidayPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("ImageUrl")
                         .IsRequired()
@@ -456,6 +524,13 @@ namespace Rentalcars.api.Migrations
                     b.Property<DateTime?>("InsuranceExpiresOn")
                         .HasColumnType("datetime2");
 
+                    b.Property<decimal?>("LateFeePerHour")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<double?>("Latitude")
+                        .HasColumnType("float");
+
                     b.Property<string>("LicensePlate")
                         .IsRequired()
                         .HasMaxLength(32)
@@ -467,7 +542,11 @@ namespace Rentalcars.api.Migrations
 
                     b.Property<string>("ListingStatus")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<double?>("Longitude")
+                        .HasColumnType("float");
 
                     b.Property<string>("Model")
                         .IsRequired()
@@ -528,6 +607,8 @@ namespace Rentalcars.api.Migrations
 
                     b.HasIndex("OwnerUserId");
 
+                    b.HasIndex("City", "ListingStatus");
+
                     b.ToTable("Cars");
                 });
 
@@ -563,6 +644,33 @@ namespace Rentalcars.api.Migrations
                     b.HasIndex("CarId", "StartDate", "EndDate");
 
                     b.ToTable("CarAvailabilityBlocks");
+                });
+
+            modelBuilder.Entity("RentalCars.Api.Models.CarFavorite", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CarId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CarId");
+
+                    b.HasIndex("UserId", "CarId")
+                        .IsUnique();
+
+                    b.ToTable("CarFavorites");
                 });
 
             modelBuilder.Entity("RentalCars.Api.Models.CarGeofence", b =>
@@ -668,6 +776,8 @@ namespace Rentalcars.api.Migrations
 
                     b.HasIndex("BookingId")
                         .IsUnique();
+
+                    b.HasIndex("CarId", "IsVisible");
 
                     b.ToTable("CarReviews");
                 });
@@ -1328,6 +1438,9 @@ namespace Rentalcars.api.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<int>("LateMinutes")
+                        .HasColumnType("int");
+
                     b.Property<string>("Note")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -1739,6 +1852,11 @@ namespace Rentalcars.api.Migrations
                     b.Property<bool>("IsRead")
                         .HasColumnType("bit");
 
+                    b.Property<string>("Link")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
                     b.Property<string>("Message")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -1747,6 +1865,8 @@ namespace Rentalcars.api.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("UserId", "IsRead");
 
                     b.ToTable("UserNotifications");
                 });
@@ -1806,6 +1926,23 @@ namespace Rentalcars.api.Migrations
                     b.Navigation("Booking");
                 });
 
+            modelBuilder.Entity("RentalCars.Api.Models.BookingMessage", b =>
+                {
+                    b.HasOne("RentalCars.Api.Models.Booking", "Booking")
+                        .WithMany()
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("RentalCars.Api.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("SenderUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Booking");
+                });
+
             modelBuilder.Entity("RentalCars.Api.Models.BookingTransaction", b =>
                 {
                     b.HasOne("RentalCars.Api.Models.Booking", "Booking")
@@ -1842,6 +1979,21 @@ namespace Rentalcars.api.Migrations
                         .WithMany()
                         .HasForeignKey("CarId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("RentalCars.Api.Models.CarFavorite", b =>
+                {
+                    b.HasOne("RentalCars.Api.Models.Car", null)
+                        .WithMany()
+                        .HasForeignKey("CarId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("RentalCars.Api.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 

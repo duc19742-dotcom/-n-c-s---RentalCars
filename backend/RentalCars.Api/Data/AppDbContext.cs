@@ -93,6 +93,14 @@ namespace RentalCars.Api.Data
         {
             get; set;
         }
+        public DbSet<BookingMessage> BookingMessages
+        {
+            get; set;
+        }
+        public DbSet<CarFavorite> CarFavorites
+        {
+            get; set;
+        }
         public DbSet<EmailOutbox> EmailOutboxes
         {
             get; set;
@@ -166,6 +174,21 @@ namespace RentalCars.Api.Data
             modelBuilder.Entity<TrackingAlert>().HasOne<Booking>().WithMany().HasForeignKey(a => a.BookingId).OnDelete(DeleteBehavior.Restrict);
             modelBuilder.Entity<CarGeofence>().HasIndex(g => g.CarId).IsUnique();
             modelBuilder.Entity<CarGeofence>().HasOne<Car>().WithMany().HasForeignKey(g => g.CarId).OnDelete(DeleteBehavior.Cascade);
+            // Tin nhắn trong chuyến và xe yêu thích
+            modelBuilder.Entity<BookingMessage>().Property(m => m.Body).HasMaxLength(1000);
+            modelBuilder.Entity<BookingMessage>().HasIndex(m => new { m.BookingId, m.Id });
+            modelBuilder.Entity<BookingMessage>().HasOne(m => m.Booking).WithMany().HasForeignKey(m => m.BookingId).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<BookingMessage>().HasOne<User>().WithMany().HasForeignKey(m => m.SenderUserId).OnDelete(DeleteBehavior.Restrict);
+            modelBuilder.Entity<CarFavorite>().HasIndex(f => new { f.UserId, f.CarId }).IsUnique();
+            modelBuilder.Entity<CarFavorite>().HasOne<User>().WithMany().HasForeignKey(f => f.UserId).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<CarFavorite>().HasOne<Car>().WithMany().HasForeignKey(f => f.CarId).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<UserNotification>().Property(n => n.Link).HasMaxLength(200);
+            modelBuilder.Entity<UserNotification>().HasIndex(n => new { n.UserId, n.IsRead });
+            modelBuilder.Entity<Car>().HasIndex(c => new { c.City, c.ListingStatus });
+            modelBuilder.Entity<Car>().Property(c => c.City).HasMaxLength(100);
+            modelBuilder.Entity<Car>().Property(c => c.ListingStatus).HasMaxLength(20);
+            modelBuilder.Entity<Car>().Property(c => c.DeliveryEnabled).HasDefaultValue(true);
+            modelBuilder.Entity<CarReview>().HasIndex(r => new { r.CarId, r.IsVisible });
             modelBuilder.Entity<BankMovement>().Property(m => m.Reference).HasMaxLength(120);
             modelBuilder.Entity<BankMovement>().HasIndex(m => m.Reference).IsUnique();
             modelBuilder.Entity<BankMovement>().HasOne<Booking>().WithMany().HasForeignKey(m => m.BookingId).OnDelete(DeleteBehavior.Restrict);
@@ -203,7 +226,7 @@ namespace RentalCars.Api.Data
 
             var utcNames = new HashSet<string> { "CreatedAt","SubmittedAt","ReviewedAt","ExpireAt","HoldExpiresAt","TransferredAt","ConfirmedAt",
                 "ActualAt","CustomerConfirmedAt","RepliedAt","PaidAt","RecordedAt","AcceptedAt","NextAttemptAt","LeaseExpiresAt","SentAt","ExpiresAt",
-                "LastDetectedAt","StartedAt","EndedAt","LastSeenAt","LastPointAt","ConsentAt","ReceivedAt","AcknowledgedAt","UpdatedAt" };
+                "ReadAt","LastDetectedAt","StartedAt","EndedAt","LastSeenAt","LastPointAt","ConsentAt","ReceivedAt","AcknowledgedAt","UpdatedAt" };
             foreach (var entity in modelBuilder.Model.GetEntityTypes())
                 foreach (var property in entity.GetProperties().Where(p => utcNames.Contains(p.Name) && (p.ClrType == typeof(DateTime) || p.ClrType == typeof(DateTime?))))
                     property.SetValueConverter(new UtcTimestampConverter());

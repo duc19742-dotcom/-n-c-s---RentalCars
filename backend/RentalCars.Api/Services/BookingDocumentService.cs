@@ -32,7 +32,7 @@ namespace RentalCars.Api.Services
                     quote = JsonSerializer.Deserialize<RentalCars.Api.Dtos.QuoteDto>(original.GetString() ?? "{}");
             }
             var rows = new[] { ("Khách thuê",name), ("Chủ xe (mã tài khoản)",b.HostUserId?.ToString() ?? "Đơn vị quản lý"),
-                ("Xe",quote?.CarName ?? b.Car.Brand+" "+b.Car.Model), ("Biển số",quote?.LicensePlate ?? b.Car.LicensePlate),
+                ("Xe",quote?.CarName ?? b.Car.Brand+" "+b.Car.Model), ("Biển số",isStaff || userId == b.HostUserId || RentalAccess.ContactVisible(b.Status) ? quote?.LicensePlate ?? b.Car.LicensePlate : "Hiển thị sau khi đơn được xác nhận"),
                 ("Nhận xe",(quote?.StartDate ?? b.StartDate).ToString("dd/MM/yyyy HH:mm")), ("Trả xe ban đầu",(quote?.EndDate ?? b.EndDate).ToString("dd/MM/yyyy HH:mm")),
                 ("Tổng tiền thuê đã chốt",(quote?.TotalPrice ?? b.TotalPrice).ToString("N0")+" VND"), ("Tiền giữ chỗ",b.DepositRequired.ToString("N0")+" VND"),
                 ("Cọc / tài sản thế chấp", b.DepositMethod switch

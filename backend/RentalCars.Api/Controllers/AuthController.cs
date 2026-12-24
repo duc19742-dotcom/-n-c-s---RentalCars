@@ -67,6 +67,15 @@ namespace RentalCars.Api.Controllers
         }
 
         [Authorize]
+        [HttpPost("refresh")]
+        [Microsoft.AspNetCore.RateLimiting.DisableRateLimiting]
+        public async Task<IActionResult> Refresh()
+        {
+            var token = await _authService.RefreshAsync(int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!));
+            return token == null ? Unauthorized() : Ok(new { token });
+        }
+
+        [Authorize]
         [HttpPost("change-password")]
         public async Task<IActionResult> ChangePassword(ChangePasswordDto changePasswordDto)
         {

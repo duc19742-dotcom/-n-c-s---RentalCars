@@ -370,8 +370,10 @@ body.site.app::after { display: none; }
     .site.app .section-heading { flex-direction: column; align-items: flex-start; text-align: left; }
 }
 @media (max-width: 560px) {
-    .site.app .auth-highlights { grid-template-columns: 1fr; gap: 12px; }
-    .site.app .auth-side { min-height: 0; padding-top: 140px; }
+    .site.app .auth-highlights { display: none; }
+    .site.app .auth-side { min-height: 0; padding: 76px 20px 18px; }
+    .site.app .auth-side h1 { margin: 0; font-size: 26px; }
+    .site.app .auth-side__lead { display: none; }
     .site.app .dashboard-grid .card p { font-size: 40px; }
 }
 
@@ -453,6 +455,7 @@ dialog.drawer.is-leaving { transform: translateX(100%); transition: transform .2
     background: rgba(255, 255, 255, .96); backdrop-filter: blur(6px); border-top: 1px solid var(--line);
 }
 .drawer-body .form-savebar { margin: 18px -28px 0; padding: 14px 28px; background: rgba(251, 250, 247, .96); }
+.trip-form-wrap .form-savebar { margin: 12px 0 0; padding: 14px 0; }
 .site.app .form-savebar :is(button, .btn) { margin: 0 !important; width: auto !important; }
 .site.app .form-savebar button[type="submit"], .site.app .form-savebar button:not([type]) { order: 3; min-width: 160px; }
 
@@ -495,10 +498,12 @@ dialog.drawer.is-leaving { transform: translateX(100%); transition: transform .2
     .site.app table.is-enhanced thead { display: none; }
     .site.app table.is-enhanced tr { display: block; margin: 0 0 12px; padding: 6px 16px; background: #fff; border: 1px solid var(--line); border-radius: 6px; }
     .site.app table.is-enhanced tr[hidden] { display: none; }
-    .site.app table.is-enhanced td { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid #ece8e0; text-align: right; }
+    .site.app table.is-enhanced td { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; justify-items: end; gap: 2px 16px; padding: 10px 0; border-bottom: 1px solid #ece8e0; text-align: right; overflow-wrap: anywhere; white-space: normal; }
+    .site.app table.is-enhanced td > * { grid-column: 2; margin-left: 0; margin-right: 0; }
+    .site.app table.is-enhanced td:empty { display: none; }
     .site.app table.is-enhanced td:last-child { border-bottom: 0; }
-    .site.app table.is-enhanced td::before { content: attr(data-label); flex: none; max-width: 45%; color: var(--stone); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; text-align: left; }
-    .site.app table.is-enhanced td.table-actions { position: static; justify-content: flex-end; flex-wrap: wrap; box-shadow: none; }
+    .site.app table.is-enhanced td::before { content: attr(data-label); grid-column: 1; max-width: 130px; color: var(--stone); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; text-align: left; }
+    .site.app table.is-enhanced td.table-actions { display: flex; gap: 8px; position: static; justify-content: flex-end; flex-wrap: wrap; box-shadow: none; }
     .site.app table.is-enhanced td.table-actions::before { display: none; }
     .site.app table.is-enhanced :is(.car-cell, .person-cell) { justify-content: flex-end; min-width: 0; text-align: right; }
     .table-count { margin-left: 0; }
@@ -799,6 +804,7 @@ body.site.app .modal--danger .modal-actions .modal-ok:hover { background: #8e1f1
 .form-section legend small { display: block; margin: 8px 0 0 36px; font-size: 13px; font-weight: 400; color: var(--stone); line-height: 1.5; }
 .site.app .form-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 18px; align-content: start; }
 .site.app .form-fields > label { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+.site.app .form-fields > label.inline-check { flex-direction: row; align-items: flex-start; gap: 10px; }
 .site.app .form-fields > label small { color: var(--stone); font-size: 12px; font-weight: 400; }
 .site.app .form-fields .span-2, .site.app .form-fields .span-full { grid-column: 1 / -1; }
 @media (min-width: 1400px) {
@@ -866,7 +872,9 @@ body.site.app .modal--danger .modal-actions .modal-ok:hover { background: #8e1f1
 .site.app .trip-pay-actions .btn-pay:hover { background: #000; color: #fff; }
 .site.app .trip-pay-actions .btn-pay-alt { background: #fff; border: 1px solid var(--ink); color: var(--ink); }
 .site.app .trip-pay-note { margin: 0 0 12px; color: var(--stone); font-size: 13px; }
-dialog.pay-modal .modal-card { width: min(460px, 100%); }
+dialog.pay-modal .modal-card { width: min(520px, 100%); }
+dialog.pay-modal h2:focus { outline: none; }
+dialog.pay-modal .modal-actions button { flex: 1 1 auto; padding: 0 14px; }
 .pay-lead { margin: 0 0 14px; color: var(--stone); font-size: 14px; }
 .pay-qr { width: 220px; margin: 0 auto 16px; padding: 10px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
 .pay-qr svg { display: block; width: 100%; height: auto; }
@@ -1028,3 +1036,190 @@ dialog.pay-modal .pay-copy:hover { border-color: var(--ink); }
 .site.app .host-setup .is-current .setup-action :is(a, button) { background: var(--ink); color: #fff; }
 @media (max-width: 960px) { .setup-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } .setup-head { grid-template-columns: 1fr auto; } .setup-head > div:first-child { grid-column: 1 / -1; } }
 @media (max-width: 600px) { .setup-steps { grid-template-columns: 1fr; } }
+.site.app .trip-locked { padding: 16px 18px; background: var(--ivory); }
+.site.app .trip-locked p { margin: 0 0 4px; font-size: 15px; }
+.site.app .trip-locked p.trip-muted { margin: 0; font-size: 14px; }
+.site.app .trip-next .trip-next-note { color: var(--stone); font-size: 14px; }
+
+/* ---------- Menu 2 tầng: hàng tab của khu ngay dưới đường dẫn ---------- */
+.sec-tabs { display: flex; gap: 4px; margin: -6px 0 26px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+.sec-tabs::-webkit-scrollbar { display: none; }
+.site.app .sec-tabs a {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 0 0 -1px; padding: 0 14px;
+    border-bottom: 2px solid transparent; color: var(--stone); font-size: 15px; white-space: nowrap; text-decoration: none;
+}
+.site.app .sec-tabs a:hover { color: var(--ink); }
+.site.app .sec-tabs a.is-active { border-bottom-color: var(--ink); color: var(--ink); font-weight: 500; }
+.sec-sub { display: flex; flex-wrap: wrap; gap: 6px; margin: -12px 0 24px; }
+.site.app .sec-sub a { padding: 5px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--stone); font-size: 13px; text-decoration: none; }
+.site.app .sec-sub a:hover { color: var(--ink); border-color: var(--ink-2, #3a3d42); }
+.site.app .sec-sub a.is-active { background: var(--ink); border-color: var(--ink); color: #fff; }
+@media print { .sec-tabs, .sec-sub { display: none !important; } }
+.trip-chip--act { background: var(--clay); color: #fff; }
+.site.app .dash-kpis--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 760px) { .site.app .dash-kpis--3 { grid-template-columns: 1fr; } }
+.site.app .host-todo.is-act strong { color: var(--ink); }
+.site.app .host-todo.is-wait strong { font-weight: 500; color: var(--ink-2, #3a3d42); }
+.host-block-title { margin: 26px 0 10px; font-size: 15px; font-weight: 500; }
+.site.app .host-block { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0; border-top: 1px solid #ece8e0; }
+.site.app .host-block button { padding: 6px 12px; font-size: 13px; }
+/* Tổng quan admin: việc cần xử lý thành lưới thẻ ở đầu trang, số liệu 30 ngày gập được ở cuối. */
+.site.app .dash-todo { margin-bottom: 24px; }
+.site.app .dash-task-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 0 28px; }
+.site.app .dash-task-grid .dash-task:first-child { border-top: 1px solid #ece8e0; padding-top: 14px; }
+.site.app .dash-stats { margin-top: 24px; }
+.site.app .dash-stats > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 18px 0; border-top: 1px solid var(--line); cursor: pointer; list-style: none; }
+.site.app .dash-stats > summary::-webkit-details-marker { display: none; }
+.site.app .dash-stats > summary::before { content: "▸"; color: var(--stone); transition: transform .2s var(--ease); }
+.site.app .dash-stats[open] > summary::before { transform: rotate(90deg); }
+.dash-stats-title { font-size: 20px; }
+.dash-stats summary small { color: var(--stone); font-size: 13px; }
+.site.app .dash-stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 24px; align-items: start; }
+
+/* ---------- Trang chuyến: tầng 2 là các dòng tóm tắt bấm để mở ---------- */
+.site.app .trip-rows { display: grid; gap: 0; margin-top: 4px; border: 1px solid var(--line); border-radius: 8px; background: #fff; overflow: hidden; }
+.site.app .trip-rows:empty { display: none; }
+.site.app .trip-row { border-top: 1px solid var(--line); scroll-margin-top: 90px; }
+.site.app .trip-rows > .trip-row:first-child, .site.app .trip-rows > div:first-child > .trip-row:first-child { border-top: 0; }
+.site.app .trip-row > summary, .site.app .trip-row.is-empty {
+    position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 16px 48px 16px 20px; list-style: none; cursor: pointer;
+}
+.site.app .trip-row.is-empty { cursor: default; padding-right: 20px; }
+.site.app .trip-row > summary::-webkit-details-marker { display: none; }
+.site.app .trip-row > summary::after {
+    content: ""; position: absolute; right: 22px; top: 22px; width: 8px; height: 8px; border-right: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink);
+    transform: rotate(45deg); transition: transform .2s var(--ease);
+}
+.site.app .trip-row[open] > summary::after { transform: rotate(-135deg); top: 25px; }
+.site.app .trip-row > summary:hover { background: #faf8f4; }
+.trip-row-title { font-size: 16px; font-weight: 500; color: var(--ink); }
+.trip-row-meta { color: var(--stone); font-size: 14px; }
+.site.app .trip-row.needs-you > summary { box-shadow: inset 3px 0 0 var(--clay); }
+.site.app .trip-row.needs-you .trip-row-meta { color: var(--clay-dark, #9a4320); }
+.site.app .trip-row-body { padding: 0 20px 18px; }
+.site.app .trip-row-body > .trip-tx:first-child, .site.app .trip-row-body #transactionList > .trip-tx:first-child { border-top: 0; }
+.site.app .trip-money--detail { margin: 0 0 14px; }
+.site.app .trip-money--detail .trip-money-row:first-child { border-top: 0; }
+.site.app .trip-condition { white-space: pre-line; }
+.site.app .trip-history-more { margin: 10px 0 0 18px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--ink); font-size: 13px; cursor: pointer; }
+.site.app .trip-history-more:hover { border-color: var(--ink); background: none; color: var(--ink); }
+.site.app .trip-todo { display: grid; gap: 12px; margin-bottom: 16px; }
+.site.app .trip-todo:empty { display: none; }
+/* Nút "Thay đổi chuyến": mở danh sách thao tác ngay bên dưới, không che nội dung. */
+.site.app .trip-change { margin: 0 0 12px; }
+.site.app .trip-change > summary {
+    display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid var(--ink); border-radius: var(--radius);
+    background: #fff; color: var(--ink); font-size: 15px; font-weight: 500; list-style: none; cursor: pointer;
+}
+.site.app .trip-change > summary:hover, .site.app .trip-change[open] > summary { background: var(--ink); color: #fff; }
+.site.app .trip-change > summary::-webkit-details-marker { display: none; }
+.site.app .trip-change > summary::after { content: "▾"; font-size: 13px; transition: transform .2s var(--ease); }
+.site.app .trip-change[open] > summary::after { transform: rotate(180deg); }
+.site.app .trip-change-menu { display: grid; gap: 0; margin-top: 8px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; overflow: hidden; }
+.site.app .trip-change-menu button {
+    min-height: 44px; margin: 0; padding: 0 14px; border: 0; border-top: 1px solid #ece8e0; border-radius: 0; background: #fff; color: var(--ink);
+    font: inherit; font-size: 14px; text-align: left; cursor: pointer;
+}
+.site.app .trip-change-menu button:first-child { border-top: 0; }
+.site.app .trip-change-menu button:hover { background: #f6f3ec; color: var(--ink); }
+.site.app .trip-change-menu button[data-action="cancel"] { color: var(--danger, #b3261e); }
+@media print { .site.app .trip-row { break-inside: avoid; } .site.app .trip-change { display: none !important; } }
+/* Tài khoản: hồ sơ và GPLX hiện dạng tóm tắt, bấm "Sửa" mới mở form. */
+.site.app .account-summary { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 20px; align-items: start; }
+.site.app .account-summary img { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; background: var(--ivory); }
+.site.app .account-summary .trip-facts { margin: 0; }
+.site.app .account-license-facts { margin: 4px 0 16px; }
+@media (max-width: 720px) { .site.app .account-summary { grid-template-columns: 56px minmax(0, 1fr); } .site.app .account-summary img { width: 56px; height: 56px; } .site.app .account-summary button { grid-column: 1 / -1; } }
+.site.app .dash-recent-list { display: none; }
+@media (max-width: 760px) {
+    .site.app .dash-recent-list { display: block; }
+    .site.app .dash-recent-table { display: none; }
+}
+/* Bảng rộng (ví dụ khoản chi từng chuyến) cuộn ngang trong khung thay vì làm tràn cả trang. */
+.site.app .table-wrap { max-width: 100%; overflow-x: auto; }
+.site.app :is(.sec-tabs, .sec-sub) + .page-header .page-kicker { display: none; }
+
+/* Chuyến quá giờ hẹn mà chưa sang bước sau (Market.late): viền và dòng nhắc màu đỏ trên thẻ, nhãn đếm trên tab. */
+.site.app .tl-card.is-late { border-color: #e2b8b1; }
+.site.app .tl-hint--late { color: var(--danger); }
+.site.app .tl-tabs button span.tl-tab-late { background: #f8e6e3; color: var(--danger); font-weight: 500; }
+
+/* Trang chuyến: người liên hệ, tin nhắn, tiền thuê chi tiết, chọn nhanh giờ gia hạn. */
+.site.app .trip-plate { margin: 0 0 9px; color: var(--stone); font-size: 15px; }
+.site.app .trip-plate:empty { display: none; }
+.site.app .trip-facts .trip-next-link { margin-left: 6px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.site.app .trip-facts small { display: block; margin-top: 3px; font-size: 13px; }
+.trip-people { grid-column: 1 / -1; display: grid; gap: 0; border-top: 1px solid var(--line); }
+.trip-person { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 16px 0 0; }
+.trip-person + .trip-person { margin-top: 16px; border-top: 1px solid #ece8e0; }
+.trip-person-avatar { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 17px; }
+.trip-person small, .trip-person div > span { display: block; color: var(--stone); font-size: 13px; }
+.trip-person strong { display: block; font-size: 16px; font-weight: 500; }
+.trip-person strong a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-strong, #c9c3b6); }
+.trip-person-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.site.app .trip-person-actions :is(a, button) { display: inline-flex; align-items: center; min-height: 42px; margin: 0; padding: 0 16px; border: 1px solid var(--line-strong, #c9c3b6); border-radius: var(--radius); background: #fff; color: var(--ink); font: inherit; font-size: 14px; text-decoration: none; white-space: nowrap; }
+.site.app .trip-person-actions :is(a, button):hover { border-color: var(--ink); background: #fff; color: var(--ink); }
+#tripChat { margin: 0 0 14px; border: 1px solid var(--line); border-radius: 8px; background: #fff; overflow: hidden; }
+#tripChat:empty { display: none; }
+.site.app #tripChat .trip-row { border-top: 0; }
+.site.app .chat-list { display: flex; flex-direction: column; gap: 10px; max-height: 360px; min-height: 60px; margin: 0; padding: 4px 4px 8px 0; overflow-y: auto; list-style: none; }
+.chat-item { max-width: min(78%, 52ch); align-self: flex-start; }
+.chat-item.is-mine { align-self: flex-end; text-align: right; }
+.site.app .chat-item p { margin: 0; padding: 10px 14px; border-radius: 4px 14px 14px 14px; background: var(--ivory); color: var(--ink); font-size: 15px; line-height: 1.5; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; }
+.site.app .chat-item.is-mine p { border-radius: 14px 4px 14px 14px; background: var(--ink); color: #fff; }
+.chat-item small { display: block; margin-top: 3px; color: var(--stone); font-size: 12px; }
+.chat-empty { margin: auto; color: var(--stone); font-size: 14px; }
+.site.app .chat-note { margin: 8px 0 0; color: var(--stone); font-size: 13px; }
+.site.app .chat-note:empty { display: none; }
+.site.app .chat-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin: 12px 0 0; }
+.site.app .chat-form[hidden] { display: none; }
+.site.app .chat-form textarea { min-height: 46px; max-height: 140px; margin: 0; padding: 11px 14px; resize: none; field-sizing: content; font-size: 16px; line-height: 1.45; }
+.site.app .chat-form button { min-height: 46px; margin: 0; padding: 0 22px; }
+.trip-quote { margin: 0 0 14px; font-size: 14px; }
+.trip-quote summary { width: max-content; max-width: 100%; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.trip-quote .lines { margin-top: 12px; padding: 14px; border-radius: var(--radius); background: var(--ivory); }
+.trip-quick { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.site.app .trip-quick button { min-height: 40px; margin: 0; padding: 0 14px; font-size: 14px; }
+.tl-unread { margin-left: auto; padding: 3px 9px; border-radius: 999px; background: var(--clay); color: #fff; font-size: 12px; }
+@media (max-width: 620px) {
+    .trip-person { grid-template-columns: 44px minmax(0, 1fr); }
+    .trip-person-actions { grid-column: 1 / -1; justify-content: stretch; }
+    .site.app .trip-person-actions :is(a, button) { flex: 1; justify-content: center; }
+    .chat-item { max-width: 88%; }
+}
+@media print { #tripChat, .trip-person-actions { display: none !important; } }
+
+/* Chọn vị trí xe trên bản đồ (form đăng xe). */
+.place-picker { display: grid; gap: 10px; }
+.place-picker-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; color: var(--stone); font-size: 14px; }
+.place-picker-head span { flex: 1 1 260px; }
+.site.app .place-picker-head button { min-height: 42px; margin: 0; }
+#placeMap { height: 300px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--ivory); }
+.site.app label[hidden] { display: none; }
+
+/* Duyệt hồ sơ, danh sách hợp đồng */
+.ticket { padding: 24px 0; border-top: 1px solid var(--line); }
+.ticket:first-child { padding-top: 0; border-top: 0; }
+.ticket:last-child { padding-bottom: 0; }
+.ticket header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.site.app .ticket h2 { margin: 0; font-size: 19px; line-height: 1.35; }
+.ticket .trip-chip { flex: none; }
+.site.app .ticket-meta { margin: 6px 0 14px; color: var(--stone); font-size: 14px; }
+.site.app .ticket-text { max-width: 75ch; margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.ticket-reply { margin-top: 16px; padding: 14px 18px; background: var(--ivory); }
+.ticket-reply strong { display: block; margin-bottom: 4px; font-size: 14px; }
+.site.app .ticket .button-row { margin: 16px 0 0; }
+.site.app .ticket-title { margin: 40px 0 16px; font-size: 24px; }
+.review-card { padding: 22px 0; border-top: 1px solid var(--line); }
+.review-card:first-child { padding-top: 0; border-top: 0; }
+.site.app .review-card h3 { margin: 0 0 14px; }
+.review-card .market-photos { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0; }
+.site.app .review-card .market-photos img { width: 200px; height: 140px; object-fit: cover; }
+.review-card figure { margin: 0; }
+.review-card figcaption { margin-top: 6px; color: var(--stone); font-size: 13px; }
+.site.app .review-card .button-row { margin: 0; }
+.auth .otp-section { margin-top: 20px; }
+.payout-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 18px; }
+.payout-bar p { margin: 0; color: var(--stone); }
+.site.app .payout-bar button { margin: 0; }
+.site.app td input[type="checkbox"] { width: 18px; height: 18px; margin: 0; }

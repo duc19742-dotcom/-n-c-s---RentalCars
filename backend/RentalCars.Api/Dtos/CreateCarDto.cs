@@ -43,6 +43,37 @@ namespace RentalCars.Api.Dtos
         {
             get; set;
         }
+        [Range(typeof(decimal), "0", "1000000000")]
+        public decimal? HolidayPrice
+        {
+            get; set;
+        }
+        [Range(typeof(decimal), "0", "10000000")]
+        public decimal? LateFeePerHour
+        {
+            get; set;
+        }
+        public bool DeliveryEnabled { get; set; } = true;
+        [Range(typeof(decimal), "0", "1000000")]
+        public decimal? DeliveryFeePerKm
+        {
+            get; set;
+        }
+        [Range(1, 200)]
+        public int? DeliveryMaxKm
+        {
+            get; set;
+        }
+        [Range(-90, 90)]
+        public double? Latitude
+        {
+            get; set;
+        }
+        [Range(-180, 180)]
+        public double? Longitude
+        {
+            get; set;
+        }
         [Required(ErrorMessage = "Brand is required")]
         public string Brand { get; set; } = string.Empty;
 

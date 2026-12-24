@@ -12,7 +12,8 @@ jobs:
         with:
           node-version: '24'
           cache: npm
-      - run: dotnet test Rentalcars.slnx --configuration Release
+      # Bản Release cần khóa bản quyền của thư viện ảnh ImageSharp, nên phần kiểm tra chạy bản Debug.
+      - run: dotnet test Rentalcars.slnx --configuration Debug
         env:
           Jwt__Key: TEST_ONLY_KEY_64_CHARACTERS_ABCDEFGHIJKLMNOPQRSTUVWXYZ_0123456789
           Jwt__Issuer: Tests

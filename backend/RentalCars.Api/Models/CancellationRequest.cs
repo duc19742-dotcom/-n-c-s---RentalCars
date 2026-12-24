@@ -22,6 +22,15 @@ namespace RentalCars.Api.Models
         {
             get; set;
         }
+        // Tỷ lệ phí áp dụng trên tiền giữ chỗ và hệ thống có tự xử lý hay chờ nhân viên.
+        public decimal FeePercent
+        {
+            get; set;
+        }
+        public bool AutoApproved
+        {
+            get; set;
+        }
         public decimal RefundAmount
         {
             get; set;

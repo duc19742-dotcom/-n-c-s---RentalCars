@@ -42,6 +42,8 @@ namespace RentalCars.Api.Repositories
             {
                 return null;
             }
+            if (existingCar.OwnerUserId != null)
+                throw new RentalCars.Api.Services.BusinessRuleException("Xe trên sàn cần được chủ xe cập nhật qua Không gian chủ xe và gửi kiểm duyệt lại");
             existingCar.City = updatedCar.City;
             existingCar.Seats = updatedCar.Seats;
             existingCar.Year = updatedCar.Year;
@@ -51,8 +53,13 @@ namespace RentalCars.Api.Repositories
             existingCar.ExtraKmPrice = updatedCar.ExtraKmPrice;
             existingCar.SecurityDeposit = updatedCar.SecurityDeposit;
             existingCar.WeekendPrice = updatedCar.WeekendPrice;
-            if (existingCar.OwnerUserId != null)
-                throw new RentalCars.Api.Services.BusinessRuleException("Xe trên sàn cần được chủ xe cập nhật qua Không gian chủ xe và gửi kiểm duyệt lại");
+            existingCar.HolidayPrice = updatedCar.HolidayPrice;
+            existingCar.LateFeePerHour = updatedCar.LateFeePerHour;
+            existingCar.DeliveryEnabled = updatedCar.DeliveryEnabled;
+            existingCar.DeliveryFeePerKm = updatedCar.DeliveryFeePerKm;
+            existingCar.DeliveryMaxKm = updatedCar.DeliveryMaxKm;
+            existingCar.Latitude = updatedCar.Latitude;
+            existingCar.Longitude = updatedCar.Longitude;
             existingCar.Brand = updatedCar.Brand;
             existingCar.Model = updatedCar.Model;
             existingCar.PricePerDay = updatedCar.PricePerDay;
@@ -82,7 +89,7 @@ namespace RentalCars.Api.Repositories
                 return false;
             }
             if (car.OwnerUserId != null)
-                throw new RentalCars.Api.Services.BusinessRuleException("Không xóa xe trên sàn qua chức năng cũ; hãy ngừng đăng bán hoặc kiểm duyệt lại");
+                throw new RentalCars.Api.Services.BusinessRuleException("Xe của chủ xe không xóa được, hãy tạm ẩn khỏi sàn");
             if (await _context.Bookings.AnyAsync(b => b.CarId == id))
                 throw new RentalCars.Api.Services.BusinessRuleException("Xe đã có lịch sử thuê, hãy chuyển sang trạng thái Unavailable thay vì xóa");
             _context.Cars.Remove(car);

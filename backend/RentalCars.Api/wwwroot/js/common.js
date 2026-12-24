@@ -1,10 +1,49 @@
+// ---------- Phiên đăng nhập ----------
+// Phiên hết hạn được bỏ ngay khi mở trang để trang công khai không bị chuyển hướng giữa chừng.
+// Phiên còn hạn tự gia hạn khi người dùng quay lại, nên khách thường xuyên không phải đăng nhập lại.
+const Session = {
+    claims(token) {
+        try {
+            const part = String(token).split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+            return JSON.parse(atob(part));
+        } catch {
+            return null;
+        }
+    },
+    clear() {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+    },
+    // Còn bao nhiêu mili giây; null khi không đọc được hạn (để máy chủ quyết định).
+    remaining(now = Date.now()) {
+        const exp = Session.claims(localStorage.getItem("token"))?.exp;
+        return exp ? exp * 1000 - now : null;
+    },
+    async renew() {
+        const left = Session.remaining();
+        if (left === null) return;
+        if (left <= 0) return Session.clear();
+        const staff = ["Admin", "Employee"].includes(getCurrentUser()?.role);
+        const renewWhenBelow = staff ? 11 * 3600000 : 13 * 86400000;
+        if (left > renewWhenBelow) return;
+        const token = localStorage.getItem("token");
+        try {
+            const response = await fetch(`${API_BASE_URL}/auth/refresh`, { method: "POST", headers: { Authorization: `Bearer ${token}` } });
+            // Người dùng có thể đã đăng xuất hoặc đổi tài khoản trong lúc chờ.
+            if (response.ok && localStorage.getItem("token") === token) localStorage.setItem("token", (await response.json()).token);
+        } catch {
+            /* Mất mạng: thử lại ở lần mở trang sau. */
+        }
+    },
+};
+if (Session.remaining() !== null) Session.renew();
+
 // Cần đăng nhập (API trả 401): xoá phiên cũ, sang trang đăng nhập và nhớ trang đang xem để quay lại.
 function goToLogin() {
     const page = window.location.pathname.split("/").pop() || "index.html";
     if (page === "login.html") return;
     const expired = !!localStorage.getItem("token");
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
+    Session.clear();
     const next = encodeURIComponent(page + window.location.search + window.location.hash);
     window.location.href = `./login.html?next=${next}${expired ? "&reason=expired" : ""}`;
 }
@@ -13,9 +52,21 @@ function safeNextPage(value) {
     return /^[a-z0-9-]+\.html([?#][^\s]*)?$/i.test(String(value || "")) ? `./${value}` : "";
 }
 
+// Sau khi đăng nhập / đăng ký: quay lại trang đang xem, nếu không có thì vào nơi làm việc chính của từng vai trò.
+function enterApp(result) {
+    localStorage.setItem("token", result.token);
+    localStorage.setItem("user", JSON.stringify(result.user));
+    const home = { Admin: "./admin-dashboard.html", Employee: "./staff-today.html" }[result.user?.role] || "./cars.html";
+    window.location.href = safeNextPage(new URLSearchParams(window.location.search).get("next")) || home;
+}
+// Chuyển qua lại giữa đăng nhập và đăng ký vẫn nhớ trang cần quay về.
+function keepNextLinks() {
+    const next = new URLSearchParams(window.location.search).get("next");
+    if (safeNextPage(next)) document.querySelectorAll("[data-keep-next]").forEach((link) => (link.href += `?next=${encodeURIComponent(next)}`));
+}
+
 function logout() {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
+    Session.clear();
     window.location.href = "./login.html";
 }
 
@@ -36,90 +87,9 @@ function getRoleLabel(role) {
     return "Khách hàng";
 }
 
-function createNavLink(href, label, pathname) {
-    const isActive = pathname.endsWith(href.replace("./", ""));
-    return `<a class="site-nav__link ${isActive ? "is-active" : ""}" href="${href}">${label}</a>`;
-}
-
 function renderMenu() {
     const menu = document.getElementById("mainMenu");
-    if (!menu) return;
-
-    const user = getCurrentUser();
-    const pathname = window.location.pathname;
-    const guestLinks = [
-        ["./home.html", "Trang chủ"],
-        ["./cars.html", "Danh sách xe"],
-        ["./login.html", "Đăng nhập"],
-        ["./register.html", "Đăng ký"],
-    ];
-    const customerLinks = [
-        ["./home.html", "Trang chủ"],
-        ["./cars.html", "Xe cho thuê"],
-        ["./account.html", "Tài khoản"],
-        ["./trips.html", "Chuyến của tôi"],
-        ["./host.html", "Chủ xe"],
-        ["./notifications.html", "Thông báo"],
-        ["./support.html", "Hỗ trợ"],
-    ];
-    const adminLinks = [
-        ["./admin-dashboard.html", "Tổng quan"],
-        ["./admin-marketplace.html", "Quản lý sàn"],
-        ["./trips.html", "Đơn trên sàn"],
-        ["./admin-cars.html", "Quản lý xe"],
-        ["./admin-bookings.html", "Booking"],
-        ["./admin-payments.html", "Thanh toán"],
-        ["./admin-contracts.html", "Hợp đồng"],
-        ["./admin-handover.html", "Bàn giao"],
-        ["./admin-return.html", "Trả xe"],
-        ["./admin-users.html", "Khách hàng"],
-        ["./admin-employees.html", "Nhân viên"],
-        ["./admin-driver-license.html", "Duyệt GPLX"],
-        ["./risk-alerts.html", "Cảnh báo rủi ro"],
-        ["./fleet-map.html", "Bản đồ xe"],
-    ];
-    const employeeLinks = [
-        ["./trips.html", "Đơn trên sàn"],
-        ["./support.html", "Hỗ trợ khách"],
-        ["./admin-payments.html", "Thanh toán"],
-        ["./admin-contracts.html", "Hợp đồng"],
-        ["./admin-handover.html", "Bàn giao"],
-        ["./admin-return.html", "Trả xe"],
-        ["./admin-driver-license.html", "Duyệt GPLX"],
-        ["./risk-alerts.html", "Cảnh báo rủi ro"],
-        ["./fleet-map.html", "Bản đồ xe"],
-    ];
-
-    // Trang đã chuyển sang giao diện mới dùng thanh menu riêng trong site.js.
-    if (document.body?.classList.contains("site") && typeof renderSiteMenu === "function") {
-        renderSiteMenu(menu, user, pathname);
-        return;
-    }
-
-    let links = guestLinks;
-    if (user?.role === "Admin") links = adminLinks;
-    else if (user?.role === "Employee") links = employeeLinks;
-    else if (user) links = customerLinks;
-
-    const navLinks = links.map(([href, label]) => createNavLink(href, label, pathname)).join("");
-    const roleChip = user ? `<span class="site-nav__role">${getRoleLabel(user.role)}</span>` : "";
-    const authAction = user
-        ? '<button class="site-nav__logout" type="button" onclick="logout()">Đăng xuất</button>'
-        : "";
-
-    menu.dataset.role = user?.role || "Guest";
-    menu.innerHTML = `
-        <nav class="site-nav" aria-label="Điều hướng chính">
-            <a href="./home.html" class="site-nav__brand" aria-label="Rental Cars - Trang chủ">
-                <span class="site-nav__logo">RC</span>
-                <span class="site-nav__identity">
-                    <strong>Rental Cars</strong>
-                    <small>Thuê xe rõ ràng, an tâm</small>
-                </span>
-            </a>
-            <div class="site-nav__links">${navLinks}</div>
-            <div class="site-nav__meta">${roleChip}${authAction}</div>
-        </nav>`;
+    if (menu && typeof renderSiteMenu === "function") renderSiteMenu(menu, getCurrentUser(), window.location.pathname);
 }
 
 function escapeText(value) {
@@ -219,7 +189,7 @@ const UI = (() => {
         if (ms > 0) setTimeout(close, ms);
     }
 
-    // fields: [{ name, label, type: "text|number|textarea|select", value, required, placeholder, min, max, options: [[value, label]] , hint }]
+    // fields: [{ name, label, type: "text|number|textarea|select|stars", value, required, placeholder, min, max, options: [[value, label]] , hint }]
     function form(title, fields, options = {}) {
         if (!hasDom()) {
             const result = {};
@@ -236,6 +206,8 @@ const UI = (() => {
             const body = fields
                 .map((field, index) => {
                     const id = `modal-field-${index}`;
+                    if (field.type === "stars")
+                        return `<fieldset class="modal-field star-field"><legend>${escapeText(field.label)}</legend><div>${(field.options || []).map(([value, label]) => `<label title="${escapeText(label)}"><input type="radio" name="${escapeText(field.name)}" value="${escapeText(value)}" required aria-label="${escapeText(label)}"${String(value) === String(field.value ?? "") ? " checked" : ""} /><span aria-hidden="true">★</span></label>`).join("")}</div></fieldset>`;
                     const attrs = `id="${id}" name="${escapeText(field.name)}"${field.required ? " required" : ""}${field.placeholder ? ` placeholder="${escapeText(field.placeholder)}"` : ""}${field.min !== undefined ? ` min="${field.min}"` : ""}${field.max !== undefined ? ` max="${field.max}"` : ""}${field.pattern ? ` pattern="${escapeText(field.pattern)}"` : ""}`;
                     let control;
                     if (field.type === "textarea") control = `<textarea ${attrs} rows="3">${escapeText(field.value ?? "")}</textarea>`;

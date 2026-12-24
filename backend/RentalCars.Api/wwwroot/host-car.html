@@ -4,11 +4,11 @@
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1" />
         <title>Thông tin xe cho thuê - Rental Cars</title>
-        <link rel="stylesheet" href="./css/style.css?v=43" />
-        <link rel="stylesheet" href="./css/marketplace.css?v=43" />
+        <link rel="stylesheet" href="./css/style.css?v=61" />
+        <link rel="stylesheet" href="./css/marketplace.css?v=61" />
         <link rel="icon" href="./media/favicon.svg" type="image/svg+xml" />
-        <link rel="stylesheet" href="./css/site.css?v=46" />
-        <link rel="stylesheet" href="./css/app.css?v=46" />
+        <link rel="stylesheet" href="./css/site.css?v=61" />
+        <link rel="stylesheet" href="./css/app.css?v=61" />
     </head>
     <body class="site app">
         <main class="container container--wide">
@@ -21,7 +21,7 @@
             </header>
             <p id="marketMessage" role="status" aria-live="polite"></p>
             <p class="form-intro">
-                Mọi thay đổi thông tin cần được sàn kiểm duyệt lại. Chủ xe vẫn phải thực hiện các đơn đã chấp nhận.
+                Đổi giá, cọc, giao xe có hiệu lực ngay. Đổi thông tin xe, ảnh hoặc giấy tờ thì sàn duyệt lại trước khi hiển thị. Đơn đã nhận giữ nguyên giá cũ.
             </p>
             <form id="hostCarForm" class="market-form grouped-form">
                 <fieldset class="form-section">
@@ -41,19 +41,29 @@
                     <legend><span>2</span>Nơi nhận xe<small>Địa chỉ chính xác chỉ gửi cho khách sau khi đơn được xác nhận.</small></legend>
                     <div class="form-fields">
                         <label>Thành phố<input name="city" required placeholder="Hà Nội" /></label>
-                        <label class="span-2">Nơi nhận xe<input name="rentalLocation" required placeholder="Số nhà, đường, quận" /></label>
+                        <label class="span-2">Nơi nhận xe<input name="rentalLocation" required placeholder="Số nhà, đường, phường, quận, thành phố" /></label>
+                        <div class="span-full place-picker">
+                            <div class="place-picker-head"><span id="pinState">Ghim đúng chỗ đậu xe để khách tìm được xe gần họ và tính được phí giao xe.</span><button type="button" class="secondary" id="findPlace">Tìm theo địa chỉ</button></div>
+                            <div id="placeMap" aria-label="Chọn vị trí xe trên bản đồ"></div>
+                        </div>
+                        <input type="hidden" name="latitude" /><input type="hidden" name="longitude" />
                     </div>
                 </fieldset>
                 <fieldset class="form-section">
-                    <legend><span>3</span>Giá &amp; điều kiện<small>Đơn vị: đồng. Bỏ trống giá cuối tuần nếu bằng ngày thường.</small></legend>
+                    <legend><span>3</span>Giá &amp; điều kiện<small>Đơn vị: đồng. Bỏ trống giá cuối tuần, ngày lễ nếu bằng ngày thường.</small></legend>
                     <div class="form-fields">
                         <label>Giá ngày thường<input name="pricePerDay" type="number" min="1" required /></label>
                         <label>Giá cuối tuần<input name="weekendPrice" type="number" min="1" /></label>
+                        <label>Giá ngày lễ, Tết<input name="holidayPrice" type="number" min="1" /></label>
                         <label>Hình thức đặt cọc<select name="depositMethod"><option value="CashAtPickup">Cọc tiền mặt khi giao xe</option><option value="Motorbike">Cọc xe máy kèm giấy tờ</option><option value="None">Không cần đặt cọc</option></select></label>
                         <label>Tiền cọc (nếu cọc tiền mặt)<input name="securityDeposit" type="number" min="0" value="0" /></label>
                         <label>Giới hạn km/ngày<input name="dailyKmLimit" type="number" min="1" /></label>
                         <label>Giá mỗi km vượt<input name="extraKmPrice" type="number" min="0" value="0" /></label>
-                        <label class="inline-check span-full"><input type="checkbox" name="instantBook" /> <span><strong>Cho phép đặt nhanh</strong> — khách đặt là đơn được xác nhận ngay, bạn không cần duyệt từng đơn</span></label>
+                        <label>Phí trả trễ mỗi giờ<input name="lateFeePerHour" type="number" min="0" step="1000" data-policy="lateFeePerHour" /></label>
+                        <label class="inline-check span-full"><input type="checkbox" name="deliveryEnabled" checked /> <span><strong>Nhận giao xe tận nơi</strong>. Phí tính theo km từ chỗ đậu xe đến chỗ khách</span></label>
+                        <label data-delivery>Phí giao mỗi km<input name="deliveryFeePerKm" type="number" min="0" step="1000" data-policy="deliveryFeePerKm" /></label>
+                        <label data-delivery>Giao xa nhất (km)<input name="deliveryMaxKm" type="number" min="1" max="200" data-policy="deliveryMaxKm" /></label>
+                        <label class="inline-check span-full"><input type="checkbox" name="instantBook" /> <span><strong>Cho phép đặt nhanh</strong>. Khách thanh toán là có xe, bạn không cần duyệt từng đơn</span></label>
                         <label class="span-full">Điều kiện riêng<textarea name="policies" placeholder="Ví dụ: không hút thuốc, không chở thú cưng"></textarea></label>
                     </div>
                 </fieldset>
@@ -75,19 +85,20 @@
                         <label>Hạn bảo hiểm<input name="insuranceExpiresOn" type="date" required /></label>
                     </div>
                 </fieldset>
-                <button>Gửi xe để kiểm duyệt</button>
+                <button>Lưu thông tin xe</button>
             </form>
         </main>
-        <script src="./js/config.js?v=43"></script>
-        <script src="./js/common.js?v=47"></script>
-        <script src="./js/site.js?v=46"></script>
-        <script src="./js/enhance.js?v=43"></script>
-        <script src="./js/marketplace-api.js?v=47"></script>
+        <script src="./js/config.js?v=61"></script>
+        <script src="./js/common.js?v=61"></script>
+        <script src="./js/site.js?v=61"></script>
+        <script src="./js/enhance.js?v=61"></script>
+        <script src="./js/marketplace-api.js?v=61"></script>
         <script>
             renderMenu();
             SiteMotion.start();
         </script>
-        <script src="./js/host-car.js?v=44"></script>
-        <script src="./js/marketplace-shell.js?v=43"></script>
+        <script src="./js/place-picker.js?v=61"></script>
+        <script src="./js/host-car.js?v=61"></script>
+        <script src="./js/marketplace-shell.js?v=61"></script>
     </body>
 </html>

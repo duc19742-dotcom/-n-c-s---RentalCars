@@ -15,6 +15,7 @@ sendOtpButton.addEventListener("click", async () => {
         showMessage("Vui lòng nhập email.", "error");
         return;
     }
+    sendOtpButton.disabled = true;
     try {
         const response = await fetch(`${API_BASE_URL}/auth/send-forgot-password-otp`, {
             method: "POST",
@@ -28,10 +29,15 @@ sendOtpButton.addEventListener("click", async () => {
         }
         sentEmail = email;
         otpSection.hidden = false;
+        sendOtpButton.textContent = "Gửi lại mã";
+        sendOtpButton.classList.add("secondary");
+        document.getElementById("otpCode").focus();
         showMessage(result.message || "Mã OTP đã được gửi về email.", "success");
     } catch (error) {
         showMessage("Không thể kết nối đến máy chủ.", "error");
         console.error(error);
+    } finally {
+        sendOtpButton.disabled = false;
     }
 });
 

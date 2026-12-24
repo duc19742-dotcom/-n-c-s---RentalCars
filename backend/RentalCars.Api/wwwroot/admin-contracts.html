@@ -4,66 +4,29 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>Quản lý hợp đồng - Rental Cars</title>
-        <link rel="stylesheet" href="./css/style.css?v=43" />
+        <link rel="stylesheet" href="./css/style.css?v=61" />
         <link rel="icon" href="./media/favicon.svg" type="image/svg+xml" />
-        <link rel="stylesheet" href="./css/site.css?v=46" />
-        <link rel="stylesheet" href="./css/app.css?v=46" />
+        <link rel="stylesheet" href="./css/site.css?v=61" />
+        <link rel="stylesheet" href="./css/app.css?v=61" />
     </head>
     <body class="site app">
         <div class="container container--wide page-shell admin-page">
             <div class="links" id="mainMenu"></div>
-            <section class="page-header">
-                <div class="page-header__content">
-                    <p class="page-kicker">Hợp đồng</p>
-                    <h1>Hợp đồng thuê xe</h1>
-                    <p class="page-lead">Tạo và theo dõi hợp đồng gắn với từng booking đã được xác nhận.</p>
-                </div>
-                <span class="page-badge">Nghiệp vụ thuê xe</span>
-            </section>
-            <p id="message" class="form-message"></p>
-            <section class="admin-contract-layout">
-                <div class="card contract-form-card">
-                    <p class="page-kicker">Tạo hợp đồng</p>
-                    <h2 class="section-title">Thêm hợp đồng mới</h2>
-                    <form id="createContractForm" class="profile-form">
-                        <div class="form-group">
-                            <label for="bookingId">Mã booking</label
-                            ><input id="bookingId" type="number" min="1" required />
-                        </div>
-                        <div class="form-group">
-                            <label for="terms">Điều khoản</label
-                            ><textarea
-                                id="terms"
-                                rows="6"
-                                placeholder="Nhập điều khoản hợp đồng"
-                                required
-                            ></textarea>
-                        </div>
-                        <button type="submit">Tạo hợp đồng</button>
-                    </form>
-                </div>
-                <div>
-                    <section class="section-heading">
-                        <div>
-                            <p class="section-heading__eyebrow">Hợp đồng</p>
-                            <h2>Danh sách hiện có</h2>
-                        </div>
-                        <p class="section-heading__meta" id="contractCount">Đang tải dữ liệu...</p>
-                    </section>
-                    <div id="contractList" class="contract-grid"></div>
-                </div>
-            </section>
+            <h1>Hợp đồng thuê xe</h1>
+            <p class="form-intro">Hợp đồng được lập tự động khi chuyến được xác nhận. Mở chuyến để xem biên bản và chữ ký đi kèm.</p>
+            <p id="marketMessage" role="status" aria-live="polite"></p>
+            <div id="contractList"></div>
         </div>
-        <script src="./js/config.js?v=43"></script>
-        <script src="./js/common.js?v=47"></script>
-        <script src="./js/site.js?v=46"></script>
-        <script src="./js/enhance.js?v=43"></script>
-        <script src="./js/admin-contracts.js?v=43"></script>
+        <script src="./js/config.js?v=61"></script>
+        <script src="./js/common.js?v=61"></script>
+        <script src="./js/site.js?v=61"></script>
+        <script src="./js/enhance.js?v=61"></script>
         <script>
             renderMenu();
             SiteMotion.start();
         </script>
-        <script src="./js/marketplace-api.js?v=47"></script>
-        <script src="./js/marketplace-shell.js?v=43"></script>
+        <script src="./js/marketplace-api.js?v=61"></script>
+        <script src="./js/admin-contracts.js?v=61"></script>
+        <script src="./js/marketplace-shell.js?v=61"></script>
     </body>
 </html>

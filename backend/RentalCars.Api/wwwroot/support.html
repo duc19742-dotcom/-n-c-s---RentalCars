@@ -4,44 +4,47 @@
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1" />
         <title>Hỗ trợ, khiếu nại & dữ liệu cá nhân - Rental Cars</title>
-        <link rel="stylesheet" href="./css/style.css?v=43" />
-        <link rel="stylesheet" href="./css/marketplace.css?v=43" />
+        <link rel="stylesheet" href="./css/style.css?v=61" />
+        <link rel="stylesheet" href="./css/marketplace.css?v=61" />
         <link rel="icon" href="./media/favicon.svg" type="image/svg+xml" />
-        <link rel="stylesheet" href="./css/site.css?v=46" />
-        <link rel="stylesheet" href="./css/app.css?v=46" />
+        <link rel="stylesheet" href="./css/site.css?v=61" />
+        <link rel="stylesheet" href="./css/app.css?v=61" />
     </head>
     <body class="site app">
         <main class="container container--wide">
             <div id="mainMenu"></div>
-            <h1>Hỗ trợ, khiếu nại & dữ liệu cá nhân</h1>
-            <p id="marketMessage" role="status" aria-live="polite"></p>
-            <form id="supportForm" class="market-form market-panel">
-                <div class="market-grid">
-                    <label>Mã chuyến (nếu có)<input name="bookingId" type="number" min="1" /></label
-                    ><label
-                        >Loại yêu cầu<select name="category">
-                            <option value="Support">Hỗ trợ</option>
-                            <option value="Dispute">Tranh chấp chuyến đi</option>
-                            <option value="Privacy">Quyền dữ liệu cá nhân</option>
-                        </select></label
-                    >
+            <header class="page-header">
+                <div>
+                    <h1>Hỗ trợ</h1>
+                    <p class="page-lead" id="supportLead">Kể cho chúng tôi bạn đang gặp chuyện gì. Có câu trả lời, bạn nhận thông báo ngay trên web.</p>
                 </div>
-                <label>Tiêu đề<input name="subject" required maxlength="150" /></label
-                ><label>Nội dung<textarea name="message" required maxlength="5000"></textarea></label
-                ><button>Gửi yêu cầu</button>
+            </header>
+            <p id="marketMessage" role="status" aria-live="polite"></p>
+            <form id="supportForm" class="market-form market-panel" hidden>
+                <div class="market-grid">
+                    <label>Bạn cần gì?<select name="category">
+                        <option value="Support">Hỏi đáp, cần giúp đỡ</option>
+                        <option value="Dispute">Khiếu nại về một chuyến</option>
+                        <option value="Privacy">Xem, sửa hoặc xóa dữ liệu của tôi</option>
+                    </select></label>
+                    <label>Chuyến liên quan<select name="bookingId"><option value="">Không liên quan chuyến nào</option></select></label>
+                </div>
+                <label>Tiêu đề<input name="subject" required maxlength="150" placeholder="Ví dụ: Muốn đổi giờ trả xe" /></label>
+                <label>Nội dung<textarea name="message" required maxlength="5000" rows="5"></textarea></label>
+                <button>Gửi yêu cầu</button>
             </form>
-            <div id="supportList"></div>
+            <section id="supportList" aria-live="polite"></section>
         </main>
-        <script src="./js/config.js?v=43"></script>
-        <script src="./js/common.js?v=47"></script>
-        <script src="./js/site.js?v=46"></script>
-        <script src="./js/enhance.js?v=43"></script>
-        <script src="./js/marketplace-api.js?v=47"></script>
+        <script src="./js/config.js?v=61"></script>
+        <script src="./js/common.js?v=61"></script>
+        <script src="./js/site.js?v=61"></script>
+        <script src="./js/enhance.js?v=61"></script>
+        <script src="./js/marketplace-api.js?v=61"></script>
         <script>
             renderMenu();
             SiteMotion.start();
         </script>
-        <script src="./js/support.js?v=43"></script>
-        <script src="./js/marketplace-shell.js?v=43"></script>
+        <script src="./js/support.js?v=61"></script>
+        <script src="./js/marketplace-shell.js?v=61"></script>
     </body>
 </html>

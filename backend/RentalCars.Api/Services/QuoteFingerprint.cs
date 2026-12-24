@@ -32,7 +32,14 @@ namespace RentalCars.Api.Services
                 q.PromotionCode,
                 q.DiscountAmount,
                 q.DepositMethod,
-                q.InstantBook
+                q.InstantBook,
+                q.ExtraHours,
+                q.ExtraHoursFee,
+                q.LateFeePerHour,
+                q.DeliveryKm,
+                q.DeliveryFee,
+                q.FreeCancelMinutes,
+                q.CancelTiers
             });
             return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value)));
         }

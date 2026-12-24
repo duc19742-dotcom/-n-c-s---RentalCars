@@ -61,6 +61,13 @@ namespace RentalCars.Api.Services
             return (true, "Đăng nhập thành công", user, token);
         }
 
+        // Cấp phiên mới cho người đang dùng web để không bị đăng xuất giữa chừng.
+        public async Task<string?> RefreshAsync(int userId)
+        {
+            var user = await _userRepository.GetByIdAsync(userId);
+            return user == null || !user.IsActive ? null : _tokenService.CreateToken(user);
+        }
+
         public async Task<(bool Success, string Message)> ChangePasswordAsync(int userId, ChangePasswordDto changePasswordDto)
         {
             var user = await _userRepository.GetByIdAsync(userId);

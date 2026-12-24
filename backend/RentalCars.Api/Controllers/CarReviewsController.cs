@@ -13,6 +13,7 @@ namespace RentalCars.Api.Controllers
         {
             _service = service;
         }
+        [HttpGet("highlights")] public async Task<IActionResult> Highlights() => Ok(await _service.HighlightsAsync());
         [HttpGet("{carId:int}")] public async Task<IActionResult> List(int carId) => Ok(await _service.ListAsync(carId));
         [HttpPost("booking/{bookingId:int}"), Authorize]
         public async Task<IActionResult> Create(int bookingId, CarReviewDto dto)

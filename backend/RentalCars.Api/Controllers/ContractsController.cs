@@ -39,25 +39,5 @@ namespace RentalCars.Api.Controllers
 
             return Ok(contract);
         }
-
-        [HttpPost]
-        public async Task<IActionResult> CreateContract(CreateContractDto dto)
-        {
-            var result = await _contractService.CreateContractAsync(dto);
-
-            if (!result.Success)
-            {
-                return BadRequest(new
-                {
-                    message = result.Message
-                });
-            }
-
-            return Ok(new
-            {
-                message = result.Message,
-                contract = result.Contract
-            });
-        }
     }
 }

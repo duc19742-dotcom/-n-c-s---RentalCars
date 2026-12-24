@@ -18,7 +18,7 @@ namespace RentalCars.Api.Services
         {
             if (b.Status is not ("Confirmed" or "InProgress") || newEnd <= b.EndDate || b.EndDate <= RentalClock.VietnamNow)
                 throw new BusinessRuleException("Chỉ gia hạn chuyến còn hiệu lực trước giờ trả; trả sớm được xử lý qua hỗ trợ");
-            return _quotes.Calculate(b.Car, b.EndDate, newEnd, "AtLocation");
+            return _quotes.Calculate(b.Car, b.EndDate, newEnd, "AtLocation", extension: true);
         }
         // Khách xem giá gia hạn trước khi gửi yêu cầu.
         public async Task<object> QuoteAsync(int id, int userId, DateTime newEnd)
@@ -30,6 +30,8 @@ namespace RentalCars.Api.Services
             {
                 additionalPrice = q.RentalSubtotal,
                 newTotal = b.TotalPrice + q.RentalSubtotal,
+                days = q.RentalDays,
+                hours = q.ExtraHours,
                 q.PolicyVersion
             };
         }
@@ -46,6 +48,7 @@ namespace RentalCars.Api.Services
                     throw new BusinessRuleException("Đang có yêu cầu thay đổi/hủy chưa xử lý");
                 b.ChangeRequests.Add(new BookingChangeRequest { NewEndDate = RentalClock.Local(dto.NewEndDate), AdditionalPrice = q.RentalSubtotal, AdditionalCommission = decimal.Round(q.RentalSubtotal * b.CommissionPercent / 100, 0), Reason = dto.Reason });
                 RentalAccess.Event(b, userId, "ExtensionRequested", dto.Reason);
+                _repository.NotifyHost(b, $"Khách xin gia hạn {b.Car.Brand} {b.Car.Model} đến {dto.NewEndDate:HH:mm dd/MM}, thêm {q.RentalSubtotal:N0} ₫. Vui lòng trả lời sớm.");
                 return Task.FromResult(true);
             });
         }

@@ -97,9 +97,17 @@ namespace RentalCars.Api.Services
                     var days = (int)Math.Ceiling((b.EndDate - b.StartDate).TotalDays);
                     var extraKm = quote.DailyKmLimit.HasValue ? Math.Max(0, dto.Odometer - b.HandoverReport.Odometer - quote.DailyKmLimit.Value * days) : 0;
                     var kmFee = extraKm * quote.ExtraKmPrice;
+                    // Phí trễ tính theo quy định đã chốt lúc đặt; chủ xe được giảm hoặc miễn, không được thu cao hơn.
+                    var late = quote.LateFeePerHour > 0
+                        ? OvertimeRule.Late(b.EndDate, RentalClock.VietnamNow, quote.LateFeePerHour, RentalBookingService.DayPriceOf(quote), quote.LateGraceMinutes, quote.LateFullDayAfterHours)
+                        : (OvertimeRule.Charge?)null;
+                    if (late != null && dto.LateFee > late.Value.Amount)
+                        throw new BusinessRuleException(late.Value.Amount == 0
+                            ? "Xe trả đúng giờ (hoặc trong thời gian ân hạn) nên không thu phí trễ"
+                            : $"Phí trễ tối đa theo quy định của chuyến này là {late.Value.Amount:N0} ₫");
                     if (kmFee + dto.LateFee + dto.DamageFee > 1000000000m)
                         throw new BusinessRuleException("Phụ phí vượt giới hạn xử lý trực tiếp, cần sàn thẩm định");
-                    if ((dto.LateFee > 0 || dto.DamageFee > 0) && string.IsNullOrWhiteSpace(dto.Note))
+                    if ((dto.DamageFee > 0 || late == null && dto.LateFee > 0) && string.IsNullOrWhiteSpace(dto.Note))
                         throw new BusinessRuleException("Phải ghi căn cứ cho phụ phí trễ/hư hỏng");
                     if (b.Transactions.Any(t => t.Kind is "ExtraFee" or "ExtraFeeCash" && t.Status is "Paid" or "PendingConfirmation"))
                         throw new BusinessRuleException("Phụ phí đã có giao dịch, cần sàn xử lý điều chỉnh thay vì sửa biên bản");
@@ -116,6 +124,7 @@ namespace RentalCars.Api.Services
                     returned.PhotoUrlsJson = JsonSerializer.Serialize(dto.PhotoUrls);
                     returned.SubmittedByUserId = userId;
                     returned.Note = dto.Note;
+                    returned.LateMinutes = Math.Max(0, (int)(RentalClock.VietnamNow - b.EndDate).TotalMinutes);
                     returned.LateFee = dto.LateFee;
                     returned.DamageFee = dto.DamageFee;
                     returned.ActualAt = DateTime.UtcNow;
@@ -160,6 +169,15 @@ namespace RentalCars.Api.Services
             }
             RentalAccess.Event(b, actorId, isReturn ? "ReturnConfirmed" : "HandoverConfirmed",
                 automatic ? $"Hệ thống tự xác nhận biên bản {(isReturn ? "trả" : "nhận")} xe vì khách không phản hồi" : "Khách xác nhận biên bản");
+            var car = $"{b.Car.Brand} {b.Car.Model}";
+            if (isReturn)
+            {
+                _repository.NotifyHost(b, $"Chuyến {car} đã hoàn tất. Tiền thuê đang được quyết toán cho bạn.");
+                _repository.Notify(b, $"Chuyến {car} đã hoàn tất. Hãy dành một phút đánh giá xe nhé.");
+                _repository.NotifyStaff(b, $"Chuyến #{b.Id} hoàn tất, kiểm tra khoản chi cho chủ xe.", "./host-payouts.html", adminOnly: true);
+            }
+            else
+                _repository.NotifyHost(b, $"Khách đã xác nhận nhận xe {car}. Hẹn trả lúc {b.EndDate:HH:mm dd/MM}.");
         }
 
         // Khách xác nhận biên bản (có thể kèm ảnh tự chụp) để chuyển sang đang thuê hoặc hoàn tất.

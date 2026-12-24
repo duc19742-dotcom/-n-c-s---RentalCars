@@ -45,6 +45,11 @@ namespace RentalCars.Api.Models
         {
             get; set;
         }
+        // Số phút trả trễ so với giờ hẹn, tính tại thời điểm lập biên bản.
+        public int LateMinutes
+        {
+            get; set;
+        }
         public decimal LateFee
         {
             get; set;

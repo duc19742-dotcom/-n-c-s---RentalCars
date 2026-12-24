@@ -21,7 +21,7 @@ namespace RentalCars.Api.Dtos
         }
         public string LicenseNumber { get; set; } = string.Empty;
         public string FullName { get; set; } = string.Empty;
-        public DateTime DateOfBirth
+        public DateTime? DateOfBirth
         {
             get; set;
         }

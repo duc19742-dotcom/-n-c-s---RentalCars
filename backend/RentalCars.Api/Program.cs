@@ -8,6 +8,12 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using RentalCars.Api.Extensions;
 
+// Số tiền trong thông báo, email, hợp đồng viết kiểu Việt Nam (1.200.000) dù máy chủ cài ngôn ngữ nào.
+// Dấu thập phân vẫn là dấu chấm để tọa độ và dữ liệu máy đọc không đổi.
+var culture = (System.Globalization.CultureInfo)System.Globalization.CultureInfo.InvariantCulture.Clone();
+culture.NumberFormat.NumberGroupSeparator = ".";
+System.Globalization.CultureInfo.DefaultThreadCurrentCulture = culture;
+System.Globalization.CultureInfo.CurrentCulture = culture;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true)
@@ -22,6 +28,13 @@ builder.Services.Configure<Microsoft.AspNetCore.Builder.ForwardedHeadersOptions>
             options.KnownProxies.Add(address);
 });
 builder.Services.AddControllers();
+// Nén HTML, CSS, JS và JSON; trang tải nhanh hơn nhiều trên mạng di động.
+builder.Services.AddResponseCompression(options =>
+{
+    options.EnableForHttps = true;
+    options.MimeTypes = Microsoft.AspNetCore.ResponseCompression.ResponseCompressionDefaults.MimeTypes.Concat(["image/svg+xml", "application/manifest+json"]);
+});
+builder.Services.Configure<Microsoft.AspNetCore.ResponseCompression.BrotliCompressionProviderOptions>(options => options.Level = System.IO.Compression.CompressionLevel.Fastest);
 builder.Services.AddMarketplace(builder.Configuration);
 builder.Services.AddAuthorization();
 builder.Services.AddRateLimiter(options =>
@@ -32,6 +45,10 @@ builder.Services.AddRateLimiter(options =>
         _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
     // Điện thoại gửi vị trí theo lô ~15 giây/lần; giới hạn để chặn spam điểm GPS.
     options.AddPolicy("tracking", context => System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
+        context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+    // Nhắn tin trong chuyến: đủ cho trò chuyện bình thường, chặn gửi dồn dập.
+    options.AddPolicy("messages", context => System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
         context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
     options.AddPolicy("auth", context => System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
@@ -93,13 +110,7 @@ builder.Services.AddScoped<IPasswordResetOtpRepository, PasswordResetOtpReposito
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<IContractRepository, ContractRepository>();
 builder.Services.AddScoped<IContractService, ContractService>();
-builder.Services.AddScoped<IHandoverReportRepository, HandoverReportRepository>();
-builder.Services.AddScoped<IHandoverReportService, HandoverReportService>();
-builder.Services.AddScoped<IReturnReportRepository, ReturnReportRepository>();
-builder.Services.AddScoped<IReturnReportService, ReturnReportService>();
 builder.Services.AddScoped<IEmployeeService, EmployeeService>();
-builder.Services.AddScoped<IPaymentRepository, PaymentRepository>();
-builder.Services.AddScoped<IPaymentService, PaymentService>();
 builder.Services.AddScoped<IDriverLicenseVerificationRepository, DriverLicenseVerificationRepository>();
 builder.Services.AddScoped<IDriverLicenseVerificationService, DriverLicenseVerificationService>();
 
@@ -129,6 +140,13 @@ if (!app.Environment.IsEnvironment("Testing"))
         if ((await context.Database.GetPendingMigrationsAsync()).Any())
             throw new InvalidOperationException("Database chưa cập nhật. Chạy dotnet ef database update trước khi khởi động.");
         await LicenseImageStorage.MigrateLegacyAsync(context, app.Environment);
+        // Nạp dữ liệu mẫu rồi thoát: dotnet run -- --seed-demo
+        if (args.Contains("--seed-demo"))
+        {
+            var demoPolicy = scope.ServiceProvider.GetRequiredService<Microsoft.Extensions.Options.IOptions<RentalCars.Api.Options.RentalPolicyOptions>>().Value;
+            Console.WriteLine(await new RentalCars.Api.Data.Demo.DemoSeeder(context, demoPolicy, app.Environment.ContentRootPath).RunAsync());
+            return;
+        }
 
     }
 
@@ -187,6 +205,7 @@ app.Use(async (context, next) =>
     }
 });
 app.UseHttpsRedirection();
+app.UseResponseCompression();
 
 // Trang không tồn tại: trình duyệt mở trang (Accept text/html) thì trả 404.html thân thiện, vẫn giữ mã 404.
 // API và tài nguyên tĩnh (ảnh, script) giữ nguyên phản hồi 404 cũ.
@@ -212,8 +231,20 @@ app.UseStaticFiles(new StaticFileOptions
 {
     OnPrepareResponse = context =>
 {
-    if (context.File.Name.EndsWith(".html") || context.File.Name.EndsWith(".js"))
-        context.Context.Response.Headers.CacheControl = "no-cache";
+    var request = context.Context.Request;
+    // File có ?v=… không bao giờ đổi nội dung (đổi thì tăng số phiên bản) nên giữ lâu trong trình duyệt;
+    // trang HTML và file không có phiên bản luôn hỏi lại máy chủ.
+    var headers = context.Context.Response.Headers;
+    if (context.File.Name.EndsWith(".html"))
+        headers.CacheControl = "no-cache";
+    else if (app.Environment.IsDevelopment() && request.Query.ContainsKey("v"))
+        headers.CacheControl = "no-cache"; // Đang phát triển: sửa CSS/JS xong tải lại là thấy ngay.
+    else if (request.Query.ContainsKey("v") || request.Path.StartsWithSegments("/uploads") || context.File.Name.EndsWith(".woff2"))
+        headers.CacheControl = "public, max-age=31536000, immutable";
+    else if (request.Path.StartsWithSegments("/media") || request.Path.StartsWithSegments("/vendor") || request.Path.StartsWithSegments("/images"))
+        headers.CacheControl = "public, max-age=604800";
+    else
+        headers.CacheControl = "no-cache";
 }
 });
 

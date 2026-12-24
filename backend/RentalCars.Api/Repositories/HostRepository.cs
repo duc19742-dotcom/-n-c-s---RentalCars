@@ -11,6 +11,27 @@ namespace RentalCars.Api.Repositories
             _context = context;
         }
         public Task<HostProfile?> GetAsync(int userId) => _context.HostProfiles.FirstOrDefaultAsync(h => h.UserId == userId);
+        public async Task<HostStats> StatsAsync(int userId)
+        {
+            var cars = await _context.Cars.CountAsync(c => c.OwnerUserId == userId && c.ListingStatus == "Approved");
+            var trips = await _context.Bookings.CountAsync(b => b.HostUserId == userId && b.Status == "Completed");
+            var ratings = _context.CarReviews.Where(r => r.IsVisible && _context.Cars.Any(c => c.Id == r.CarId && c.OwnerUserId == userId));
+            var reviewCount = await ratings.CountAsync();
+            var rating = reviewCount == 0 ? (double?)null : await ratings.AverageAsync(r => (double)r.Rating);
+            // Chỉ tính đơn cần chủ xe trả lời; xe đặt nhanh được nhận tự động nên không đưa vào.
+            var requests = await _context.Bookings.Where(b => b.HostUserId == userId && !b.InstantBooked && b.Status != "Pending")
+                .OrderByDescending(b => b.Id).Take(200)
+                .Select(b => new { b.Status, b.CreatedAt, DecidedAt = b.Events.Where(e => e.Action == "HostDecision").Select(e => (DateTime?)e.CreatedAt).FirstOrDefault() })
+                .ToListAsync();
+            var answered = requests.Where(r => r.DecidedAt != null).ToList();
+            var counted = requests.Where(r => r.DecidedAt != null || r.Status == "Expired").ToList();
+            // Đơn bị từ chối: đã trả lời nhưng kết thúc ở Cancelled mà không qua bước chờ thanh toán.
+            var declined = answered.Count(r => r.Status == "Cancelled");
+            return new HostStats(cars, trips, rating, reviewCount,
+                counted.Count == 0 ? null : (int)Math.Round(100.0 * answered.Count / counted.Count),
+                answered.Count == 0 ? null : (int)Math.Max(1, Math.Round(answered.Average(r => (r.DecidedAt!.Value - r.CreatedAt).TotalMinutes))),
+                answered.Count == 0 ? null : (int)Math.Round(100.0 * (answered.Count - declined) / answered.Count));
+        }
         public Task<List<HostProfile>> AllProfilesAsync() => _context.HostProfiles.OrderByDescending(h => h.Id).Take(100).ToListAsync();
         public Task<bool> HasActiveBookingAsync(int carId) => _context.Bookings.AnyAsync(b => b.CarId == carId && b.Status != "Cancelled" && b.Status != "Expired" && b.Status != "Completed");
         public Task<List<HostProfile>> PendingAsync() => _context.HostProfiles.Where(h => h.Status == "Pending").OrderBy(h => h.Id).Take(100).ToListAsync();
@@ -42,6 +63,19 @@ namespace RentalCars.Api.Repositories
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();
         }
-        public Task<List<HostPayout>> PayoutsAsync(int? hostId) => _context.HostPayouts.AsNoTracking().Where(p => !hostId.HasValue || p.HostUserId == hostId).OrderByDescending(p => p.Id).Take(100).ToListAsync();
+        // Khoản chờ chi đứng trước để không bị đẩy khỏi danh sách khi có nhiều khoản đã chi.
+        public async Task<List<(HostPayout Payout, string HostName, string CarName)>> PayoutsAsync(int? hostId)
+        {
+            var rows = await _context.HostPayouts.AsNoTracking()
+                .Where(p => !hostId.HasValue || p.HostUserId == hostId)
+                .OrderByDescending(p => p.Status == "Pending").ThenByDescending(p => p.Id).Take(200)
+                .Select(p => new
+                {
+                    Payout = p,
+                    HostName = _context.HostProfiles.Where(h => h.UserId == p.HostUserId).Select(h => h.DisplayName).FirstOrDefault(),
+                    CarName = _context.Bookings.Where(b => b.Id == p.BookingId).Select(b => b.Car.Brand + " " + b.Car.Model).FirstOrDefault()
+                }).ToListAsync();
+            return rows.Select(r => (r.Payout, r.HostName ?? "", r.CarName ?? "")).ToList();
+        }
     }
 }

@@ -1,12 +1,36 @@
-// Tiện ích bản đồ dùng chung (Leaflet + bản đồ nền OpenStreetMap).
-// Production nên dùng nhà cung cấp tile có hợp đồng; tile.openstreetmap.org chỉ phù hợp lưu lượng nhỏ.
+// Tiện ích bản đồ dùng chung (Leaflet).
+// Nền Esri là nguồn chính: tile OpenStreetMap ghi tên Hoàng Sa, Trường Sa bằng tiếng Trung và nhiều mạng ở Việt Nam
+// không mở được. Nguồn chính lỗi thì dùng nền xám cùng nhà cung cấp.
+const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/";
+const MAP_TILES = [
+    { url: `${ESRI}World_Street_Map/MapServer/tile/{z}/{y}/{x}`, maxNativeZoom: 19 },
+    { url: `${ESRI}Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}`, maxNativeZoom: 16 },
+];
+const ISLANDS = [
+    ["Quần đảo Hoàng Sa<br>(Việt Nam)", [16.4, 112.0]],
+    ["Quần đảo Trường Sa<br>(Việt Nam)", [9.6, 113.6]],
+];
 const MapKit = {
+    addTiles(map, index = 0) {
+        const { url, maxNativeZoom } = MAP_TILES[index];
+        const layer = L.tileLayer(url, { maxZoom: 19, maxNativeZoom, attribution: "&copy; Esri, HERE, Garmin, OpenStreetMap" });
+        let working = false;
+        layer.on("tileload", () => (working = true));
+        layer.on("tileerror", () => {
+            if (working || !map.hasLayer(layer) || !MAP_TILES[index + 1]) return;
+            map.removeLayer(layer);
+            MapKit.addTiles(map, index + 1);
+        });
+        layer.addTo(map);
+    },
+    addIslands(map) {
+        for (const [name, point] of ISLANDS)
+            L.marker(point, { interactive: false, keyboard: false, icon: L.divIcon({ className: "map-island", html: name, iconSize: [130, 30] }) }).addTo(map);
+    },
     create(elementId, options = {}) {
         const map = L.map(elementId, { zoomControl: true, ...options }).setView([16.05, 106.2], 6);
-        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-            maxZoom: 19,
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-        }).addTo(map);
+        MapKit.addTiles(map);
+        MapKit.addIslands(map);
         return map;
     },
     pin(kind = "ok") {

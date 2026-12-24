@@ -17,13 +17,13 @@ namespace RentalCars.Api.Controllers
         }
 
         [HttpPost]
-        [RequestSizeLimit(6 * 1024 * 1024)]
+        [RequestSizeLimit(16 * 1024 * 1024)]
         public async Task<IActionResult> UploadImage(IFormFile file, [FromQuery] bool isLicense = false)
         {
-            if (file == null || file.Length == 0 || file.Length > 5 * 1024 * 1024)
+            if (file == null || file.Length == 0 || file.Length > 15 * 1024 * 1024)
                 return BadRequest(new
                 {
-                    message = "Ảnh phải có dung lượng từ 1 byte đến 5 MB"
+                    message = "Ảnh tối đa 15 MB"
                 });
             var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
             await using var input = file.OpenReadStream();
@@ -46,12 +46,14 @@ namespace RentalCars.Api.Controllers
                 ? Path.Combine(_environment.ContentRootPath, "App_Data", "licenses", userId.ToString())
                 : Path.Combine(_environment.WebRootPath, "uploads");
             Directory.CreateDirectory(folder);
-            var fileName = $"{Guid.NewGuid()}{extension}";
-            await using (var output = System.IO.File.Create(Path.Combine(folder, fileName)))
-            {
-                await output.WriteAsync(header.AsMemory(0, count));
-                await input.CopyToAsync(output);
-            }
+            var fileName = $"{Guid.NewGuid()}.jpg";
+            // Đọc hết vào bộ nhớ (đã giới hạn 15 MB) để kiểm tra kích thước ảnh trước khi giải mã.
+            using var buffer = new MemoryStream();
+            await buffer.WriteAsync(header.AsMemory(0, count));
+            await input.CopyToAsync(buffer);
+            buffer.Position = 0;
+            // Giấy tờ giữ nét hơn ảnh xe để nhân viên đọc được chữ nhỏ.
+            await RentalCars.Api.Services.ImageOptimizer.SaveUploadAsync(buffer, Path.Combine(folder, fileName), isLicense ? 2400 : 1920);
             var imageUrl = isLicense ? $"/api/uploads/license/{userId}/{fileName}" : $"/uploads/{fileName}";
             return Ok(new
             {

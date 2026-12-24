@@ -14,16 +14,13 @@ namespace RentalCars.Api.Controllers
     public class BookingsController : ControllerBase
     {
         private readonly IBookingService _bookingService;
-        private readonly ICarService _carService;
         private readonly IUserRepository _userRepository;
 
         public BookingsController(
             IBookingService bookingService,
-            ICarService carService,
             IUserRepository userRepository)
         {
             _bookingService = bookingService;
-            _carService = carService;
             _userRepository = userRepository;
         }
 
@@ -36,7 +33,7 @@ namespace RentalCars.Api.Controllers
             {
                 return Unauthorized(new
                 {
-                    message = "User not found in token"
+                    message = "Phiên đăng nhập không hợp lệ"
                 });
             }
             var userId = int.Parse(userIdClaim.Value);
@@ -46,7 +43,7 @@ namespace RentalCars.Api.Controllers
             {
                 return Unauthorized(new
                 {
-                    message = "Khong tim thay nguoi dung"
+                    message = "Không tìm thấy tài khoản, vui lòng đăng nhập lại"
                 });
             }
 
@@ -77,6 +74,8 @@ namespace RentalCars.Api.Controllers
                 EndDate = RentalClock.Local(createBookingDto.EndDate),
                 PickupMethod = createBookingDto.PickupMethod,
                 DeliveryAddress = createBookingDto.PickupMethod == "Delivery" ? createBookingDto.DeliveryAddress : null,
+                DeliveryLatitude = createBookingDto.PickupMethod == "Delivery" ? createBookingDto.DeliveryLatitude : null,
+                DeliveryLongitude = createBookingDto.PickupMethod == "Delivery" ? createBookingDto.DeliveryLongitude : null,
                 AcceptedQuoteFingerprint = createBookingDto.QuoteFingerprint,
                 PromotionCode = createBookingDto.PromotionCode,
                 ExpectedTotal = createBookingDto.ExpectedTotal,
@@ -94,132 +93,8 @@ namespace RentalCars.Api.Controllers
                 });
             var createdBooking = await _bookingService.AddBookingAsync(booking);
 
-            return Ok(MapBooking(createdBooking));
-        }
-
-        //My booking
-        [HttpGet("my")]
-        public async Task<IActionResult> GetMyBookings()
-        {
-            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
-
-            if (userIdClaim == null)
-            {
-                return Unauthorized(new
-                {
-                    message = " Không tìm thấy người dùng"
-                });
-            }
-
-            var userId = int.Parse(userIdClaim.Value);
-            var bookings = await _bookingService.GetBookingsByUserIdAsync(userId);
-            return Ok(bookings.Select(MapBooking));
-        }
-
-        //Admin booking
-        [Authorize(Roles = "Admin")]
-        [HttpGet]
-        public async Task<IActionResult> GetAllBookings()
-        {
-            var bookings = await _bookingService.GetAllBookingsAsync();
-            return Ok(bookings.Select(MapBooking));
-        }
-
-        [Authorize(Roles = "Admin")]
-        [HttpPut("{id}/status")]
-        public async Task<IActionResult> UpdateBookingStatus(int id, UpdateBookingStatusDto updateBookingStatusDto)
-        {
-            var result = await _bookingService.UpdateStatusAsync(id, updateBookingStatusDto.Status);
-
-            if (result == null)
-            {
-                return BadRequest(new
-                {
-                    message = "Không tìm thấy booking hoặc không được chuyển trạng thái này"
-                });
-            }
-            return Ok(MapBooking(result));
-        }
-
-        [Authorize(Roles = "Admin,Employee")]
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteBooking(int id)
-        {
-            var deleted = await _bookingService.DeleteCancelledBookingAsync(id);
-
-            if (!deleted)
-            {
-                return BadRequest(new
-                {
-                    message = "Chỉ có thể xóa booking đã hủy."
-                });
-            }
-
-            return Ok(new
-            {
-                message = "Xóa booking thành công."
-            });
-        }
-
-
-        [HttpPut("{id}/cancel")]
-        public async Task<IActionResult> CancelMyBooking(int id)
-        {
-            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
-            if (userIdClaim == null)
-            {
-                return Unauthorized(new
-                {
-                    message = "Không tìm thấy người dùng"
-                });
-            }
-            var userId = int.Parse(userIdClaim.Value);
-            var cancelledBooking = await _bookingService.CancelByUserAsync(id, userId);
-            if (cancelledBooking == null)
-            {
-                return BadRequest(new
-                {
-                    message = "Chỉ được hủy đơn chưa thanh toán, chưa chuyển khoản và chưa nhận xe"
-                });
-            }
-            return Ok(new
-            {
-                message = "Hủy booking thành công",
-                booking = MapBooking(cancelledBooking)
-            });
-        }
-        private static object MapBooking(Booking booking)
-        {
-            return new
-            {
-                isMarketplaceBooking = !string.IsNullOrEmpty(booking.QuoteSnapshot),
-                booking.Id,
-                booking.UserId,
-                booking.CarId,
-                booking.StartDate,
-                booking.EndDate,
-                canCancel = (booking.Status == "Pending" || booking.Status == "Confirmed") &&
-                    (booking.Payment == null || booking.Payment.Status == "PendingTransfer" || booking.Payment.Status == "Rejected"),
-                booking.TotalPrice,
-                booking.Status,
-                booking.PickupMethod,
-                booking.DeliveryAddress,
-                booking.DeliveryFee,
-                car = booking.Car == null ? null : new
-                {
-                    booking.Car.Id,
-                    booking.Car.Brand,
-                    booking.Car.Model,
-                    booking.Car.ImageUrl
-                },
-                user = booking.User == null ? null : new
-                {
-                    booking.User.Id,
-                    booking.User.FullName,
-                    booking.User.PhoneNumber,
-                    booking.User.Email
-                }
-            };
+            // Trang chuyến tải chi tiết riêng, ở đây chỉ cần mã đơn và trạng thái.
+            return Ok(new { createdBooking.Id, createdBooking.Status, createdBooking.TotalPrice, createdBooking.HoldExpiresAt });
         }
     }
 }

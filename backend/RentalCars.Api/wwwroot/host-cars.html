@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="vi">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>Xe của tôi - Rental Cars</title>
+        <link rel="stylesheet" href="./css/style.css?v=61" />
+        <link rel="stylesheet" href="./css/marketplace.css?v=61" />
+        <link rel="icon" href="./media/favicon.svg" type="image/svg+xml" />
+        <link rel="stylesheet" href="./css/site.css?v=61" />
+        <link rel="stylesheet" href="./css/app.css?v=61" />
+    </head>
+    <body class="site app">
+        <main class="container container--wide">
+            <div id="mainMenu"></div>
+            <header class="host-head">
+                <div>
+                    <p class="eyebrow">Chủ xe</p>
+                    <h1>Xe của tôi</h1>
+                </div>
+                <a class="btn btn-dark" href="./host-car.html">+ Đăng xe mới</a>
+            </header>
+            <p id="marketMessage" role="status" aria-live="polite"></p>
+            <div id="hostCars"><p class="trip-empty">Đang tải danh sách xe…</p></div>
+        </main>
+        <script src="./js/config.js?v=61"></script>
+        <script src="./js/common.js?v=61"></script>
+        <script src="./js/site.js?v=61"></script>
+        <script src="./js/enhance.js?v=61"></script>
+        <script src="./js/marketplace-api.js?v=61"></script>
+        <script>
+            renderMenu();
+            SiteMotion.start();
+        </script>
+        <script src="./js/car-ui.js?v=61"></script>
+        <script src="./js/host-cars.js?v=61"></script>
+        <script src="./js/marketplace-shell.js?v=61"></script>
+    </body>
+</html>

@@ -16,50 +16,10 @@ namespace RentalCars.Api.Services
                 """;
 
         private readonly IContractRepository _contractRepository;
-        private readonly IBookingRepository _bookingRepository;
 
-        public ContractService(IContractRepository contractRepository, IBookingRepository bookingRepository)
+        public ContractService(IContractRepository contractRepository)
         {
             _contractRepository = contractRepository;
-            _bookingRepository = bookingRepository;
-        }
-
-        public async Task<(bool Success, string Message, ContractDto? Contract)> CreateContractAsync(CreateContractDto dto)
-        {
-            var booking = await _bookingRepository.GetByIdAsync(dto.BookingId);
-
-            if (booking == null)
-            {
-                return (false, "Không tìm thấy booking", null);
-            }
-
-            if (booking.Payment?.Status != "Paid" || booking.Status != "Confirmed")
-                return (false, "Chỉ tạo hợp đồng cho booking đã thanh toán và xác nhận", null);
-            var existingContract = await _contractRepository.GetByBookingIdAsync(dto.BookingId);
-
-            if (existingContract != null)
-            {
-                return (false, "Booking này đã có hợp đồng", null);
-            }
-
-            var contract = new Contract
-            {
-                BookingId = dto.BookingId,
-                ContractNumber = $"HD-{DateTime.UtcNow:yyyyMMddHHmmss}-{dto.BookingId}",
-                CreatedAt = DateTime.UtcNow,
-                Terms = dto.Terms,
-                Status = "Active"
-            };
-
-            var createdContract = await _contractRepository.AddAsync(contract);
-            var fullContract = await _contractRepository.GetByIdAsync(createdContract.Id);
-
-            if (fullContract == null)
-            {
-                return (false, "Không thể tải lại hợp đồng sau khi tạo", null);
-            }
-
-            return (true, "Tạo hợp đồng thành công", MapToDto(fullContract));
         }
 
         public async Task<List<ContractDto>> GetAllContractsAsync()
@@ -72,34 +32,6 @@ namespace RentalCars.Api.Services
         {
             var contract = await _contractRepository.GetByIdAsync(id);
             return contract == null ? null : MapToDto(contract);
-        }
-
-        public async Task<Contract?> GetOrCreateContractForPaidBookingAsync(int bookingId)
-        {
-            var booking = await _bookingRepository.GetByIdAsync(bookingId);
-
-            if (booking == null || booking.Payment?.Status != "Paid" || booking.Status != "Confirmed")
-            {
-                return null;
-            }
-
-            var existingContract = await _contractRepository.GetByBookingIdAsync(bookingId);
-
-            if (existingContract != null)
-            {
-                return existingContract;
-            }
-
-            var contract = new Contract
-            {
-                BookingId = bookingId,
-                ContractNumber = $"HD-RC-{DateTime.UtcNow:yyyyMMdd}-{bookingId}",
-                CreatedAt = DateTime.UtcNow,
-                Terms = DefaultTerms,
-                Status = "Active"
-            };
-
-            return await _contractRepository.AddAsync(contract);
         }
 
         private static ContractDto MapToDto(Contract contract)

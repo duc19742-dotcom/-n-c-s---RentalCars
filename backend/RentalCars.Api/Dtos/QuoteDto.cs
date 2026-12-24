@@ -32,6 +32,44 @@ namespace RentalCars.Api.Dtos
             get; set;
         }
         public List<decimal> DailyPrices { get; set; } = [];
+        // Loại của từng ngày trong DailyPrices: Weekday, Weekend hoặc tên ngày lễ.
+        public List<string> DayKinds { get; set; } = [];
+        // Phần lẻ dưới một ngày tính theo giờ (ví dụ thuê 25 giờ = 1 ngày + 1 giờ).
+        public int ExtraHours
+        {
+            get; set;
+        }
+        public decimal ExtraHoursFee
+        {
+            get; set;
+        }
+        // Quy định trả trễ đã chốt lúc đặt.
+        public decimal LateFeePerHour
+        {
+            get; set;
+        }
+        public int LateGraceMinutes
+        {
+            get; set;
+        }
+        public int LateFullDayAfterHours
+        {
+            get; set;
+        }
+        // Chính sách hủy đã chốt lúc đặt. Đơn cũ không có danh sách này thì vẫn áp dụng CancellationFeePercent.
+        public int FreeCancelMinutes
+        {
+            get; set;
+        }
+        public List<RentalCars.Api.Options.CancelTier> CancelTiers { get; set; } = [];
+        public decimal? DeliveryKm
+        {
+            get; set;
+        }
+        public decimal DeliveryFeePerKm
+        {
+            get; set;
+        }
         public decimal CommissionPercent
         {
             get; set;

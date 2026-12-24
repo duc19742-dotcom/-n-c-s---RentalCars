@@ -1,56 +1,86 @@
+// Duyệt hồ sơ chủ xe và xe mới, khóa/mở chủ xe, đổi tài khoản nhận tiền theo yêu cầu.
+const CAR_DOCUMENTS = { registrationDocumentUrl: "Đăng ký xe", inspectionDocumentUrl: "Đăng kiểm", insuranceDocumentUrl: "Bảo hiểm" };
+
+function hostRow(host, carCount) {
+    const suspended = host.status === "Suspended";
+    const canToggle = suspended || host.status === "Approved";
+    return `<tr>
+        <td class="cell-title"><a href="./public-host.html?id=${Number(host.userId)}">${escapeText(host.displayName)}</a><small>Mã tài khoản ${Number(host.userId)}</small></td>
+        <td>${escapeText(host.phoneNumber)}</td>
+        <td>${escapeText(host.bankName)}<small>${escapeText(host.bankAccount)} · ${escapeText(host.bankAccountHolder)}</small></td>
+        <td>${carCount}</td>
+        <td><span class="trip-chip trip-chip--${suspended || host.status === "Rejected" ? "danger" : host.status === "Approved" ? "live" : "wait"}">${escapeText(Market.approval(host.status))}</span></td>
+        <td class="table-actions"><button type="button" class="table-action" data-host-bank="${Number(host.userId)}">Đổi tài khoản</button>${canToggle ? `<button type="button" class="table-action" data-host-status="${Number(host.userId)}" data-resume="${suspended}">${suspended ? "Mở lại" : "Tạm khóa"}</button>` : ""}</td>
+    </tr>`;
+}
+function pendingHostCard(host) {
+    return `<article class="review-card">
+        <h3>${escapeText(host.displayName)}</h3>
+        <p data-risk-user="${Number(host.userId) || 0}"></p>
+        <dl class="trip-facts"><div><dt>Điện thoại</dt><dd>${escapeText(host.phoneNumber)}</dd></div><div><dt>Nhận tiền</dt><dd>${escapeText(host.bankName)} · ${escapeText(host.bankAccount)} · ${escapeText(host.bankAccountHolder)}</dd></div></dl>
+        <div class="market-photos"><figure><img data-private-image="${escapeText(host.identityDocumentUrl)}" alt="Giấy tờ chủ xe" /><figcaption>Giấy tờ tùy thân</figcaption></figure></div>
+        <div class="button-row"><button type="button" data-review-host="${Number(host.userId)}" data-approve="true">Duyệt chủ xe</button><button type="button" class="secondary" data-review-host="${Number(host.userId)}" data-approve="false">Từ chối</button></div>
+    </article>`;
+}
+function pendingCarCard(car, hostName) {
+    const photos = car.images?.length ? car.images : [{ imageUrl: car.imageUrl }];
+    return `<article class="review-card">
+        <h3>${escapeText(car.brand)} ${escapeText(car.model)} ${Number(car.year) || ""}</h3>
+        <dl class="trip-facts">
+            <div><dt>Chủ xe</dt><dd>${escapeText(hostName)}</dd></div>
+            <div><dt>Biển số</dt><dd>${escapeText(car.licensePlate)}</dd></div>
+            <div><dt>Giá thuê</dt><dd>${Market.money(car.pricePerDay)}/ngày</dd></div>
+            <div><dt>Số chỗ</dt><dd>${Number(car.seats) || "Chưa ghi"}</dd></div>
+            <div><dt>Nơi nhận xe</dt><dd>${escapeText([car.rentalLocation, car.city].filter(Boolean).join(", "))}</dd></div>
+            <div><dt>Hạn đăng kiểm</dt><dd>${escapeText(dayOnly(car.inspectionExpiresOn))}</dd></div>
+            <div><dt>Hạn bảo hiểm</dt><dd>${escapeText(dayOnly(car.insuranceExpiresOn))}</dd></div>
+        </dl>
+        <div class="market-photos">${photos.map((photo) => `<img src="${escapeText(CarUI.thumb(photo.imageUrl, 480))}" alt="Ảnh xe" loading="lazy" />`).join("")}</div>
+        <div id="carDocs${Number(car.id)}" class="market-photos"></div>
+        <div class="button-row"><button type="button" data-review-car="${Number(car.id)}" data-approve="true">Duyệt xe</button><button type="button" class="secondary" data-review-car="${Number(car.id)}" data-approve="false">Từ chối</button></div>
+    </article>`;
+}
+function dayOnly(value) {
+    return value ? new Date(value).toLocaleDateString("vi-VN") : "Chưa ghi";
+}
+function auditRow(entry) {
+    return `<tr><td>${Market.date(entry.createdAt)}</td><td>${entry.actorUserId ? `Tài khoản ${Number(entry.actorUserId)}` : "Hệ thống"}</td><td>${escapeText(entry.action)}<small>${escapeText(entry.entityType)} #${Number(entry.entityId)}</small></td><td>${escapeText(entry.details)}</td></tr>`;
+}
+async function loadCarDocuments(car) {
+    const documents = await Market.api(`/hosts/cars/${car.id}/documents`);
+    for (const button of document.querySelectorAll(`[data-review-car="${car.id}"]`)) button.dataset.rowVersion = documents.rowVersion;
+    const area = document.getElementById(`carDocs${car.id}`);
+    for (const [key, label] of Object.entries(CAR_DOCUMENTS)) {
+        if (!documents[key]) continue;
+        const figure = document.createElement("figure");
+        const image = document.createElement("img");
+        const caption = document.createElement("figcaption");
+        image.alt = caption.textContent = label;
+        figure.append(image, caption);
+        area.append(figure);
+        loadPrivateImage(image, documents[key]);
+    }
+    if (Object.keys(CAR_DOCUMENTS).every((key) => documents[key])) return;
+    area.insertAdjacentHTML("beforeend", '<p class="trip-muted">Chủ xe chưa tải đủ giấy tờ xe nên chưa duyệt được.</p>');
+    document.querySelector(`[data-review-car="${car.id}"][data-approve="true"]`).disabled = true;
+}
 async function loadMarketplace() {
-    const [hosts, cars, all, audit] = await Promise.all([
+    const [pendingHosts, pendingCars, hosts, audit, cars] = await Promise.all([
         Market.api("/hosts/pending"),
         Market.api("/hosts/cars/pending"),
         Market.api("/hosts"),
         Market.api("/hosts/audit"),
+        Market.api("/cars"),
     ]);
-    document.getElementById("platformAudit").innerHTML = audit
-        .map(
-            (a) =>
-                `<p>${Market.date(a.createdAt)} · User #${a.actorUserId || "hệ thống"} · ${escapeText(a.entityType)} #${a.entityId} · ${escapeText(a.action)}<details><summary>Chi tiết</summary><pre>${escapeText(a.details)}</pre></details></p>`,
-        )
-        .join("");
-    document.getElementById("allHosts").innerHTML = all
-        .map(
-            (h) =>
-                `<p>#${h.userId} · ${escapeText(h.displayName)} · ${escapeText(Market.status(h.status))} <button data-host-bank="${h.userId}">Đổi tài khoản theo yêu cầu</button> ${["Approved", "Suspended"].includes(h.status) ? `<button data-host-status="${h.userId}" data-resume="${h.status === "Suspended"}">${h.status === "Suspended" ? "Mở lại" : "Tạm khóa"}</button>` : ""}</p>`,
-        )
-        .join("");
-    document.getElementById("pendingHosts").innerHTML =
-        hosts
-            .map(
-                (h) =>
-                    `<article class="market-panel"><h3>${escapeText(h.displayName)} · User #${h.userId}</h3><p data-risk-user="${Number(h.userId) || 0}"></p><p>${escapeText(h.phoneNumber)}</p><p>${escapeText(h.bankName)} · ${escapeText(h.bankAccount)} · ${escapeText(h.bankAccountHolder)}</p><img data-private-image="${escapeText(h.identityDocumentUrl)}" width="220" alt="Giấy tờ chủ xe"><div class="market-actions"><button data-review-host="${h.userId}" data-approve="true">Duyệt</button><button data-review-host="${h.userId}" data-approve="false">Từ chối</button></div></article>`,
-            )
-            .join("") || "Không có hồ sơ chờ duyệt.";
-    document.getElementById("pendingListings").innerHTML =
-        cars
-            .map(
-                (c) =>
-                    `<article class="market-panel"><h3>#${c.id} · ${escapeText(c.brand)} ${escapeText(c.model)} · ${escapeText(c.licensePlate)}</h3><p>Chủ xe #${c.ownerUserId} · ${Market.money(c.pricePerDay)} · ${c.seats || "?"} chỗ · ${escapeText(c.city)}</p><p>Hạn đăng kiểm ${Market.date(c.inspectionExpiresOn)} · Bảo hiểm ${Market.date(c.insuranceExpiresOn)}</p><div class="market-photos">${(c.images?.length ? c.images : [{ imageUrl: c.imageUrl }]).map((i) => `<img src="${safeImageUrl(i.imageUrl)}" alt="Ảnh xe cần kiểm duyệt">`).join("")}</div><div id="carDocs${c.id}" class="market-photos"></div><div class="market-actions"><button data-review-car="${c.id}" data-approve="true">Duyệt xe</button><button data-review-car="${c.id}" data-approve="false">Từ chối</button></div></article>`,
-            )
-            .join("") || "Không có xe chờ duyệt.";
-    for (const image of document.querySelectorAll("[data-private-image]"))
-        loadPrivateImage(image, image.dataset.privateImage);
+    const nameOf = (userId) => hosts.find((host) => host.userId === userId)?.displayName || `Tài khoản ${userId}`;
+    const countOf = (userId) => cars.filter((car) => car.ownerUserId === userId).length;
+    document.getElementById("pendingListings").innerHTML = pendingCars.map((car) => pendingCarCard(car, nameOf(car.ownerUserId))).join("") || '<p class="trip-empty">Không có xe nào chờ duyệt.</p>';
+    document.getElementById("pendingHosts").innerHTML = pendingHosts.map(pendingHostCard).join("") || '<p class="trip-empty">Không có hồ sơ nào chờ duyệt.</p>';
+    document.getElementById("allHosts").innerHTML = `<div class="table-wrap"><table><thead><tr><th>Chủ xe</th><th>Điện thoại</th><th>Tài khoản nhận tiền</th><th>Số xe</th><th>Trạng thái</th><th></th></tr></thead><tbody>${hosts.map((host) => hostRow(host, countOf(host.userId))).join("")}</tbody></table></div>`;
+    document.getElementById("platformAudit").innerHTML = audit.length ? `<div class="table-wrap"><table><thead><tr><th>Lúc</th><th>Người làm</th><th>Việc</th><th>Chi tiết</th></tr></thead><tbody>${audit.map(auditRow).join("")}</tbody></table></div>` : '<p class="trip-empty">Chưa có ghi nhận nào.</p>';
+    for (const image of document.querySelectorAll("[data-private-image]")) loadPrivateImage(image, image.dataset.privateImage);
     if (typeof loadRiskBadges === "function") loadRiskBadges(document.getElementById("pendingHosts"));
-    for (const c of cars) {
-        const documents = await Market.api(`/hosts/cars/${c.id}/documents`);
-        const area = document.getElementById(`carDocs${c.id}`);
-        document
-            .querySelectorAll(`[data-review-car="${c.id}"]`)
-            .forEach((button) => (button.dataset.rowVersion = documents.rowVersion));
-        for (const [label, url] of Object.entries(documents).filter(([label]) =>
-            label.endsWith("DocumentUrl"),
-        )) {
-            const figure = document.createElement("figure");
-            const image = document.createElement("img");
-            image.alt = label;
-            figure.append(image);
-            area.append(figure);
-            loadPrivateImage(image, url);
-        }
-    }
+    await Promise.all(pendingCars.map(loadCarDocuments));
 }
 document.addEventListener("click", async (event) => {
     const button = event.target.closest("[data-review-host],[data-review-car]");
@@ -72,19 +102,6 @@ document.addEventListener("click", async (event) => {
 });
 Market.run(loadMarketplace);
 
-document.getElementById("assignLegacyCar").addEventListener("click", async () => {
-    const data = await UI.form("Gán xe cũ cho chủ xe", [
-        { name: "id", label: "Mã xe cũ chưa có chủ", type: "number", required: true, min: 1 },
-        { name: "ownerUserId", label: "Mã tài khoản chủ xe đã được duyệt", type: "number", required: true, min: 1 },
-    ], { okText: "Gán xe" });
-    const id = Number(data?.id),
-        ownerUserId = Number(data?.ownerUserId);
-    if (id && ownerUserId)
-        Market.run(async () => {
-            await Market.put(`/hosts/cars/${id}/owner`, { ownerUserId });
-            Market.message("Đã gán xe; chủ xe cần bổ sung giấy tờ và gửi kiểm duyệt lại.");
-        });
-});
 document.addEventListener("click", async (event) => {
     const button = event.target.closest("[data-host-status]");
     if (!button) return;
@@ -123,7 +140,7 @@ document.addEventListener("click", async (event) => {
                 reason,
             });
             Market.message(
-                "Đã cập nhật. Các khoản quyết toán đã tạo vẫn giữ tài khoản snapshot cũ; kiểm tra trước khi chi.",
+                "Đã đổi tài khoản. Khoản chi đã lập trước đó vẫn ghi tài khoản cũ, hãy kiểm tra trước khi chi.",
             );
         });
 });

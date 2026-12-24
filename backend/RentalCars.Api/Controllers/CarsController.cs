@@ -15,15 +15,18 @@ namespace RentalCars.Api.Controllers
         private readonly ICarService _carService;
         private readonly RentalCars.Api.Repositories.IHostRepository _hosts;
         private readonly IWebHostEnvironment _environment;
+        private readonly ICarSearchService _search;
 
-        public CarsController(ICarService carService, IWebHostEnvironment environment, RentalCars.Api.Repositories.IHostRepository hosts)
+        public CarsController(ICarService carService, IWebHostEnvironment environment, RentalCars.Api.Repositories.IHostRepository hosts, ICarSearchService search)
         {
             _carService = carService;
             _hosts = hosts;
+            _search = search;
             _environment = environment;
         }
 
-        [AllowAnonymous]
+        // Danh mục đầy đủ (có biển số, địa chỉ) chỉ dành cho nhân viên sàn; khách dùng /api/car-search.
+        [Authorize(Roles = "Admin,Employee")]
         [HttpGet]
         public async Task<IActionResult> GetAllCars()
         {
@@ -45,10 +48,11 @@ namespace RentalCars.Api.Controllers
                     message = "Car not found"
                 });
             }
-            if (!User.IsInRole("Admin") && car.OwnerUserId?.ToString() != User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value &&
-                (car.OwnerUserId == null || (await _hosts.GetAsync(car.OwnerUserId.Value))?.Status != "Approved"))
-                return NotFound();
-            return Ok(car);
+            // Chủ xe và quản trị xem bản đầy đủ; người khác chỉ nhận thông tin công khai, không có biển số và địa chỉ chính xác.
+            if (User.IsInRole("Admin") || car.OwnerUserId?.ToString() == User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value)
+                return Ok(car);
+            var detail = await _search.DetailAsync(id);
+            return detail == null ? NotFound(new { message = "Xe này không tồn tại hoặc đã ngừng cho thuê" }) : Ok(detail);
         }
 
         [Authorize(Roles = "Admin")]
@@ -68,6 +72,13 @@ namespace RentalCars.Api.Controllers
                 InstantBook = createCarDto.InstantBook,
                 DepositMethod = createCarDto.DepositMethod,
                 WeekendPrice = createCarDto.WeekendPrice,
+                HolidayPrice = createCarDto.HolidayPrice,
+                LateFeePerHour = createCarDto.LateFeePerHour,
+                DeliveryEnabled = createCarDto.DeliveryEnabled,
+                DeliveryFeePerKm = createCarDto.DeliveryFeePerKm,
+                DeliveryMaxKm = createCarDto.DeliveryMaxKm,
+                Latitude = createCarDto.Latitude,
+                Longitude = createCarDto.Longitude,
                 Brand = createCarDto.Brand,
                 Model = createCarDto.Model,
                 PricePerDay = createCarDto.PricePerDay,
@@ -113,6 +124,13 @@ namespace RentalCars.Api.Controllers
                 ExtraKmPrice = updateCarDto.ExtraKmPrice,
                 SecurityDeposit = updateCarDto.SecurityDeposit,
                 WeekendPrice = updateCarDto.WeekendPrice,
+                HolidayPrice = updateCarDto.HolidayPrice,
+                LateFeePerHour = updateCarDto.LateFeePerHour,
+                DeliveryEnabled = updateCarDto.DeliveryEnabled,
+                DeliveryFeePerKm = updateCarDto.DeliveryFeePerKm,
+                DeliveryMaxKm = updateCarDto.DeliveryMaxKm,
+                Latitude = updateCarDto.Latitude,
+                Longitude = updateCarDto.Longitude,
                 Brand = updateCarDto.Brand,
                 Model = updateCarDto.Model,
                 PricePerDay = updateCarDto.PricePerDay,

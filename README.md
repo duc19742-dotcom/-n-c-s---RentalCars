@@ -1,65 +1,94 @@
-# Rental Cars — sàn thuê xe nhiều chủ xe
+# Rental Cars — web thuê xe tự lái
 
-ASP.NET Core 10 + EF Core SQL Server + HTML/CSS/JavaScript. Giữ kiến trúc Controller → Service → Repository của dự án ban đầu.
-Khách đăng ký thuê; chủ xe đăng ký hồ sơ, tự quản lý xe/lịch/đơn của mình; sàn kiểm duyệt, đối soát tiền và thu hoa hồng.
+Đồ án nhóm 6. Khách tìm xe, đặt xe và thanh toán trên web; chủ xe đăng xe, nhận đơn, giao nhận xe; nhân viên duyệt giấy tờ và đối soát tiền; quản trị duyệt xe, chi tiền cho chủ xe.
 
-## Tài liệu
+ASP.NET Core 10, EF Core, SQL Server (LocalDB) và HTML/CSS/JavaScript thuần. Kiến trúc Controller → Service → Repository.
 
-- [Hướng dẫn đọc code và luồng từng chức năng](docs/CODE_GUIDE.md)
-- [Lộ trình và phạm vi đã triển khai](docs/IMPLEMENTATION.md)
-- [Triển khai, cấu hình, sao lưu và nghiệm thu](docs/DEPLOYMENT.md)
-- [Kết quả kiểm tra và giới hạn xác nhận](docs/VERIFICATION.md)
+## Chạy trên máy của bạn
 
-## Chạy trên máy phát triển
+Cần .NET SDK 10 và SQL Server LocalDB (có sẵn khi cài Visual Studio).
 
-Cần .NET SDK 10 và SQL Server/SQL Express/LocalDB. Cấu hình `backend/RentalCars.Api/appsettings.Local.json` hoặc biến môi trường. File local đã có trên máy, được Git bỏ qua và không publish.
+**1. Tạo tệp cấu hình riêng** `backend/RentalCars.Api/appsettings.Local.json`. Tệp này không đưa lên Git, mỗi máy tự tạo. Mẫu tối thiểu:
+
+```json
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=(localdb)\\MSSQLLocalDB;Database=RentalCarsDb;Trusted_Connection=True;TrustServerCertificate=True"
+  },
+  "Jwt": { "Key": "thay-bang-mot-chuoi-bat-ky-dai-it-nhat-32-ky-tu" }
+}
+```
+
+**2. Tạo database** (chạy ở thư mục gốc; cũng dùng lệnh này mỗi khi kéo code mới có thay đổi database):
 
 ```powershell
 dotnet tool install --global dotnet-ef --version 10.0.5
-# Bỏ qua lệnh cài nếu đã có dotnet-ef.
 dotnet ef database update --project backend/RentalCars.Api
-dotnet run --project backend/RentalCars.Api
 ```
 
-Mở `http://localhost:5046/` theo profile hiện tại. Trang gốc là trang chủ công khai; đăng nhập tại `/login.html`.
-Không có mật khẩu Admin mặc định. Giữ tài khoản quản trị hiện có; database mới cần cấp quyền Admin cho một tài khoản được chỉ định trong môi trường phát triển.
+**3. Nạp dữ liệu mẫu.** Lệnh đầu chỉ cần cho database mới, lệnh cuối chạy lại nhiều lần cũng không bị trùng:
 
-Các trang chính: `/cars.html`, `/host.html`, `/trips.html`, `/trip.html?id=...`, `/admin-marketplace.html`, `/support.html`, `/policies.html`.
-Chức năng nâng cao: `/risk-alerts.html` (cảnh báo giao dịch bất thường), `/fleet-map.html` (bản đồ xe, vùng theo dõi), `/tracking.html?bookingId=...` (hành trình), `/tracker.html?bookingId=...` (điện thoại chia sẻ GPS — cần HTTPS). Cấu hình ở mục `FraudDetection` và `Tracking` trong appsettings; xem [CODE_GUIDE](docs/CODE_GUIDE.md) mục 9–10.
+```powershell
+sqlcmd -S "(localdb)\MSSQLLocalDB" -d RentalCarsDb -I -b -f 65001 -i scripts/seed-demo-data.sql
+powershell -ExecutionPolicy Bypass -File scripts/seed-demo-files.ps1
+cd backend/RentalCars.Api
+dotnet run -- --seed-demo
+```
 
-## Cập nhật dữ liệu cũ
+**4. Chạy web**, vẫn ở thư mục `backend/RentalCars.Api`:
 
-`dotnet ef database update` áp dụng lần lượt các migration. Không chạy xóa database để cập nhật.
+```powershell
+dotnet run --launch-profile http
+```
 
-- Email/biển số trùng hoặc quá dài được báo lỗi để xử lý, không tự gộp/xóa.
-- Xe cũ chưa có chủ giữ trạng thái Pending. Admin vào Quản lý sàn → Gán xe cũ, chọn chủ đã được duyệt. Chủ xe bổ sung thông số/giấy tờ rồi gửi duyệt lại. Không tự gán xe cho người dùng bất kỳ.
-- Hồ sơ GPLX cũ thiếu hạn sử dụng hoặc điều kiện đã đối chiếu phải bổ sung và được duyệt lại trước chuyến mới. Chuyến cũ đang vận hành được giữ lại.
-- Sau triển khai thay đổi xác thực, người dùng cần đăng nhập lại; token cũ không có phiên bản sẽ hết hiệu lực.
-- Booking cũ có QuoteSnapshot rỗng vẫn dùng API thanh toán/biên bản cũ. Các nút mới không tạo sổ tiền thứ hai cho đơn cũ. Đơn mới dùng chi tiết chuyến và sổ giao dịch mới.
-- Lần khởi động sau migration chuyển ảnh GPLX cũ từ thư mục công khai vào App_Data, cập nhật đường dẫn rồi loại bỏ bản công khai. Sao lưu cả database và ảnh trước khi nâng cấp.
+Mở <http://localhost:5046>. Sau khi kéo code mới, bấm Ctrl+F5 để trình duyệt tải lại giao diện.
 
-## Cấu hình kinh doanh
+## Tài khoản mẫu
 
-`RentalPolicy`: hạn giữ chỗ, thời gian vệ sinh, tiền trả trước, hoa hồng, phí giao nhận, phí hủy/no-show và phiên bản chính sách.
-`Business`: danh tính đơn vị, liên hệ, tên miền, thông tin thuế/hóa đơn và thời hạn lưu dữ liệu dự kiến.
-`BankTransferSettings`: tài khoản thực nhận tiền của sàn.
-`EmailSettings`: SMTP; bật `EnableOutbox=true` khi đã kiểm tra tài khoản gửi.
+Mật khẩu chung: `123456`
 
-Các mức 30% giữ chỗ, 10% hoa hồng, 100.000đ giao xe và phí hủy 0% là **cấu hình nháp phục vụ thử nghiệm**, không phải chính sách đã được duyệt. Sửa và tăng Version khi đổi chính sách. Production sẽ không mở nhận booking nếu thiếu danh tính, thông tin thuế, tài khoản thu hoặc PoliciesApproved.
+| Vai trò | Tên đăng nhập |
+| --- | --- |
+| Quản trị | `admin` |
+| Nhân viên | `nhanvien` |
+| Chủ xe | `chuxe.an`, `chuxe.binh`, `chuxe.hai`, `chuxe.linh`, `chuxe.phuc`, `chuxe.nam`, `chuxe.thao`, `chuxe.khanh`, `chuxe.vy` |
+| Khách đã duyệt giấy phép lái xe | `khach.minh`, `khach.lan`, `khach.duy`, `khach.mai`, `khach.long`, `khach.thu`, `khach.quan`, `khach.ngan`, `khach.bao`, `khach.trang`, `khach.kiet`, `khach.ha` |
+| Khách chưa gửi giấy phép | `khach.tuan` |
+| Khách bị từ chối giấy phép | `khach.hung` |
 
-Hiện dùng chuyển khoản và đối soát thủ công. Không tự nhận tiền, hoàn tiền hoặc chuyển tiền cho chủ xe khi chỉ bấm nút trên giao diện. Nhân viên phải kiểm tra giao dịch ngân hàng và nhập mã thực tế. Chưa tích hợp API ngân hàng/ví, SMS, VNeID, dịch vụ ký số hay hóa đơn điện tử; không giả lập các dịch vụ này.
+Muốn xem đủ một chuyến: đăng nhập `khach.duy` đặt một xe có nhãn đặt nhanh → bấm "Giả lập tiền về" ở màn thanh toán → đăng nhập chủ của xe đó để giao xe → khách xác nhận → chủ xe nhận lại xe → khách xác nhận và đánh giá → `admin` chi tiền cho chủ xe ở mục Tiền.
+
+## Cấu hình
+
+Đặt trong `appsettings.json`, hoặc ghi đè ở `appsettings.Local.json`.
+
+| Mục | Dùng để |
+| --- | --- |
+| `RentalPolicy` | Tiền trả trước 30%, hoa hồng 10%, phí giao xe theo km, phí trả trễ theo giờ, bậc phí hủy, thời gian giữ chỗ |
+| `RentalPolicy:HandoverOpenHours` | Mở biên bản giao xe trước giờ hẹn bao nhiêu giờ. Mặc định 6; khi trình diễn đặt `8760` để giao xe lúc nào cũng được |
+| `BankTransferSettings` | Tài khoản nhận tiền hiện trong mã QR |
+| `BankWebhook:AllowSimulation` | Bật nút "Giả lập tiền về". Máy chạy ở chế độ Development đã bật sẵn |
+| `EmailSettings` | Tài khoản gửi thư. `EnableOutbox=true` thì gửi thư thật cho người dùng đăng ký bằng email; tài khoản mẫu không có email nên chỉ nhận thông báo trên web |
 
 ## Kiểm tra
 
 ```powershell
-dotnet test Rentalcars.slnx
+dotnet test backend/RentalCars.Tests
 node --test scripts/test-frontend.cjs
-dotnet ef migrations has-pending-model-changes --project backend/RentalCars.Api
 npm ci
 npx playwright install chromium
 npm run test:browser
 ```
 
-Kiểm thử HTTP dùng EF InMemory để kiểm tra auth/role/response; kiểm thử nghiệp vụ dùng mock. Browser smoke dùng API fixture để kiểm tra 17 trang, báo giá và gửi booking trên màn hình điện thoại. Chúng **không thay thế** kiểm thử transaction, khóa lịch, unique index và migration trên SQL Server thật.
+Nếu máy đã có Edge, bỏ qua bước cài Chromium và đặt `$env:BROWSER_EXECUTABLE = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"`.
 
-Chưa tự xuất bản website hoặc áp dụng migration vào database của bạn trong môi trường này vì chưa có SQL Server. Xem hướng dẫn triển khai để hoàn tất nghiệm thu trước khi nhận khách thật.
+GitHub tự chạy ba bộ kiểm tra này mỗi lần đẩy code.
+
+## Tài liệu
+
+- [Cách đọc code, theo từng chức năng](docs/CODE_GUIDE.md)
+- [Danh sách chức năng và giới hạn](docs/IMPLEMENTATION.md)
+- [Đã kiểm tra những gì](docs/VERIFICATION.md)
+- [Ghi chú nếu sau này đưa lên mạng](docs/DEPLOYMENT.md)
+
+Nguồn và giấy phép của ảnh xe, ảnh thành phố nằm ở trang `/credits.html`.

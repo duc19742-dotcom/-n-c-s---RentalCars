@@ -18,6 +18,9 @@ function reconcileGroup(status) {
     const found = RECONCILE_TABS.find(([, , statuses]) => statuses?.includes(status));
     return found ? found[0] : "done";
 }
+function refundTarget(account) {
+    return account ? `${escapeText(account.bank)}<small>${escapeText(account.account)} · ${escapeText(account.holder)}</small>` : "<small>Khách chưa cho biết tài khoản</small>";
+}
 function renderReconcile() {
     const counts = Object.fromEntries(RECONCILE_TABS.map(([key]) => [key, 0]));
     for (const row of reconcileState.rows) counts[reconcileGroup(row.tx.status)] += 1;
@@ -34,7 +37,7 @@ function renderReconcile() {
         done: "Chưa có khoản nào đã xử lý.",
     }[reconcileState.tab];
     document.getElementById("reconcileList").innerHTML = rows.length
-        ? `<div class="table-wrap"><table><thead><tr><th>Khoản</th><th>Chuyến</th><th>Khách</th><th>Số tiền</th><th>Nội dung chuyển</th><th>Tạo lúc</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>${rows
+        ? `<div class="table-wrap"><table><thead><tr><th>Khoản</th><th>Chuyến</th><th>Khách</th><th>Số tiền</th><th>${reconcileState.tab === "refund" ? "Hoàn vào" : "Nội dung chuyển"}</th><th>Tạo lúc</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>${rows
               .map(({ booking: b, tx: t }) => {
                   const actions =
                       t.status === "PendingConfirmation"
@@ -47,7 +50,7 @@ function renderReconcile() {
                     <td><a href="./trip.html?id=${b.id}">#${b.id}</a><small>${escapeText(b.car.brand)} ${escapeText(b.car.model)}</small></td>
                     <td>${escapeText(b.customer?.fullName || "—")}</td>
                     <td class="money-cell">${Market.money(t.amount)}${t.expectedAmount && t.expectedAmount !== t.amount ? `<small>dự kiến ${Market.money(t.expectedAmount)}</small>` : ""}</td>
-                    <td><code class="reconcile-code">${escapeText(t.transferContent || "—")}</code>${t.bankReference ? `<small>Mã NH: ${escapeText(t.bankReference)}</small>` : ""}</td>
+                    <td>${t.status === "PendingRefund" ? refundTarget(b.refundAccount) : `<code class="reconcile-code">${escapeText(t.transferContent || "—")}</code>`}${t.bankReference ? `<small>Mã NH: ${escapeText(t.bankReference)}</small>` : ""}</td>
                     <td>${Market.date(t.createdAt)}</td>
                     <td><span class="trip-chip trip-chip--${reconcileTone(t.status)}">${escapeText(Market.status(t.status))}</span></td>
                     <td class="table-actions">${actions}</td>
@@ -74,10 +77,9 @@ function renderUnmatched(items) {
         .join("")}</tbody></table></div>`;
 }
 async function loadReconcile() {
-    const [bookings, settings, legacy, unmatched] = await Promise.all([
+    const [bookings, settings, unmatched] = await Promise.all([
         Market.api("/rental-bookings"),
         Market.api("/public-settings"),
-        Market.api("/payments").catch(() => []),
         Market.api("/payments/unmatched").catch(() => []),
     ]);
     if (settings.payments?.autoConfirm)
@@ -88,10 +90,6 @@ async function loadReconcile() {
     renderUnmatched(Array.isArray(unmatched) ? unmatched : []);
     reconcileState.rows = bookings.flatMap((booking) => (booking.transactions || []).map((tx) => ({ booking, tx })));
     document.getElementById("reconcileBank").innerHTML = `<span>Tài khoản nhận tiền của sàn</span><strong>${escapeText(settings.bank.name)} · ${escapeText(settings.bank.account)}</strong> · ${escapeText(settings.bank.holder)}`;
-    const legacyPending = (legacy || []).filter((payment) => !/paid|confirmed|rejected|cancel/i.test(payment.status || "")).length;
-    document.getElementById("legacyPayments").innerHTML = legacyPending
-        ? `Còn <strong>${legacyPending}</strong> khoản của đơn cũ (trước khi có sàn) chờ xử lý tại <a href="./admin-payments.html">Thanh toán cũ</a>.`
-        : "";
     renderReconcile();
 }
 document.getElementById("reconcileTabs").addEventListener("click", (event) => {

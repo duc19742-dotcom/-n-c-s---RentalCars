@@ -11,10 +11,12 @@ namespace RentalCars.Api.Controllers
         private readonly IRentalBookingService _bookings;
         private readonly IBookingTransactionService _transactions;
         private readonly ICancellationService _cancellations;
+        private readonly IBookingMessageService _messages;
         private int UserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
         private bool Staff => User.IsInRole("Admin") || User.IsInRole("Employee");
-        public RentalBookingsController(IRentalBookingService bookings, IBookingTransactionService transactions, ICancellationService cancellations)
+        public RentalBookingsController(IRentalBookingService bookings, IBookingTransactionService transactions, ICancellationService cancellations, IBookingMessageService messages)
         {
+            _messages = messages;
             _bookings = bookings;
             _transactions = transactions;
             _cancellations = cancellations;
@@ -55,12 +57,12 @@ namespace RentalCars.Api.Controllers
             await _cancellations.SetRefundAccountAsync(id, UserId, dto);
             return Ok();
         }
-        [HttpPost("{id:int}/cancellation")]
-        public async Task<IActionResult> RequestCancellation(int id, CancellationDto dto)
-        {
-            await _cancellations.RequestAsync(id, UserId, Staff, dto);
-            return Ok();
-        }
+        [HttpGet("{id:int}/cancellation/preview")] public async Task<IActionResult> PreviewCancellation(int id) => Ok(await _cancellations.PreviewAsync(id, UserId, Staff));
+        [HttpPost("{id:int}/cancellation")] public async Task<IActionResult> RequestCancellation(int id, CancellationDto dto) => Ok(await _cancellations.RequestAsync(id, UserId, Staff, dto));
+        // Tin nhắn trong chuyến: khách, chủ xe và nhân viên hỗ trợ.
+        [HttpGet("{id:int}/messages")] public async Task<IActionResult> Messages(int id, [FromQuery] int afterId = 0) => Ok(await _messages.ListAsync(id, UserId, Staff, afterId));
+        [HttpPost("{id:int}/messages"), Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("messages")]
+        public async Task<IActionResult> SendMessage(int id, BookingMessageDto dto) => Ok(await _messages.SendAsync(id, UserId, Staff, dto.Body));
         [HttpPost("{id:int}/cancellation/review"), Authorize(Roles = "Admin,Employee")]
         public async Task<IActionResult> ReviewCancellation(int id, ReviewHostDto dto)
         {

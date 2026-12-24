@@ -29,8 +29,7 @@ function compactMoney(value) {
     return String(value);
 }
 function bookingCreatedAt(booking) {
-    const first = [...(booking.timeline || [])].sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt))[0];
-    return first?.createdAt || booking.startDate;
+    return booking.createdAt || booking.startDate;
 }
 async function safeApi(path) {
     try {
@@ -135,12 +134,11 @@ async function loadDashboard() {
         showMessage("Bạn cần đăng nhập trước.", "error");
         return;
     }
-    const [summary, bookings, licenses, risks, payments, tickets] = await Promise.all([
+    const [summary, bookings, licenses, risks, tickets] = await Promise.all([
         safeApi("/dashboard"),
         safeApi("/rental-bookings"),
         safeApi("/driver-license/pending"),
         safeApi("/risk-alerts?status=Open"),
-        safeApi("/payments"),
         safeApi("/support-tickets"),
     ]);
     if (!summary && !bookings) {
@@ -162,15 +160,12 @@ async function loadDashboard() {
             if (paid in revenueByDay) revenueByDay[paid] += Number(tx.amount) || 0;
         }
     }
-    const legacyPending = Array.isArray(payments)
-        ? payments.filter((payment) => /transferred|pendingconfirmation/i.test(payment.status || "")).length
-        : 0;
     const revenue = days.map((key) => ({ key, value: revenueByDay[key] }));
     const created = days.map((key) => ({ key, value: bookingsByDay[key] }));
     const licenseCount = Array.isArray(licenses) ? licenses.length : null;
     const riskItems = Array.isArray(risks) ? risks : risks?.items;
     const riskCount = Array.isArray(riskItems) ? riskItems.filter((alert) => alert.status === "Open").length : null;
-    const payCount = pendingTransfers + legacyPending;
+    const payCount = pendingTransfers;
     const awaitingHost = list.filter((booking) => booking.status === "Pending").length;
     const ticketCount = Array.isArray(tickets) ? tickets.filter((ticket) => ticket.status === "Open" && !ticket.staffReply).length : null;
     const totalTasks = [licenseCount, riskCount, payCount, awaitingHost, ticketCount].reduce((total, count) => total + (count || 0), 0);
@@ -186,7 +181,7 @@ async function loadDashboard() {
         <div class="dash-kpi"><span>Doanh thu 7 ngày</span><strong>${Market.money(revenue7)}</strong>${trend(revenue7, revenuePrev)}</div>
         <div class="dash-kpi"><span>Đơn mới 7 ngày</span><strong>${created7}</strong>${trend(created7, createdPrev)}</div>
         <div class="dash-kpi"><span>Xe đang chạy</span><strong>${running}<small> / ${summary?.totalCars ?? "—"} xe</small></strong><em class="dash-trend">${summary?.totalUsers ?? "—"} người dùng trên hệ thống</em></div>
-        <div class="dash-kpi${totalTasks ? " is-alert" : ""}"><span>Việc chờ xử lý</span><strong>${totalTasks}</strong><em class="dash-trend">${totalTasks ? "Xem mục Việc cần xử lý" : "Đã xử lý hết"}</em></div>`;
+`;
 
     const revenue30 = sumRange(revenue, 0, 30);
     const created30 = sumRange(created, 0, 30);
@@ -198,8 +193,9 @@ async function loadDashboard() {
         full: (value) => `${value} đơn`,
     });
 
+    document.getElementById("dashTodoNote").textContent = totalTasks ? `${totalTasks} việc đang chờ` : "Đã xử lý hết";
     document.getElementById("dashboardTasks").innerHTML = [
-        taskRow("./admin-driver-license.html", "GPLX chờ duyệt", licenseCount, "Khách chưa thể đặt xe khi GPLX chưa duyệt"),
+        taskRow("./admin-driver-license.html", "GPLX chờ duyệt", licenseCount, "Cần duyệt trước giờ giao xe"),
         taskRow("./risk-alerts.html?status=Open", "Cảnh báo rủi ro đang mở", riskCount, "Tài khoản, thanh toán hoặc hành trình bất thường"),
         taskRow("./admin-reconcile.html", "Khoản tiền chờ đối soát", payCount, "Khách báo đã chuyển, cần đối chiếu sao kê"),
         taskRow("./support.html", "Yêu cầu hỗ trợ chưa trả lời", ticketCount, "Khách đang chờ phản hồi từ sàn"),
@@ -219,8 +215,12 @@ async function loadDashboard() {
         .join("")}<div class="dash-status-total"><dt>Tổng số đơn</dt><dd>${summary?.totalBookings ?? list.length}</dd></div></dl>`;
 
     const recent = [...list].sort((a, b) => new Date(bookingCreatedAt(b)) - new Date(bookingCreatedAt(a))).slice(0, 5);
+    // Màn hình hẹp: danh sách gọn thay cho bảng (bảng biến thành thẻ cao trên điện thoại).
+    const recentList = recent
+        .map((b) => `<a class="host-up" href="./trip.html?id=${b.id}"><span class="host-up-when">#${b.id} · ${escapeText(b.customer?.fullName || "—")}</span><strong>${escapeText(b.car.brand)} ${escapeText(b.car.model)}</strong><small>${Market.date(b.startDate)} · ${Market.money(b.totalPrice)}</small><span class="trip-chip trip-chip--${dashTone(b.status)}">${escapeText(Market.status(b.status))}</span></a>`)
+        .join("");
     document.getElementById("recentBookings").innerHTML = recent.length
-        ? `<div class="table-wrap"><table><thead><tr><th>Đơn</th><th>Xe</th><th>Khách</th><th>Thời gian thuê</th><th>Tổng tiền</th><th>Trạng thái</th></tr></thead><tbody>${recent
+        ? `<div class="dash-recent-list">${recentList}</div><div class="table-wrap dash-recent-table"><table><thead><tr><th>Đơn</th><th>Xe</th><th>Khách</th><th>Thời gian thuê</th><th>Tổng tiền</th><th>Trạng thái</th></tr></thead><tbody>${recent
               .map(
                   (b) => `<tr><td><a href="./trip.html?id=${b.id}">#${b.id}</a></td><td>${escapeText(b.car.brand)} ${escapeText(b.car.model)}</td><td>${escapeText(b.customer?.fullName || "—")}</td><td>${Market.date(b.startDate)}<br><small>đến ${Market.date(b.endDate)}</small></td><td>${Market.money(b.totalPrice)}</td><td><span class="trip-chip trip-chip--${dashTone(b.status)}">${escapeText(Market.status(b.status))}</span></td></tr>`,
               )
@@ -240,3 +240,9 @@ loadDashboard().catch((error) => {
     showMessage("Không thể kết nối đến máy chủ.", "error");
     console.error(error);
 });
+// Số liệu 30 ngày gập mặc định để việc cần xử lý và đơn mới nằm trong tầm mắt; nhớ lựa chọn mở / gập của người dùng.
+(() => {
+    const stats = document.getElementById("dashStats");
+    stats.open = localStorage.getItem("rc.dashStats") === "open";
+    stats.addEventListener("toggle", () => localStorage.setItem("rc.dashStats", stats.open ? "open" : "closed"));
+})();

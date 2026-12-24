@@ -14,7 +14,7 @@
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="theme-color" content="#15171a" />
         <link rel="icon" href="./media/favicon.svg" type="image/svg+xml" />
-        <link rel="stylesheet" href="./css/site.css?v=46" />
+        <link rel="stylesheet" href="./css/site.css?v=61" />
         <script>
             if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("motion");
         </script>
@@ -25,77 +25,86 @@
         <main class="has-header">
             <div class="wrap">
                 <form id="marketSearchForm" action="./cars.html" method="get" role="search">
-                    <div class="list-head">
-                        <div>
-                            <h1 class="h2" data-split>Thuê xe tự lái</h1>
-                            <p class="muted" id="carCount" style="margin: 8px 0 0">Đang tìm xe phù hợp…</p>
-                        </div>
-                        <div class="search compact">
-                            <label><span>Nhận xe tại</span><input name="city" list="cityOptions" placeholder="Mọi thành phố" /></label>
-                            <label><span>Nhận xe</span><input name="startDate" type="datetime-local" /></label>
-                            <label><span>Trả xe</span><input name="endDate" type="datetime-local" /></label>
-                            <button class="btn btn-clay" type="submit">Tìm xe</button>
-                        </div>
-                        <datalist id="cityOptions">
-                            <option value="Hà Nội"></option>
-                            <option value="TP Hồ Chí Minh"></option>
-                            <option value="Đà Nẵng"></option>
-                        </datalist>
+                    <h1 class="sr-only">Thuê xe tự lái</h1>
+                    <div class="search compact">
+                        <label><span>Nhận xe tại</span><select name="city" aria-label="Nhận xe tại"><option value="">Mọi thành phố</option></select></label>
+                        <label><span>Nhận xe</span><input name="startDate" type="datetime-local" required /></label>
+                        <label><span>Trả xe</span><input name="endDate" type="datetime-local" required /></label>
+                        <button class="btn btn-clay" type="submit">Tìm xe</button>
                     </div>
-
-                    <div class="filters" aria-label="Bộ lọc nhanh">
-                        <input type="hidden" name="seats" />
-                        <input type="hidden" name="transmission" />
-                        <input type="hidden" name="fuelType" />
-                        <input type="hidden" name="instantBook" />
-                        <button class="chip" type="button" data-filter="instantBook" data-value="true" title="Đơn được xác nhận ngay, không chờ chủ xe duyệt">⚡ Đặt nhanh</button>
-                        <span class="sep"></span>
-                        <button class="chip" type="button" data-filter="seats" data-value="">Tất cả</button>
-                        <button class="chip" type="button" data-filter="seats" data-value="4">4 chỗ</button>
-                        <button class="chip" type="button" data-filter="seats" data-value="5">5 chỗ</button>
-                        <button class="chip" type="button" data-filter="seats" data-value="7">7 chỗ</button>
-                        <span class="sep"></span>
-                        <button class="chip" type="button" data-filter="transmission" data-value="Automatic">Số tự động</button>
-                        <button class="chip" type="button" data-filter="transmission" data-value="Manual">Số sàn</button>
-                        <span class="sep"></span>
-                        <button class="chip" type="button" data-filter="fuelType" data-value="Electric">Xe điện</button>
-                        <button class="chip" type="button" data-filter="fuelType" data-value="Diesel">Máy dầu</button>
-                        <details class="more-filters">
-                            <summary>Bộ lọc khác</summary>
+                    <div class="filterbar">
+                        <div class="chips" role="group" aria-label="Bộ lọc nhanh">
+                                <button class="chip" type="button" data-filter="instantBook" data-value="true" aria-pressed="false" title="Đơn được xác nhận ngay, không chờ chủ xe duyệt">Đặt nhanh</button>
+                                <button class="chip" type="button" data-filter="noDeposit" data-value="true" aria-pressed="false">Không cần cọc</button>
+                                <button class="chip" type="button" data-filter="delivery" data-value="true" aria-pressed="false">Giao tận nơi</button>
+                                <span class="sep"></span>
+                                <button class="chip" type="button" data-filter="seats" data-value="4" aria-pressed="false">4 chỗ</button>
+                                <button class="chip" type="button" data-filter="seats" data-value="5" aria-pressed="false">5 chỗ</button>
+                                <button class="chip" type="button" data-filter="seats" data-value="7" aria-pressed="false">7 chỗ</button>
+                                <span class="sep"></span>
+                                <button class="chip" type="button" data-filter="transmission" data-value="Automatic" aria-pressed="false">Số tự động</button>
+                                <button class="chip" type="button" data-filter="transmission" data-value="Manual" aria-pressed="false">Số sàn</button>
+                                <span class="sep"></span>
+                                <button class="chip" type="button" data-filter="fuelType" data-value="Electric" aria-pressed="false">Xe điện</button>
+                                <button class="chip" type="button" data-filter="fuelType" data-value="Diesel" aria-pressed="false">Máy dầu</button>
+                        </div>
+                        <details class="more-filters" id="moreFilters">
+                            <summary>Hãng, giá <span id="moreCount" class="count" hidden></span></summary>
                             <div class="more-panel">
-                                <label class="field">Tên xe, hãng xe<input name="keyword" placeholder="Ví dụ: Mazda" /></label>
+                                <label class="field">Hãng xe<select name="brand"><option value="">Tất cả hãng</option></select></label>
+                                <label class="field">Tên xe<input name="keyword" placeholder="Ví dụ: Vios" autocomplete="off" /></label>
                                 <div class="two">
-                                    <label class="field">Giá từ (đ/ngày)<input name="minPrice" type="number" min="0" step="50000" /></label>
-                                    <label class="field">Giá đến (đ/ngày)<input name="maxPrice" type="number" min="0" step="50000" /></label>
+                                    <label class="field">Giá từ (₫/ngày)<input name="minPrice" type="number" min="0" step="50000" inputmode="numeric" /></label>
+                                    <label class="field">Giá đến (₫/ngày)<input name="maxPrice" type="number" min="0" step="50000" inputmode="numeric" /></label>
                                 </div>
                                 <div class="two">
-                                    <a class="btn btn-ghost" href="./cars.html">Xóa bộ lọc</a>
+                                    <button class="btn btn-ghost" type="button" id="clearFilters">Xóa bộ lọc</button>
                                     <button class="btn btn-dark" type="submit">Áp dụng</button>
                                 </div>
                             </div>
                         </details>
                     </div>
+                    <div class="toolbar">
+                        <p id="carCount" role="status">Đang tìm xe phù hợp…</p>
+                        <label class="sort">Sắp xếp
+                            <select name="sort">
+                                <option value="">Đề xuất</option>
+                                <option value="priceAsc">Giá thấp đến cao</option>
+                                <option value="priceDesc">Giá cao đến thấp</option>
+                                <option value="rating">Đánh giá cao nhất</option>
+                                <option value="trips">Thuê nhiều nhất</option>
+                                <option value="newest">Mới đăng</option>
+                            </select>
+                        </label>
+                        <button class="btn btn-ghost map-toggle" type="button" id="mapToggle" aria-pressed="false"></button>
+                    </div>
                 </form>
 
                 <p id="marketMessage" role="status"></p>
-                <div id="carList" class="cars-grid" aria-live="polite"></div>
-                <div id="searchPagination" class="pager"></div>
+                <div class="results" id="results">
+                    <div>
+                        <div id="carList" class="cars-grid" aria-live="polite"></div>
+                        <div id="loadMore" class="pager" hidden><button type="button">Xem thêm xe</button></div>
+                    </div>
+                    <div class="results-map" id="mapPane" hidden><div id="carMap" aria-label="Bản đồ xe"></div><p class="map-note">Vị trí gần đúng. Địa chỉ chính xác có sau khi đơn được xác nhận.</p></div>
+                </div>
             </div>
         </main>
 
-        <script src="./js/config.js?v=43"></script>
-        <script src="./js/common.js?v=47"></script>
-        <script src="./js/marketplace-api.js?v=47"></script>
+        <script src="./js/config.js?v=61"></script>
+        <script src="./js/common.js?v=61"></script>
+        <script src="./js/marketplace-api.js?v=61"></script>
         <script src="./vendor/gsap.min.js"></script>
         <script src="./vendor/ScrollTrigger.min.js"></script>
         <script src="./vendor/lenis.min.js"></script>
-        <script src="./js/site.js?v=46"></script>
-        <script src="./js/enhance.js?v=43"></script>
-        <script src="./js/cars.js?v=45"></script>
+        <script src="./js/site.js?v=61"></script>
+        <script src="./js/enhance.js?v=61"></script>
+        <script src="./js/car-ui.js?v=61"></script>
+        <script src="./js/cars.js?v=61"></script>
         <script>
             renderMenu();
             SiteMotion.start();
         </script>
-        <script src="./js/marketplace-shell.js?v=43"></script>
+        <script src="./js/marketplace-shell.js?v=61"></script>
     </body>
 </html>

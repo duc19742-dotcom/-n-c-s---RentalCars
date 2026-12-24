@@ -1,7 +1,51 @@
-Market.run(async () => {
-    const { policy: p, business: b } = await Market.api("/public-settings");
-    document.getElementById("policyContent").innerHTML =
-        `<section class="market-panel"><h2>Đơn vị vận hành</h2><p>${escapeText(b.legalName || "Chưa khai báo đơn vị vận hành")}</p><p>${escapeText(b.address)} · ${escapeText(b.phone)} · ${escapeText(b.email)}</p></section>
-    <section class="market-panel"><h2>Chính sách ${escapeText(p.version)}</h2>${p.policiesApproved ? "" : "<p>Chính sách nháp phục vụ thử nghiệm, chưa mở bán chính thức.</p>"}<p>Sàn kết nối khách với chủ xe, thu hoa hồng ${p.commissionPercent}% trên tiền thuê cơ bản. Chủ xe có trách nhiệm về xe, giấy tờ và việc giao nhận theo hợp đồng.</p><p>Tiền giữ chỗ: ${p.depositPercent}% tiền thuê, được trừ vào tổng tiền thuê. Tiền bảo đảm hiển thị riêng cho từng xe. Phí giao nhận: ${Market.money(p.deliveryFee)} khi chọn giao tận nơi.</p><p>Mỗi 24 giờ hoặc phần lẻ tính một ngày. Giá cuối tuần được thể hiện trong báo giá. Giới hạn km và phí vượt km theo thông tin xe/hợp đồng.</p><p>Giữ chỗ tối đa ${p.holdMinutes} phút cho mỗi bước chờ duyệt/chờ thanh toán. Khách báo đã chuyển tiền sẽ được đối soát trước khi xử lý hết hạn.</p><p>Khách yêu cầu hủy trước khi nhận xe: phí dự kiến ${p.cancellationFeePercent}% tiền thuê đã trả theo bản chính sách chốt lúc đặt. Chủ xe hoặc sàn hủy: hoàn tiền thuê đã thu. Khoản hoàn do nhân viên chuyển khoản sau khi duyệt; không mặc định là đã hoàn.</p><p>Khách không đến nhận: chỉ xử lý sau khi sàn xác minh, phí theo chính sách đã chốt (${p.noShowFeePercent || 0}% tiền thuê đã trả). Chủ xe không tự quyết định giữ tiền.</p><p>Gia hạn cần chủ xe chấp nhận và lịch xe còn trống. Trả sớm, tai nạn, phạt giao thông và các tình huống đặc biệt phải liên hệ hỗ trợ để được giải quyết theo hợp đồng.</p><p>Không mặc định mọi xe có bảo hiểm cho mọi rủi ro. Phạm vi, loại trừ và mức chịu trách nhiệm phải được xác nhận trong giấy tờ/hợp đồng của xe.</p></section>
-    <section class="market-panel"><h2>Dữ liệu cá nhân</h2><p>Hệ thống xử lý thông tin tài khoản, liên hệ, giấy phép lái xe, hồ sơ chủ xe, giao dịch và bằng chứng giao nhận nhằm xác minh, thực hiện hợp đồng và xử lý yêu cầu hỗ trợ. Hồ sơ riêng chỉ cấp quyền cho người liên quan và nhân viên có trách nhiệm.</p><p>Thời hạn lưu dự kiến: ${b.personalDataRetentionDays} ngày; dữ liệu cần lưu cho nghĩa vụ pháp lý hoặc tranh chấp được xem xét riêng. Đây là cấu hình chính sách, không tự động xóa chứng từ còn nghĩa vụ lưu trữ.</p><p>Bạn có thể yêu cầu truy cập, chỉnh sửa, hạn chế hoặc xóa dữ liệu qua mục Hỗ trợ → Quyền dữ liệu cá nhân. Sàn phải xem xét và phản hồi theo nghĩa vụ áp dụng.</p><p>Chính sách pháp lý, hóa đơn, bảo hiểm và thủ tục thương mại điện tử cần được đơn vị vận hành hoàn thiện trước khi mở bán.</p></section>`;
-});
+// Trang chính sách: mọi con số lấy từ cấu hình đang áp dụng, đổi cấu hình là trang tự đúng theo.
+(async () => {
+    const content = document.getElementById("policyContent");
+    const table = (rows) => `<table class="terms-table"><tbody>${rows.map(([name, value, note]) => `<tr><th scope="row">${name}</th><td>${value}${note ? `<small>${note}</small>` : ""}</td></tr>`).join("")}</tbody></table>`;
+    const list = (items) => `<ul class="policy-list">${items.map((item) => `<li>${item}</li>`).join("")}</ul>`;
+    try {
+        const { policy: p } = await Market.api("/public-settings", { soft: true });
+        const money = Market.money;
+        const sections = [
+            ["dat-xe", "Đặt xe và thanh toán", `${table([
+                ["Trả trước để giữ xe", `${p.depositPercent}% tiền thuê`, "Được trừ vào tổng tiền. Bạn cũng có thể trả hết một lần."],
+                ["Chủ xe trả lời yêu cầu", `Trong ${p.hostResponseHours} giờ`, "Xe có nhãn “Đặt nhanh” thì không cần chờ."],
+                ["Thời gian thanh toán", `${p.holdMinutes} phút`, "Quá hạn, đơn tự hủy và lịch xe mở lại."],
+                ["Thuê dài nhất", `${p.maxRentalDays} ngày mỗi đơn`],
+            ])}<p>Tổng tiền trên trang đặt xe đã gồm giá từng ngày, ngày cuối tuần, ngày lễ và phí giao xe nếu có. Không cộng thêm khoản nào khi nhận xe ngoài tiền cọc.</p>`],
+            ["giay-to", "Giấy tờ và tiền cọc", list([
+                "Bằng lái còn hạn, đúng hạng với xe, và căn cước công dân. Gửi ảnh bằng lái một lần, dùng cho mọi chuyến sau.",
+                "Bằng lái chờ duyệt vẫn đặt được xe, nhưng phải được duyệt trước khi nhận xe.",
+                "Tiền cọc do chủ xe quy định và ghi rõ trên từng xe: không cọc, cọc tiền mặt hoặc cọc xe máy kèm giấy tờ. Chủ xe trả lại cọc khi bạn trả xe.",
+            ])],
+            ["huy-chuyen", "Hủy chuyến và hoàn tiền", `${CarUI.cancelTable(p)}<p>Bạn xem được số tiền hoàn trước khi bấm hủy. Hệ thống xử lý ngay, tiền hoàn chuyển về tài khoản ngân hàng bạn khai trong trang chuyến.</p><p>Không đến nhận xe thì tính phí ${p.noShowFeePercent}% tiền giữ chỗ. Sàn liên hệ với bạn để xác minh trước khi tính.</p>`],
+            ["tra-xe", "Trả xe trễ và gia hạn", `${table([
+                ["Trễ dưới " + p.lateGraceMinutes + " phút", "Không tính phí"],
+                ["Trễ hơn", `${money(p.lateFeePerHour)} mỗi giờ`, "Chủ xe có thể đặt mức riêng, ghi trên trang xe."],
+                [`Trễ từ ${p.lateFullDayAfterHours} giờ`, "Tính tròn một ngày thuê"],
+                ["Vượt giới hạn km", "Theo giá mỗi km ghi trên trang xe"],
+            ])}<p>Biết trước sẽ trễ, bạn gửi yêu cầu gia hạn trong trang chuyến trước giờ trả. Giá hiện ngay, chủ xe đồng ý thì bạn mới trả thêm.</p>`],
+            ["giao-xe", "Giao xe tận nơi", `${table([
+                ["Phí giao", `${money(p.deliveryFeePerKm)} mỗi km`, `Ít nhất ${money(p.deliveryMinFee)}`],
+                ["Giao xa nhất", `${p.deliveryMaxKm} km`, "Từ chỗ đậu xe đến chỗ bạn"],
+            ])}<p>Áp dụng cho xe có ghi “Giao tận nơi”. Một số chủ xe đặt mức riêng. Chọn điểm giao trên bản đồ là thấy phí.</p>`],
+            ["giao-nhan", "Khi nhận và trả xe", list([
+                "Hai bên cùng xem xe, chụp ảnh, ghi số km và mức xăng vào biên bản. Bạn xác nhận biên bản thì chuyến mới bắt đầu hoặc kết thúc.",
+                `Sau ${p.returnAutoConfirmHours} giờ không phản hồi, biên bản trả xe tự được xác nhận.`,
+                "Nhận xăng mức nào thì trả lại mức đó. Phí cầu đường, gửi xe và phạt giao thông trong thời gian thuê do người thuê trả.",
+                "Xe hỏng hoặc gặp tai nạn: dừng ở nơi an toàn, gọi chủ xe, rồi gửi yêu cầu ở mục Hỗ trợ kèm ảnh.",
+            ])],
+            ["du-lieu", "Dữ liệu cá nhân", list([
+                "Bạn và chủ xe chỉ thấy số điện thoại và địa chỉ chính xác của nhau sau khi chuyến được xác nhận.",
+                "Ảnh bằng lái và giấy tờ xe chỉ nhân viên kiểm duyệt xem được.",
+                "Vị trí xe chỉ được chia sẻ trong lúc thuê và khi bạn bật chia sẻ. Bạn tắt lúc nào cũng được.",
+                'Muốn xem, sửa hoặc xóa dữ liệu của mình, gửi yêu cầu ở mục <a href="./support.html">Hỗ trợ</a>.',
+            ])],
+        ];
+        document.getElementById("policyNav").innerHTML = sections.map(([id, title]) => `<a href="#${id}">${title}</a>`).join("");
+        content.innerHTML = sections.map(([id, title, html]) => `<section class="policy-section" id="${id}"><h2>${title}</h2>${html}</section>`).join("");
+        if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+    } catch (error) {
+        content.innerHTML = `<p class="note note--warn">${escapeText(error.message)}</p>`;
+    }
+})();

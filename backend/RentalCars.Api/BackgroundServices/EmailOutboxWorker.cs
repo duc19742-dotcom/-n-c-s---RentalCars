@@ -30,7 +30,7 @@ namespace RentalCars.Api.BackgroundServices
                         var sent = false;
                         try
                         {
-                            await sender.SendNotificationEmailAsync(email.Recipient, email.Subject, email.Body);
+                            await sender.SendNotificationEmailAsync(email.Recipient, email.Subject, email.Body, email.BookingId == null ? "notifications.html" : $"trip.html?id={email.BookingId}");
                             sent = true;
                         }
                         catch (Exception ex) { _logger.LogWarning(ex, "Không gửi được email outbox {EmailId}", email.Id); }

@@ -11,7 +11,19 @@ namespace RentalCars.Api.Repositories
         {
             _context = context;
         }
-        public Task<List<CarReview>> ListAsync(int carId) => _context.CarReviews.AsNoTracking().Where(r => r.CarId == carId && r.IsVisible).OrderByDescending(r => r.Id).Take(50).ToListAsync();
+        private IQueryable<ReviewListing> Listing(IQueryable<CarReview> reviews) => reviews.Select(r => new ReviewListing
+        {
+            Review = r,
+            AuthorName = _context.Users.Where(u => u.Id == r.UserId).Select(u => u.FullName).FirstOrDefault() ?? "",
+            CarName = _context.Cars.Where(c => c.Id == r.CarId).Select(c => c.Brand + " " + c.Model).FirstOrDefault() ?? "",
+            City = _context.Cars.Where(c => c.Id == r.CarId).Select(c => c.City).FirstOrDefault() ?? ""
+        });
+        public Task<List<ReviewListing>> ListAsync(int carId) => Listing(_context.CarReviews.AsNoTracking().Where(r => r.CarId == carId && r.IsVisible).OrderByDescending(r => r.CreatedAt).Take(50)).ToListAsync();
+        public async Task<Dictionary<int, int>> BreakdownAsync(int carId) => (await _context.CarReviews.Where(r => r.CarId == carId && r.IsVisible)
+            .GroupBy(r => r.Rating).Select(g => new { g.Key, Count = g.Count() }).ToListAsync()).ToDictionary(g => g.Key, g => g.Count);
+        public Task<List<ReviewListing>> HighlightsAsync(int count) => Listing(_context.CarReviews.AsNoTracking()
+            .Where(r => r.IsVisible && r.Rating >= 4 && r.Comment.Length >= 40 && _context.Cars.Any(c => c.Id == r.CarId && c.ListingStatus == "Approved"))
+            .OrderByDescending(r => r.CreatedAt).Take(count)).ToListAsync();
         public async Task AddAsync(CarReview review)
         {
             _context.CarReviews.Add(review);

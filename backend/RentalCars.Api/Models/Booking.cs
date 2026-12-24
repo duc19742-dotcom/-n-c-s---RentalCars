@@ -127,5 +127,18 @@ namespace RentalCars.Api.Models
         {
             get; set;
         }
+        // Điểm giao xe khách chọn trên bản đồ và quãng đường đã dùng để tính phí.
+        public double? DeliveryLatitude
+        {
+            get; set;
+        }
+        public double? DeliveryLongitude
+        {
+            get; set;
+        }
+        public decimal DeliveryKm
+        {
+            get; set;
+        }
     }
 }

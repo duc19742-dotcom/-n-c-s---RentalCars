@@ -8,9 +8,11 @@ namespace RentalCars.Api.Repositories
     {
         private readonly AppDbContext _context;
         private readonly RentalCars.Api.Options.RentalPolicyOptions _policy;
-        public RentalRepository(AppDbContext context, Microsoft.Extensions.Options.IOptions<RentalCars.Api.Options.RentalPolicyOptions> policy)
+        private readonly INotifier _notifier;
+        public RentalRepository(AppDbContext context, Microsoft.Extensions.Options.IOptions<RentalCars.Api.Options.RentalPolicyOptions> policy, INotifier notifier)
         {
             _context = context;
+            _notifier = notifier;
             _policy = policy.Value;
         }
         private IQueryable<Booking> Details() => _context.Bookings.Include(b => b.Car).Include(b => b.User)
@@ -18,7 +20,7 @@ namespace RentalCars.Api.Repositories
             .Include(b => b.EarlyReturnRefunds).Include(b => b.ChangeRequests).Include(b => b.Transactions).Include(b => b.CancellationRequests).Include(b => b.Events).AsSplitQuery();
         public Task<Booking?> GetAsync(int id) => Details().FirstOrDefaultAsync(b => b.Id == id);
         public Task<List<Booking>> ListAsync(int userId, bool asHost, bool isAdmin) => Details()
-            .Where(b => isAdmin || (asHost ? b.HostUserId == userId : b.UserId == userId)).OrderByDescending(b => b.Id).Take(100).ToListAsync();
+            .Where(b => isAdmin || (asHost ? b.HostUserId == userId : b.UserId == userId)).OrderByDescending(b => b.Id).Take(300).ToListAsync();
         // Khóa booking trước khi thay đổi tiền/trạng thái. Callback chỉ thay đổi entity, không tự SaveChanges.
         // Transaction bao gồm giao dịch tiền + booking + lịch sử + thông báo, tránh lưu dở dang.
         public async Task<T> ChangeAsync<T>(int id, Func<Booking, Task<T>> change)
@@ -52,7 +54,7 @@ namespace RentalCars.Api.Repositories
             foreach (var e in old)
                 e.Status = "Superseded";
             foreach (var item in new[] { (Kind: "ReminderPickup", At: b.StartDate, Text: "Sắp đến giờ nhận xe"), (Kind: "ReminderReturn", At: b.EndDate, Text: "Sắp đến giờ trả xe, hãy kiểm tra lịch hoặc xin gia hạn") })
-                if (item.Kind != "ReminderPickup" || b.Status == "Confirmed")
+                if ((item.Kind != "ReminderPickup" || b.Status == "Confirmed") && Notifier.IsEmail(b.User.Email))
                     _context.EmailOutboxes.Add(new EmailOutbox
                     {
                         BookingId = b.Id,
@@ -65,9 +67,16 @@ namespace RentalCars.Api.Repositories
         }
         public void Notify(Booking b, string message)
         {
-            _context.UserNotifications.Add(new UserNotification { UserId = b.UserId, BookingId = b.Id, Message = message });
-            _context.EmailOutboxes.Add(new EmailOutbox { Recipient = b.User.Email, Subject = $"Rental Cars - chuyến #{b.Id}", Body = message + "\nVui lòng đăng nhập để xem chi tiết chuyến đi." });
+            _notifier.ToUser(b.UserId, message, b.Id);
         }
+        public void NotifyHost(Booking b, string message)
+        {
+            if (b.HostUserId != null)
+                _notifier.ToUser(b.HostUserId.Value, message, b.Id);
+        }
+        public void NotifyStaff(Booking b, string message, string link = "", bool adminOnly = false) => _notifier.ToStaff(message, b.Id, link, adminOnly);
+        public void NotifyUnmatchedTransfer(decimal amount) => _notifier.ToStaff($"Có {amount:N0} ₫ chuyển vào nhưng không khớp đơn nào.", null, "./admin-reconcile.html");
+        public Task<List<HostProfile>> HostsAsync(IReadOnlyCollection<int> userIds) => _context.HostProfiles.AsNoTracking().Where(h => userIds.Contains(h.UserId)).ToListAsync();
         public Task<List<UserNotification>> NotificationsAsync(int id) => _context.UserNotifications.Where(n => n.UserId == id).OrderByDescending(n => n.Id).Take(100).ToListAsync();
         public async Task ReadNotificationAsync(int userId, int id)
         {
@@ -82,6 +91,7 @@ namespace RentalCars.Api.Repositories
             (b.Payment == null || b.Payment.Status != "PendingConfirmation" && b.Payment.Status != "Paid"))
             .Select(b => b.Id).Take(100).ToListAsync();
         public Task<HostProfile?> HostAsync(int userId) => _context.HostProfiles.FirstOrDefaultAsync(h => h.UserId == userId);
+        public Task<bool> ReviewedAsync(int bookingId) => _context.CarReviews.AnyAsync(r => r.BookingId == bookingId);
         public Task<HostPayout?> PayoutAsync(int id) => _context.HostPayouts.FirstOrDefaultAsync(p => p.BookingId == id);
         public Task<bool> LicenseEligibleAsync(int userId, int seats, DateTime endDate) => _context.DriverLicenseVerifications.AnyAsync(v => v.UserId == userId && v.Status == "Approved" && v.ExpiresOn >= endDate.Date && v.ApprovedMaxSeats >= seats && v.User != null && v.User.IsActive && v.User.IsDriverLicenseVerified);
         public Task<bool> HasOpenDisputesAsync(int id) => _context.SupportTickets.AnyAsync(t => t.BookingId == id && t.Category == "Dispute" && t.Status != "Resolved");

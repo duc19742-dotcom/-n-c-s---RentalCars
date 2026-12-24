@@ -3,44 +3,67 @@
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1" />
-        <title>Lịch xe của chủ xe - Rental Cars</title>
-        <link rel="stylesheet" href="./css/style.css?v=43" />
-        <link rel="stylesheet" href="./css/marketplace.css?v=43" />
+        <title>Lịch xe - Rental Cars</title>
+        <link rel="stylesheet" href="./css/style.css?v=61" />
+        <link rel="stylesheet" href="./css/marketplace.css?v=61" />
         <link rel="icon" href="./media/favicon.svg" type="image/svg+xml" />
-        <link rel="stylesheet" href="./css/site.css?v=46" />
-        <link rel="stylesheet" href="./css/app.css?v=46" />
+        <link rel="stylesheet" href="./css/site.css?v=61" />
+        <link rel="stylesheet" href="./css/app.css?v=61" />
     </head>
     <body class="site app">
         <main class="container container--wide">
             <div id="mainMenu"></div>
-            <h1>Lịch xe của chủ xe</h1>
-            <p id="marketMessage" role="status" aria-live="polite"></p>
-            <form id="calendarForm" class="market-form market-panel">
-                <label>Xe<select id="calendarCar" required></select></label>
-                <div class="market-grid">
-                    <label>Từ<input name="startDate" type="datetime-local" required /></label
-                    ><label>Đến<input name="endDate" type="datetime-local" required /></label>
+            <header class="host-head">
+                <div>
+                    <p class="eyebrow">Chủ xe</p>
+                    <h1>Lịch xe</h1>
                 </div>
-                <label
-                    >Lý do chặn lịch<input
-                        name="reason"
-                        required
-                        maxlength="500"
-                        placeholder="Bảo trì, vệ sinh hoặc khách đặt trực tiếp" /></label
-                ><button>Chặn lịch</button>
-            </form>
-            <div id="calendarList"></div>
+            </header>
+            <p id="marketMessage" role="status" aria-live="polite"></p>
+            <section class="market-panel host-calendar-panel">
+                <div class="dash-panel-head">
+                    <h2 id="hostMonthTitle">Lịch tháng này</h2>
+                    <div class="host-month-nav">
+                        <button type="button" data-month="-1" aria-label="Tháng trước">‹</button
+                        ><button type="button" data-month="0">Hôm nay</button
+                        ><button type="button" data-month="1" aria-label="Tháng sau">›</button>
+                    </div>
+                </div>
+                <div id="hostCalendar"><p class="trip-empty">Đang tải lịch…</p></div>
+                <div class="host-legend" id="hostLegend"></div>
+            </section>
+            <section class="market-panel" id="blockPanel">
+                <h2>Chặn ngày không cho thuê</h2>
+                <p class="form-intro">Bảo trì, vệ sinh hoặc khách đặt trực tiếp: chặn để khách không đặt trùng. Giá thuê sửa ở <a href="./host-cars.html">Xe của tôi</a>.</p>
+                <form id="calendarForm" class="market-form">
+                    <label>Xe<select id="calendarCar" required></select></label>
+                    <div class="market-grid">
+                        <label>Từ<input name="startDate" type="datetime-local" required /></label
+                        ><label>Đến<input name="endDate" type="datetime-local" required /></label>
+                    </div>
+                    <label
+                        >Lý do chặn lịch<input
+                            name="reason"
+                            required
+                            maxlength="500"
+                            placeholder="Bảo trì, vệ sinh hoặc khách đặt trực tiếp" /></label
+                    ><button>Chặn lịch</button>
+                </form>
+                <h3 class="host-block-title">Ngày đang chặn của xe này</h3>
+                <div id="calendarList"></div>
+            </section>
         </main>
-        <script src="./js/config.js?v=43"></script>
-        <script src="./js/common.js?v=47"></script>
-        <script src="./js/site.js?v=46"></script>
-        <script src="./js/enhance.js?v=43"></script>
-        <script src="./js/marketplace-api.js?v=47"></script>
+        <script src="./js/config.js?v=61"></script>
+        <script src="./js/common.js?v=61"></script>
+        <script src="./js/site.js?v=61"></script>
+        <script src="./js/enhance.js?v=61"></script>
+        <script src="./js/marketplace-api.js?v=61"></script>
         <script>
             renderMenu();
             SiteMotion.start();
         </script>
-        <script src="./js/host-calendar.js?v=43"></script>
-        <script src="./js/marketplace-shell.js?v=43"></script>
+        <script src="./js/host-month.js?v=61"></script>
+        <script src="./js/host-calendar.js?v=61"></script>
+        <script src="./js/marketplace-shell.js?v=61"></script>
     </body>
 </html>

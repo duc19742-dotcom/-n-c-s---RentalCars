@@ -15,6 +15,8 @@ namespace RentalCars.Api.Models
             get; set;
         }
         public string Message { get; set; } = "";
+        // Trang cần mở khi bấm vào thông báo; để trống thì mở chuyến theo BookingId.
+        public string Link { get; set; } = "";
         public bool IsRead
         {
             get; set;

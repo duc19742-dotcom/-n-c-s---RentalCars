@@ -23,7 +23,7 @@ TripFeatureActions.register(
                 break;
             case "approve-extension":
             case "reject-extension":
-                note = await UI.prompt("Ghi chú xử lý", { title: action === "approve-extension" ? "Duyệt gia hạn" : "Từ chối gia hạn", multiline: true, required: false, danger: action === "reject-extension" });
+                note = await UI.prompt(action === "approve-extension" ? "Lời nhắn cho khách" : "Lý do từ chối", { title: action === "approve-extension" ? "Đồng ý gia hạn" : "Từ chối gia hạn", multiline: true, required: action === "reject-extension", danger: action === "reject-extension", okText: action === "approve-extension" ? "Đồng ý" : "Từ chối" });
                 if (note === null) return false;
                 await Market.post(`/booking-changes/${context.bookingId}/review`, {
                     approve: action === "approve-extension",

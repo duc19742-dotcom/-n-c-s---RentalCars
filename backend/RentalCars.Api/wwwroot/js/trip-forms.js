@@ -18,7 +18,7 @@ function registerTripForms(getContext, reloadTrip) {
                 );
                 if (
                     !(await UI.confirm(
-                        `Giá gia hạn: ${Market.money(quote.additionalPrice)}. Tổng mới: ${Market.money(quote.newTotal)}. Bạn đồng ý gửi yêu cầu?`,
+                        `Thêm ${[quote.days ? `${quote.days} ngày` : "", quote.hours ? `${quote.hours} giờ` : ""].filter(Boolean).join(" ")}: ${Market.money(quote.additionalPrice)}. Tổng tiền thuê mới: ${Market.money(quote.newTotal)}. Chủ xe đồng ý thì bạn mới cần trả thêm.`,
                         { title: "Gửi yêu cầu gia hạn", okText: "Gửi yêu cầu" },
                     ))
                 )
@@ -72,7 +72,7 @@ function registerTripForms(getContext, reloadTrip) {
                     data,
                 );
             }
-            Market.message("Đã gửi yêu cầu");
+            Market.message({ transactionForm: "Đã tạo khoản thanh toán", extensionForm: "Đã gửi yêu cầu gia hạn cho chủ xe", inspectionForm: "Đã gửi biên bản cho khách xác nhận" }[form.id]);
             await reloadTrip();
         });
     });
